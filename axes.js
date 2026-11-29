@@ -68,32 +68,6 @@ const CPK={nazar:"n",jin:"j",jadu:"s"};
 function cpFor(cp,name,slug){const k=CPK[slug];let f=0,b=0,s=0;const sym=[];
  (cp.regions||[]).filter(r=>r.organ===name).forEach(r=>{const a=r[k]||[0,0,0];f+=a[0];b+=a[1];s+=a[2];((r.sym||{})[k]||[]).forEach(x=>{if(!sym.includes(x))sym.push(x)})});
  return{n:(f+b)||s,f,b,s,sym}}
-async function organLayer(R,my,G,wrap){let D;try{D=await loadOax()}catch(e){wrap.appendChild(el("div","ax-n","অঙ্গের তালিকা লোড হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন"));return}
- const cp=await loadCp();if(my!==R.__g)return;
- const grid=el("div","ax-og"),body=el("div");wrap.append(el("div","ax-sh","শরীরের কোন অঙ্গে?"),grid,body);let g2=0;
- D.order.filter(nm=>cpFor(cp,nm,G.slug).n>0).forEach(name=>{const b=el("button","ax-ob",name);b.type="button";b.onclick=async()=>{const on=b.classList.contains("on"),n=++g2,stale=()=>my!==R.__g||n!==g2;
-   grid.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));body.textContent="";if(on)return;b.classList.add("on");
-   const md=R.__mode,C=D.organs[name][G.slug],ttl=G.name+" › শরীরে › "+name,cat="অক্ষ "+G.name+" শরীরে "+name+(SFX[md]||""),box=el("div","rs-v");
-   const hd=el("div","ax-ph");hd.append(el("span",null,ttl));
-   body.append(hd,box);
-   let rest=[];
-   if(md!=="resp"){let all=(D.all||{})[name];try{if(!all){const o=(await window.__drOrgans()).find(x=>x.name===name);all=o?o.keys:[]}}catch(e){console.error(e);all=[];box.appendChild(el("div","ax-n","অঙ্গের বাকি আয়াত লোড হয়নি।"))}
-    if(stale())return;const seen=new Set([C.b[0]+":"+C.b[1]]);
-    [...C.m,...all.map(k=>[k[0],k[1],k[3]||0,k[4]||0])].forEach(k=>{const i=k[0]+":"+k[1];if(!seen.has(i)){seen.add(i);rest.push(k)}})}
-   const ks=[[C.b[0],C.b[1],0,C.b[2],C.b[3]],...rest.map(k=>k[2]?[k[0],k[1],0,k[2],k[3]]:[k[0],k[1]])];
-   if(window.__drXKeys){window.__drXKeys(cat,ks);const act=el("div","ax-act"),hp=el("div","ax-hp"),ha=el("div","ax-hp");hp.hidden=ha.hidden=true;
-    const bp=el("button","ax-ab","📄 PDF"),ba=el("button","ax-ab","🔊 অডিও");bp.type=ba.type="button";
-    bp.onclick=()=>window.__drHomePdf&&window.__drHomePdf("x",cat,hp);ba.onclick=()=>window.__drHomeAudio&&window.__drHomeAudio("x",cat,ha);
-    act.append(bp,ba);hd.after(act,hp,ha)}
-   const ref=k=>({s:k[0],a:k[1],f:k[2],t:k[3],cn:name});
-   const c=await verseCard(ref(C.b),true).catch(()=>null);if(stale())return;if(c)box.appendChild(c);
-   if(md==="resp")return;
-   const lst=el("div","rs-v"),more=el("button","rs-more");more.type="button";body.append(el("div","ax-sh","বাকি আয়াত ("+bn2(rest.length)+"টি)"),lst,more);
-   let i=0,busy=false;const add=async()=>{if(busy)return;busy=true;more.disabled=true;more.textContent="আয়াত লোড হচ্ছে…";
-    for(const end=Math.min(rest.length,i+STEP);i<end;i++){const v=await verseCard(ref(rest[i]),false).catch(()=>null);if(stale())return;if(v)lst.appendChild(v)}
-    busy=false;more.disabled=false;if(i<rest.length)more.textContent="আরও আয়াত দেখান ("+bn2(rest.length-i)+" বাকি)";else more.style.display="none"};
-   more.onclick=add;await add()};grid.appendChild(b)})}
-
 async function openCell(btn){const key=btn.dataset.k,[gi,ci,oi]=key.split(".").map(Number),G=DATA.axes[gi],C=DATA.cells[key];
  const R=btn.closest(".ax-root");closePanel(R);const my=R.__g;btn.classList.add("on");
  const sec=btn.closest(".ax-g"),pn=el("div","ax-p");
@@ -102,15 +76,19 @@ async function openCell(btn){const key=btn.dataset.k,[gi,ci,oi]=key.split(".").m
  pn.append(hd);
  const lg=el("div","ax-lg");lg.append(el("span","rs-gold","সোনালি অংশ")," = মৌলিক অংশ");pn.appendChild(lg);
  sec.appendChild(pn);
+ let OP=[];if(C&&isBodyCell(G.cols[ci],G.cols[ci].opts[oi])){try{const D=await loadOax(),cp=await loadCp();OP=D.order.filter(nm=>cpFor(cp,nm,G.slug).n>0).map(nm=>({name:nm,C:D.organs[nm][G.slug]}))}catch(e){console.error(e)}if(my!==R.__g)return}
  if(C&&window.__drXKeys){const md=R.__mode,cat="অক্ষ "+G.name+" "+G.cols[ci].name+" "+G.cols[ci].opts[oi]+(SFX[md]||""),seen=new Set(),ks=[];
-  [...C.b.map(r=>[r[0],r[1],0,r[2],r[3]]),...(md==="resp"?[]:C.m).map(v=>{const p=v.split(":").map(Number),q=C.mp&&C.mp[v];return q?[p[0],p[1],0,q[0],q[1]]:[p[0],p[1]]})].forEach(k=>{const id=k[0]+":"+k[1];if(!seen.has(id)){seen.add(id);ks.push(k)}});
+  [...C.b.map(r=>[r[0],r[1],0,r[2],r[3]]),...(md==="resp"?[]:C.m).map(v=>{const p=v.split(":").map(Number),q=C.mp&&C.mp[v];return q?[p[0],p[1],0,q[0],q[1]]:[p[0],p[1]]}),...OP.flatMap(o=>[[o.C.b[0],o.C.b[1],0,o.C.b[2],o.C.b[3]],...(md==="resp"?[]:o.C.m.map(k=>k[2]?[k[0],k[1],0,k[2],k[3]]:[k[0],k[1]]))])].forEach(k=>{const id=k[0]+":"+k[1];if(!seen.has(id)){seen.add(id);ks.push(k)}});
   window.__drXKeys(cat,ks);
   const act=el("div","ax-act"),hp=el("div","ax-hp"),ha=el("div","ax-hp");hp.hidden=ha.hidden=true;
   const bp=el("button","ax-ab","📄 PDF"),ba=el("button","ax-ab","🔊 অডিও");bp.type=ba.type="button";
   bp.onclick=()=>window.__drHomePdf&&window.__drHomePdf("x",cat,hp);ba.onclick=()=>window.__drHomeAudio&&window.__drHomeAudio("x",cat,ha);
   act.append(bp,ba);pn.append(act,hp,ha)}
  if(!C){pn.appendChild(el("div","ax-n","এই ঘরের আয়াত এখনো যোগ হয়নি।"));return}
- if(isBodyCell(G.cols[ci],G.cols[ci].opts[oi])){const w=el("div");pn.appendChild(w);organLayer(R,my,G,w);pn.appendChild(el("div","ax-sh","এই ঘরের আয়াত"))}
+ if(OP.length){pn.appendChild(el("div","ax-sh","শরীরের জায়গা (অঙ্গ অনুযায়ী, ধারাবাহিক)"));const ob=el("div","rs-v");pn.appendChild(ob);
+  for(const o of OP){ob.appendChild(el("div","ax-sh","● "+o.name));const c0=await verseCard({s:o.C.b[0],a:o.C.b[1],f:o.C.b[2],t:o.C.b[3],cn:o.name},true).catch(()=>null);if(my!==R.__g)return;if(c0)ob.appendChild(c0);
+   if(R.__mode!=="resp")for(const k of o.C.m){const v=await verseCard({s:k[0],a:k[1],f:k[2]||0,t:k[3]||0,cn:o.name},false).catch(()=>null);if(my!==R.__g)return;if(v)ob.appendChild(v)}}
+  pn.appendChild(el("div","ax-sh","এই ঘরের আয়াত"))}
  const b=el("div","rs-v");pn.appendChild(b);
  for(const r of C.b){const c=await verseCard({s:r[0],a:r[1],f:r[2],t:r[3],ck:key,id:"b|"+r[0]+":"+r[1],bn:C.bnr&&C.bnr["b|"+r[0]+":"+r[1]],cn:G.cols[ci].opts[oi]},true).catch(()=>null);if(my!==R.__g)return;if(c)b.appendChild(c)}
  if(R.__mode==="resp")return;/* প্রতিক্রিয়া ভিত্তিক: প্রতিটি অপশনে শুধু একটি মৌলিক আয়াত; "বাকি আয়াত" শুধু চিকিৎসায় */
