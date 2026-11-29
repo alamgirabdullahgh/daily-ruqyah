@@ -49,7 +49,7 @@ const EDO=()=>{try{return JSON.parse(localStorage.getItem("drEd")||"{}")||{}}cat
 /* মালিকের ✂ কাস্টমাইজে বদলানো মার্ক (শুধু এই ফোনে): cells[ঘর]["b|সূরা:আয়াত"] বা ["m|<m-এর লেখা>"] = [শুরু-শব্দ, শেষ-শব্দ] */
 function applyEd(D){const o=EDO().cells||{};for(const ck in o){const C=D.cells&&D.cells[ck];if(!C)continue;for(const id in o[ck]){const v=o[ck][id],ty=id[0],rest=id.slice(2);
   if(ty==="n"){C.bnr=C.bnr||{};C.bnr[rest]=v}else if(ty==="b"){const p=rest.split(":").map(Number),r=C.b.find(x=>x[0]===p[0]&&x[1]===p[1]);if(r){r[2]=v[0];r[3]=v[1]}}else{C.mp=C.mp||{};C.mp[rest]=v}}}return D}
-const load=async()=>{if(DATA)return DATA;try{DATA=applyEd(await rsFetch(BASE+"axis-ayat.json?v=20"))}catch(e){DATA=null;throw e}return DATA};
+const load=async()=>{if(DATA)return DATA;try{DATA=applyEd(await rsFetch(BASE+"axis-ayat.json?v=21"))}catch(e){DATA=null;throw e}return DATA};
 /* "অবস্থান → শরীরে" ঘরের অডিওতে অঙ্গ ধরে ধরে আয়াত বাজে; অঙ্গের নাম ও আয়াত দৈনন্দিন রুকইয়াহর "শারীরিক → অঙ্গভিত্তিক" তালিকা (app.js এর ORG) থেকে আসে। শুধু দরকারের সময় লোড হয় */
 let ORGS=[],ORGP=null;
 const loadOrg=()=>Promise.resolve();/* অঙ্গ-প্রত্যঙ্গের তালিকা ও অঙ্গের আয়াত আর যোগ হয় না (ব্যবহারকারীর নির্দেশে বাদ); ORGS সব সময় খালি */
@@ -62,6 +62,11 @@ function closePanel(R){R.__g=(R.__g||0)+1;R.querySelectorAll(".ax-p").forEach(x=
    ডেটা data/organ-axis.json (tools/organ-axis/build.py); সারি/গ্রুপের জোড়া অডিওতে অঙ্গ যোগ হয় না, প্রতি অঙ্গের নিজের অডিও ও PDF। */
 let OAX=null;
 const loadOax=async()=>OAX||(OAX=await rsFetch(BASE+"organ-axis.json?v=4"));
+let DGN=null;
+const loadDgn=async()=>DGN||(DGN=await rsFetch(BASE+"quran-diagnosis.json?v=5d23"));
+async function tyOf(C){if(!C||!C.ty||!C.ty.length)return[];let D;try{D=await loadDgn()}catch(e){console.error(e);return[]}
+ const by={};(D.groups||[]).forEach(g=>(g.cats||[]).forEach(c=>by[c.name]=c));
+ return C.ty.map(n=>by[n]).filter(Boolean).map(c=>({name:c.name.replace(/^[০-৯]+\.\s*/,""),keys:c.keys}))}
 let CP=null;
 const loadCp=async()=>{if(CP)return CP;try{CP=await rsFetch(BASE+"chart-points.json?v=1")}catch(e){CP={regions:[]}}return CP};
 const CPK={nazar:"n",jin:"j",jadu:"s"};
@@ -77,8 +82,9 @@ async function openCell(btn){const key=btn.dataset.k,[gi,ci,oi]=key.split(".").m
  const lg=el("div","ax-lg");lg.append(el("span","rs-gold","সোনালি অংশ")," = মৌলিক অংশ");pn.appendChild(lg);
  sec.appendChild(pn);
  let OP=[];if(C&&isBodyCell(G.cols[ci],G.cols[ci].opts[oi])){try{const D=await loadOax(),cp=await loadCp();OP=D.order.filter(nm=>cpFor(cp,nm,G.slug).n>0).map(nm=>({name:nm,C:D.organs[nm][G.slug]}))}catch(e){console.error(e)}if(my!==R.__g)return}
+ const TY=(C&&R.__mode!=="resp")?await tyOf(C):[];if(my!==R.__g)return;
  if(C&&window.__drXKeys){const md=R.__mode,cat="অক্ষ "+G.name+" "+G.cols[ci].name+" "+G.cols[ci].opts[oi]+(SFX[md]||""),seen=new Set(),ks=[];
-  [...C.b.map(r=>[r[0],r[1],0,r[2],r[3]]),...(md==="resp"?[]:C.m).map(v=>{const p=v.split(":").map(Number),q=C.mp&&C.mp[v];return q?[p[0],p[1],0,q[0],q[1]]:[p[0],p[1]]}),...OP.flatMap(o=>[[o.C.b[0],o.C.b[1],0,o.C.b[2],o.C.b[3]],...(md==="resp"?[]:o.C.m.map(k=>k[2]?[k[0],k[1],0,k[2],k[3]]:[k[0],k[1]]))])].forEach(k=>{const id=k[0]+":"+k[1];if(!seen.has(id)){seen.add(id);ks.push(k)}});
+  [...C.b.map(r=>[r[0],r[1],0,r[2],r[3]]),...(md==="resp"?[]:C.m).map(v=>{const p=v.split(":").map(Number),q=C.mp&&C.mp[v];return q?[p[0],p[1],0,q[0],q[1]]:[p[0],p[1]]}),...TY.flatMap(y=>y.keys.map(k=>k.f||k.from?[k.s,k.a,0,k.from,k.to]:[k.s,k.a])),...OP.flatMap(o=>[[o.C.b[0],o.C.b[1],0,o.C.b[2],o.C.b[3]],...(md==="resp"?[]:o.C.m.map(k=>k[2]?[k[0],k[1],0,k[2],k[3]]:[k[0],k[1]]))])].forEach(k=>{const id=k[0]+":"+k[1];if(!seen.has(id)){seen.add(id);ks.push(k)}});
   window.__drXKeys(cat,ks);
   const act=el("div","ax-act"),hp=el("div","ax-hp"),ha=el("div","ax-hp");hp.hidden=ha.hidden=true;
   const bp=el("button","ax-ab","📄 PDF"),ba=el("button","ax-ab","🔊 অডিও");bp.type=ba.type="button";
@@ -92,6 +98,8 @@ async function openCell(btn){const key=btn.dataset.k,[gi,ci,oi]=key.split(".").m
  const b=el("div","rs-v");pn.appendChild(b);
  for(const r of C.b){const c=await verseCard({s:r[0],a:r[1],f:r[2],t:r[3],ck:key,id:"b|"+r[0]+":"+r[1],bn:C.bnr&&C.bnr["b|"+r[0]+":"+r[1]],cn:G.cols[ci].opts[oi]},true).catch(()=>null);if(my!==R.__g)return;if(c)b.appendChild(c)}
  if(R.__mode==="resp")return;/* প্রতিক্রিয়া ভিত্তিক: প্রতিটি অপশনে শুধু একটি মৌলিক আয়াত; "বাকি আয়াত" শুধু চিকিৎসায় */
+ if(TY.length){pn.appendChild(el("div","ax-sh","এই বাটনের সাথে মেলে যে ধরন (নাম ও আয়াত)"));const tb=el("div","rs-v");pn.appendChild(tb);
+  for(const y of TY){tb.appendChild(el("div","ax-sh","● "+y.name));for(const k of y.keys){const c1=await verseCard({s:k.s,a:k.a,f:k.from||0,t:k.to||0,bn:k.bn,cn:y.name},false).catch(()=>null);if(my!==R.__g)return;if(c1)tb.appendChild(c1)}}}
  const more=C.m.map(v=>{const p=v.split(":").map(Number),q=C.mp&&C.mp[v];return{s:p[0],a:p[1],w:p[2]||0,f:q?q[0]:0,t:q?q[1]:0,ck:key,id:"m|"+v,bn:C.bnr&&C.bnr["m|"+v],cn:G.cols[ci].opts[oi]}});
  pn.appendChild(el("div","ax-sh","বাকি আয়াত"+(more.length?" ("+bn2(more.length)+"টি)":"")));
  if(!more.length){pn.appendChild(el("div","ax-n","এই ঘরে মৌলিক আয়াতের বাইরে আর কোনো আয়াত নেই।"));return}
