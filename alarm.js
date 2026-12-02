@@ -646,14 +646,29 @@
       sysPaint();
       sysRefresh();
       if (!sysTimer) sysTimer = setInterval(function () {
-        var h = document.getElementById("drLanding");
-        if (document.hidden || !h || h.hidden || !sysCard || !sysCard.isConnected) return;
+        if (document.hidden || !sysCard || !sysCard.isConnected || sysCard.closest("[hidden]")) return;
         sysRefresh();
       }, 2500);
     } catch (e) { }
   };
   window.DRSYS = { ensure: sysEnsure, refresh: sysRefresh };
-  { var H0 = document.getElementById("drLanding"); if (H0 && H0.querySelector(".drq-grid")) window.__drSysCard(H0); }
+  /* সাইডবারের অটোমেটিক এলার্ম / কিবলা / আজান: #sys/0, #sys/1, #sys/2 পাতা (আগে হোমের নিচের কার্ডে ছিল) */
+  window.__drSysPage = function (idx) {
+    var host = document.getElementById("drSys"); if (!host) return;
+    if (!host.querySelector(".drq-sys")) {
+      host.innerHTML = '<div class="drq-grid"></div>';
+      window.__drSysCard(host);
+      host.addEventListener("click", function (e) {
+        var tb = e.target.closest && e.target.closest(".drq-tab"); if (!tb) return;
+        var k = tb.getAttribute("data-t"), cd = tb.closest(".drq-tabcard") || host;
+        cd.querySelectorAll(".drq-tab").forEach(function (x) { var on = x === tb; x.classList.toggle("on", on); x.setAttribute("aria-selected", on ? "true" : "false"); });
+        cd.querySelectorAll("[data-pane]").forEach(function (u) { u.hidden = u.getAttribute("data-pane") !== k; });
+      });
+    }
+    var tabs = host.querySelectorAll(".drq-tab"), t = tabs[+idx || 0];
+    if (t) t.click();
+    sysRefresh();
+  };
   document.addEventListener("visibilitychange", function () { if (!document.hidden) sysRefresh(); });
   window.addEventListener("hashchange", function () { setTimeout(sysRefresh, 150); });
 
