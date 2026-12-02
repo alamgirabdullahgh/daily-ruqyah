@@ -63,7 +63,7 @@ function closePanel(R){R.__g=(R.__g||0)+1;R.querySelectorAll(".ax-p").forEach(x=
 let OAX=null;
 const loadOax=async()=>OAX||(OAX=await rsFetch(BASE+"organ-axis.json?v=4"));
 let DGN=null;
-const loadDgn=async()=>DGN||(DGN=await rsFetch(BASE+"quran-diagnosis.json?v=5d23"));
+const loadDgn=async()=>DGN||(DGN=await rsFetch(BASE+"quran-diagnosis.json?v=5d24"));
 async function tyOf(C){if(!C||!C.ty||!C.ty.length)return[];let D;try{D=await loadDgn()}catch(e){console.error(e);return[]}
  const by={};(D.groups||[]).forEach(g=>(g.cats||[]).forEach(c=>by[c.name]=c));
  return C.ty.map(n=>by[n]).filter(Boolean).map(c=>({name:c.name.replace(/^[০-৯]+\.\s*/,""),keys:c.keys}))}
