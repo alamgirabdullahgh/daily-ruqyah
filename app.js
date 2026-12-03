@@ -900,7 +900,7 @@ const homeTitle=(kind,cat)=>{const c=String(cat==null?"":cat),all=c==="সব"?"
  return c||"ডেইলি রুকইয়াহ"};
 /* পুনরাবৃত্তি: রেসপন্স ডায়াগনোসিস — প্রতিটি আয়াত ১১ বার, পুরো সেট ৩ বার; ট্রিটমেন্ট — প্রতিটি আয়াত ৩ বার, সেট ১ বার */
 const SFX_R=" · প্রতিক্রিয়া",SFX_T=" · চিকিৎসা";
-const homeRep=(kind,cat)=>kind==="x"&&/^বাধা\|/.test(String(cat))?{rep:21,set:1}:kind==="resp"?{rep:11,set:1}:kind==="treat"?{rep:1,set:1}:kind==="x"&&String(cat).endsWith(SFX_R)?{rep:11,set:1}:kind==="x"&&String(cat).endsWith(SFX_T)?{rep:1,set:1}:kind==="x"&&/^অক্ষ /.test(String(cat))?{rep:3,set:1}:{rep:11,set:1};/* শারীরিক/মানসিক (অঙ্গ, রোগ, সব): প্রতিটি আয়াত ১১ বার, সেট একবার */
+const homeRep=(kind,cat)=>kind==="x"&&/^বাধা\|/.test(String(cat))?{rep:21,set:1}:kind==="x"&&/^চিকিৎসা ·/.test(String(cat))?{rep:1,set:1}:kind==="resp"?{rep:11,set:1}:kind==="treat"?{rep:1,set:1}:kind==="x"&&String(cat).endsWith(SFX_R)?{rep:11,set:1}:kind==="x"&&String(cat).endsWith(SFX_T)?{rep:1,set:1}:kind==="x"&&/^অক্ষ /.test(String(cat))?{rep:3,set:1}:{rep:11,set:1};/* শারীরিক/মানসিক (অঙ্গ, রোগ, সব): প্রতিটি আয়াত ১১ বার, সেট একবার */
 window.__drSfx={resp:SFX_R,treat:SFX_T};
 /* অঙ্গের অডিওর নিয়ম: প্রতিটি অঙ্গ মোট ১১ আয়াত-পাঠ। অঙ্গের আয়াত ১১টি বা বেশি হলে প্রতিটি একবার (রিপিট নেই); ১১টির কম হলে ১১ পূর্ণ করতে ভাগ করে রিপিট (যেমন ২টি আয়াত = ৫ + ৬ বার)। পুরো সেট একবারই */
 const ORGCAT=c=>/^(শারীরিক|মানসিক)( ও মানসিক)? অঙ্গ/.test(String(c));
@@ -1284,8 +1284,14 @@ const DISEASE={file:"quran-disease.json?v="+DV+"x10",title:"💊 শারীর
    gb.style.margin="10px 0 0";gb.style.display="block";box.append(gb,stt2,h2)}
  if(before&&before.parentNode)before.parentNode.insertBefore(box,before);else host.prepend(box)};
 const DGNSEC={nazar:"বদনজর",jadu:"জাদু",jin:"জিন"};window.__drOpenDiag=(slug)=>DGNSEC[slug]?showDiag({file:"quran-diagnosis.json?v="+DV+"d24",only:DGNSEC[slug]}):showDiag();
-/* হোমের নিচের কার্ড (ডায়াগনোসিস/চিকিৎসা): ডায়াগনোসিস বাটনের PDF/অডিওর আয়াত = quran-diagnosis.json-এর ওই গ্রুপের সব ঘর, আয়াতের ক্রমে, ডুপ্লিকেট ছাড়া */
-{const dgnKeys=async g=>{const D=await rsFetch(BASE+"quran-diagnosis.json?v="+DV+"d24"),seen=new Set(),out=[];D.groups.forEach(gr=>{if(g==="সব"||gr.section===g)gr.cats.forEach(c=>c.keys.forEach(k=>{const id=k.s+":"+k.a;if(!seen.has(id)){seen.add(id);out.push([k.s,k.a])}}))});return out.sort((a,b)=>a[0]-b[0]||a[1]-b[1])};["বদনজর","জাদু","জিন","সব"].forEach(g=>window.__drXKeys("ডায়াগনোসিস "+g,()=>dgnKeys(g)))}window.__drOpenDisease=()=>showDiag(DISEASE);window.__drOpenMental=()=>showDiag(MENTAL);
+/* হোমের নিচের কার্ড (ডায়াগনোসিস/চিকিৎসা), তিন গ্রুপ একসাথে:
+   ডায়াগনোসিস = quran-diagnosis.json-এর প্রতিটি বিষয়ের মৌলিক আয়াত; চিকিৎসা = ওই প্রতিটি বিষয়ের (c.treat) সংশ্লিষ্ট সব আয়াত */
+{const DGNF="quran-diagnosis.json?v="+DV+"d24",
+ dgnKeys=async()=>{const D=await rsFetch(BASE+DGNF),seen=new Set(),out=[];D.groups.forEach(gr=>gr.cats.forEach(c=>c.keys.forEach(k=>{const id=k.s+":"+k.a;if(!seen.has(id)){seen.add(id);out.push([k.s,k.a])}})));return out.sort((a,b)=>a[0]-b[0]||a[1]-b[1])},
+ dtxTerms=async()=>{const D=await rsFetch(BASE+DGNF),terms=[],seen=new Set();D.groups.forEach(g=>g.cats.forEach(c=>{if(!c.treat)return;c.treat.forEach(x=>{const t=TOPICS.find(y=>y.name===x.topic);if(t)t.terms.forEach(y=>{if(x.all||(x.prefix?y[0].split(" — ")[0]===x.prefix:(x.titles||[]).includes(y[0]))){const id=y[0]+"|"+y[1];if(!seen.has(id)){seen.add(id);terms.push(y)}}})})}));return terms};
+ window.__drXKeys("ডায়াগনোসিস · বদনজর জাদু জিন",dgnKeys);
+ window.__drXKeys("চিকিৎসা · বদনজর জাদু জিন",async()=>topicKeys({terms:await dtxTerms()}));
+ window.__drOpenTreatAll=async()=>{const terms=await dtxTerms();if(!terms.length){$("rsInfo").textContent="আয়াতের তালিকা পাওয়া যায়নি";return}goTopic({name:"চিকিৎসা — বদনজর জাদু জিন",fname:"চিকিৎসা বদনজর জাদু জিন",terms,intro:"ডায়াগনোসিসের প্রতিটি বিষয়ের সংশ্লিষ্ট সব আয়াত",ordered:false})}}window.__drOpenDisease=()=>showDiag(DISEASE);window.__drOpenMental=()=>showDiag(MENTAL);
  /* নামের তালিকা: প্রতিটি রোগ/অঙ্গের নাম আলাদা; নামে চাপলে শুধু সেটার আয়াত */
  const DIS_KEEP=new Set(["পাইলস (অর্শ/বাওয়াসির)","জ্বর","ক্যান্সার","পাতলা পায়খানা","আমাশয়","কোষ্ঠকাঠিন্য (পায়খানা কষা)","যৌন দুর্বলতা","চর্মরোগ (শ্বেতী/কুষ্ঠ)","জন্ডিস","তোতলামি ও কথা আটকে যাওয়া","ডায়াবেটিস ও স্থূলতা","উচ্চ রক্তচাপ ও হৃদরোগ","কিডনি ও প্রস্রাবের সমস্যা","মৃগী, খিঁচুনি ও অজ্ঞান হয়ে পড়া","স্ট্রোক, অবশ হওয়া ও প্যারালাইসিস","স্মৃতিশক্তি দুর্বলতা ও ভুলে যাওয়া","সন্তান না হওয়া (বন্ধ্যাত্ব)","মাসিক ও জরায়ুর সমস্যা","গর্ভাবস্থা ও প্রসববেদনা","দীর্ঘমেয়াদি ও জটিল রোগে ধৈর্য","হাড় ভাঙা, ক্ষত ও আঘাত","বার্ধক্যজনিত দুর্বলতা","সংক্রামক রোগ ও মহামারী","থাইরয়েড ও গলার গ্রন্থির সমস্যা","চুল পড়া ও অকালে চুল পাকা","শিশুর দুধপান ও পুষ্টি","লিভার ও পরিপাকতন্ত্রের রোগ","হাঁপানি ও শ্বাসনালীর সমস্যা","অ্যালার্জি, ব্রণ ও ত্বকের সমস্যা","রক্তস্বল্পতা ও রক্তের সমস্যা","খাওয়ার অভ্যাসের সমস্যা (অতিভোজন/অরুচি)","শিশুর কান্না, অস্থিরতা ও সুরক্ষা","অনিদ্রা, ঘুমে ভয় ও দুঃস্বপ্ন"].map(x=>x.normalize("NFC")));
  const keepDis=(secs,CFG)=>CFG===DISEASE?secs.filter(x=>DIS_KEEP.has(String(x.name).normalize("NFC"))):secs;
@@ -1537,6 +1543,7 @@ function drShell(){
   else if(p[0]==="diag"&&sy){key="diag";box.hidden=true;rd.hidden=true;sy.hidden=false;if(window.__drSymInit&&!window.__drSymDone){window.__drSymDone=1;window.__drSymInit()}window.__drSymF&&window.__drSymF(p[1]||"");window.scrollTo(0,0)}
   else if(p[0]==="sys"&&sx){key="sys/"+(+p[1]||0);box.hidden=true;rd.hidden=true;sx.hidden=false;window.__drSysPage&&window.__drSysPage(p[1]||0);window.scrollTo(0,0)}
   else if(p[0]==="dgn"){key="dgn";rd.hidden=true;box.hidden=false;{const rb=$("rsBox");if(rb)rb.classList.add("dr-tonly")}window.__drOpenDiag&&window.__drOpenDiag(p[1]);window.scrollTo(0,0)}
+  else if(p[0]==="dtx"){key="dtx";rd.hidden=true;box.hidden=false;{const rb=$("rsBox");if(rb)rb.classList.add("dr-tonly")}window.__drOpenTreatAll&&window.__drOpenTreatAll();window.scrollTo(0,0)}
   else if(p[0]==="axes"&&ax){key="axes";box.hidden=true;rd.hidden=true;ax.hidden=false;window.__drAxes&&window.__drAxes(p[1]||"");window.scrollTo(0,0)}
   else if(p[0]==="badha"&&bd){key="badha";box.hidden=true;rd.hidden=true;bd.hidden=false;window.__drBadha&&window.__drBadha(p[1]||"");window.scrollTo(0,0)}
   else if(p[0]==="note"&&nt){key="note";box.hidden=true;rd.hidden=true;nt.hidden=false;window.DRNOTE&&DRNOTE.show(p[1]);window.scrollTo(0,0)}
