@@ -1028,7 +1028,8 @@ async function run(topic){
   if(r&&r.s&&r.names.length&&(r.a!=null||SRX.test(raw0))){window.__sq=raw0;GEN++;return srOpen(r.s,r.a||1,r.e||(r.a?r.a:30))}
   if(r&&r.s&&r.names.length){await run0(topic);const info=$("rsInfo"),out=$("rsOut");if(info&&out){const b=els("button","margin:4px 0 8px;border:1px solid var(--primary);background:var(--card-bg);color:var(--primary);border-radius:999px;padding:6px 16px;font-size:14px;cursor:pointer","📖 সূরা "+SN[r.s-1]+" পড়ুন");b.type="button";b.onclick=()=>srOpen(r.s,1,30);out.insertBefore(b,out.firstChild);if(!out.children.length||/পাওয়া যায়নি/.test(info.textContent)){b.click()}}return}}
  return run0(topic)}
-async function run0(topic){window.__bq="";GEN++;CURT=null;{const gp=document.getElementById("drGit");if(gp)gp.remove()}if(topic&&!topic.terms)topic=null;const raw=topic?topic.name:$("rsQ").value;window.__sq=(topic&&topic.fname)||raw;const q=nz(raw),out=$("rsOut"),info=$("rsInfo");out.innerHTML="";if(!R)info.textContent="⏳ ডেটা লোড হচ্ছে… (প্রথমবার ইন্টারনেট ধীর হলে সময় লাগে, পরে দ্রুত হবে)";
+async function run0(topic){const p=run0b(topic),g=GEN;await p;if(topic||g!==GEN||!window.__drAppHits)return;try{await window.__drAppHits($("rsQ").value,$("rsOut"))}catch(e){console.error(e)}}
+async function run0b(topic){window.__bq="";GEN++;CURT=null;{const gp=document.getElementById("drGit");if(gp)gp.remove()}if(topic&&!topic.terms)topic=null;const raw=topic?topic.name:$("rsQ").value;window.__sq=(topic&&topic.fname)||raw;const q=nz(raw),out=$("rsOut"),info=$("rsInfo");out.innerHTML="";if(!R)info.textContent="⏳ ডেটা লোড হচ্ছে… (প্রথমবার ইন্টারনেট ধীর হলে সময় লাগে, পরে দ্রুত হবে)";
  if(topic)return runMulti(topic.terms,out,info,topic.intro,topic.ordered);
  {const parts=raw.split(/[,،，、]/).map(x=>x.trim()).filter(Boolean);if(parts.length>1)return runMulti(parts,out,info)}
  const bq=raw.trim();
@@ -1364,7 +1365,7 @@ const DGNSEC={nazar:"বদনজর",jadu:"জাদু",jin:"জিন"};windo
  dtxKeys=async()=>{await loadRoots();const D=await dgFetch(DGNF),E=await dgAll(),seen=new Set(),out=[];for(const g of D.groups)for(const c of g.cats)for(const k of await dgTreatKeys(c,E)){const id=k[0]+":"+k[1];if(!seen.has(id)){seen.add(id);out.push(k)}}return out};
  window.__drXKeys("ডায়াগনোসিস · বদনজর জাদু জিন",dgnKeys);
  window.__drXKeys("চিকিৎসা · বদনজর জাদু জিন",dtxKeys);
- window.__drOpenTreatAll=()=>dgTreatPage()}window.__drOpenDisease=()=>showDiag(DISEASE);window.__drOpenMental=()=>showDiag(MENTAL);
+ window.__drOpenTreatAll=()=>dgTreatPage();window.__drTreatId=id=>dgTreatPage(id)}window.__drOpenDisease=()=>showDiag(DISEASE);window.__drOpenMental=()=>showDiag(MENTAL);
  /* নামের তালিকা: প্রতিটি রোগ/অঙ্গের নাম আলাদা; নামে চাপলে শুধু সেটার আয়াত */
  const DIS_KEEP=new Set(["পাইলস (অর্শ/বাওয়াসির)","জ্বর","ক্যান্সার","পাতলা পায়খানা","আমাশয়","কোষ্ঠকাঠিন্য (পায়খানা কষা)","যৌন দুর্বলতা","চর্মরোগ (শ্বেতী/কুষ্ঠ)","জন্ডিস","তোতলামি ও কথা আটকে যাওয়া","ডায়াবেটিস ও স্থূলতা","উচ্চ রক্তচাপ ও হৃদরোগ","কিডনি ও প্রস্রাবের সমস্যা","মৃগী, খিঁচুনি ও অজ্ঞান হয়ে পড়া","স্ট্রোক, অবশ হওয়া ও প্যারালাইসিস","স্মৃতিশক্তি দুর্বলতা ও ভুলে যাওয়া","সন্তান না হওয়া (বন্ধ্যাত্ব)","মাসিক ও জরায়ুর সমস্যা","গর্ভাবস্থা ও প্রসববেদনা","দীর্ঘমেয়াদি ও জটিল রোগে ধৈর্য","হাড় ভাঙা, ক্ষত ও আঘাত","বার্ধক্যজনিত দুর্বলতা","সংক্রামক রোগ ও মহামারী","থাইরয়েড ও গলার গ্রন্থির সমস্যা","চুল পড়া ও অকালে চুল পাকা","শিশুর দুধপান ও পুষ্টি","লিভার ও পরিপাকতন্ত্রের রোগ","হাঁপানি ও শ্বাসনালীর সমস্যা","অ্যালার্জি, ব্রণ ও ত্বকের সমস্যা","রক্তস্বল্পতা ও রক্তের সমস্যা","খাওয়ার অভ্যাসের সমস্যা (অতিভোজন/অরুচি)","শিশুর কান্না, অস্থিরতা ও সুরক্ষা","অনিদ্রা, ঘুমে ভয় ও দুঃস্বপ্ন"].map(x=>x.normalize("NFC")));
  const keepDis=(secs,CFG)=>CFG===DISEASE?secs.filter(x=>DIS_KEEP.has(String(x.name).normalize("NFC"))):secs;
@@ -1638,6 +1639,32 @@ function drShell(){
   return true};
  navs.forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const h=a.getAttribute("href");if(location.hash===h)route();else location.hash=h;open(false)}));
  addEventListener("hashchange",()=>{window.__drSubs.length=0;route()});
+ /* ── সম্পূর্ণ অ্যাপের সার্চ: বিষয়-তালিকা (TOPICS/অঙ্গ, ডায়াগনোসিস-চিকিৎসার প্রকার, সাত-অক্ষ) — ভিন্ন বানান/ভুল বানানেও মেলে; আয়াতের ফলের ওপরে "অ্যাপের বিষয়" বসে ── */
+ {const GEN_W=new Set(["জাদু","জিন","বদনজর","ধরন","প্রকার","আয়াত","ও","এর","থেকে","জন্য"]);
+  const SFX=["গুলোর","গুলো","ের","কে","তে","রা","টি","টা","র","ে"];
+  const ph=s=>fb(s).replace(/[শষ]/g,"স").replace(/ণ/g,"ন").replace(/য/g,"জ").replace(/[ড়ঢ়]/g,"র").replace(/[ঃংঁৎ]/g,"").replace(/্/g,"").replace(/চছ/g,"ছ").replace(/[ািীুূৃেৈোৌ]/g,"").replace(/(.)\1+/g,"$1");
+  const stem=w=>{let x=fb(w);for(const s of SFX){const f=fb(s);if(x.length>f.length+1&&x.endsWith(f)){x=x.slice(0,-f.length);break}}return x};
+  const toks=s=>String(s||"").normalize("NFC").split(/[^\u0980-\u09FFa-zA-Z0-9\u0600-\u06FF]+/).filter(Boolean).map(w=>({raw:w,p:ph(stem(w))})).filter(t=>t.p);
+  const lev=(a,b,m)=>{if(Math.abs(a.length-b.length)>m)return m+1;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){const v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));c.push(v);if(v<lo)lo=v}if(lo>m)return m+1;p=c}return p[b.length]};
+  const tokSc=(q,t)=>{if(q===t)return 1;if(q.length>=2&&t.length>=2&&(t.startsWith(q)||q.startsWith(t))&&Math.min(q.length,t.length)>=Math.max(3,Math.ceil(Math.max(q.length,t.length)*.6)))return .92;const m=Math.max(q.length,t.length)<=3?0:Math.max(q.length,t.length)<=6?1:2;if(!m)return 0;const d=lev(q,t,m);return d<=m?(d===1?.85:.75):0};
+  let CAT=null;
+  const SLUGS={"বদনজর":"nazar","জাদু":"jadu","জিন":"jin"},slugOf=sec=>SLUGS[sec]||"";
+  const build=async()=>{const it=[];const add=(label,sub,name,ctx,go,go2,go2t)=>it.push({label,sub,n:toks(name),c:toks(ctx),go,go2,go2t});
+   TOPICS.forEach(t=>add(t.name,t.desc||"আয়াতের তালিকা",t.name+" "+(t.alias||[]).join(" "),(t.desc||"")+" "+(t.terms||[]).map(x=>x[0]).join(" "),()=>{ALLF=false;Promise.resolve(run(t)).catch(e=>console.error(e))}));
+   try{const DF="quran-diagnosis.json?v="+DV+"d26",D=await rsFetch(BASE+DF),sl=sec=>slugOf(sec);
+    D.groups.forEach(g=>g.cats.forEach(c=>{const sec=g.section||g.name,s=sl(sec);add(c.name,"ডায়াগনোসিস › "+sec,c.name,sec+" "+g.name,()=>{location.hash="#dgn"+(s?"/"+s:"");const nm=c.name.replace(/\s*\(.*$/,"").trim(),tryScroll=(n)=>{const e=[...document.querySelectorAll("#rsOut *")].filter(x=>!x.children.length&&x.textContent.includes(nm))[0];if(e)e.scrollIntoView({behavior:"smooth",block:"center"});else if(n>0)setTimeout(()=>tryScroll(n-1),300)};setTimeout(()=>tryScroll(8),400)},c.treat?()=>{location.hash="#search";setTimeout(()=>window.__drTreatId&&window.__drTreatId(DF.split("?")[0]+"|"+sec+"|"+c.name),120)}:null,"📚 চিকিৎসা")}));
+    D.groups.forEach(g=>{const sec=g.section||g.name;if(!it.some(x=>x.label===sec))add(sec,"ডায়াগনোসিস",sec,g.name,()=>{const s=slugOf(sec);location.hash="#dgn"+(s?"/"+s:"")})})}catch(e){console.error(e)}
+   try{const A=await rsFetch(BASE+"axis-ayat.json?v="+DV);(A.axes||[]).forEach(a=>{add(a.name+" — সাত-অক্ষের চার্ট","সাত অক্ষ",a.name+" চার্ট অক্ষ",(a.cols||[]).map(c=>c.name+" "+c.opts.join(" ")).join(" "),()=>{location.hash="#axes/"+a.slug});(a.cols||[]).forEach(c=>(c.opts||[]).forEach(o=>add(a.name+" › "+c.name+" › "+o,"সাত-অক্ষের চার্ট",o+" "+c.name,a.name,()=>{location.hash="#axes/"+a.slug})))});
+    const ty=new Map();Object.entries(A.cells||{}).forEach(([k,c])=>(c.ty||[]).forEach(n=>{if(!ty.has(n))ty.set(n,["#axes/"+["nazar","jadu","jin"][+k.split(".")[0]]])}));ty.forEach((v,n)=>it.some(x=>fb(x.label)===fb(n))||add(n,"সাত-অক্ষের চার্ট › ধরন",n,"",()=>{location.hash=v[0]}))}catch(e){console.error(e)}
+   CAT=it};
+  window.__drAppHits=async(raw,out)=>{const qt=toks(raw).filter(t=>t.p.length>=2);if(!qt.length||!/[\u0980-\u09FF]/.test(raw))return;if(!CAT)await build();
+   const nq=qt.filter(t=>!GEN_W.has(t.raw)).length,res=[];
+   CAT.forEach(x=>{let sum=0,spec=0;for(const q of qt){let b=0;for(const t of x.n){const s=tokSc(q.p,t.p);if(s>b)b=s}let bc=0;for(const t of x.c){const s=tokSc(q.p,t.p);if(s>bc)bc=s}const s=Math.max(b,.55*bc);sum+=s;if(s>=.7&&!GEN_W.has(q.raw))spec++}const sc=sum/qt.length;if(nq?(spec>=1&&sc>=.6):sc>=.7)res.push([sc+(x.n.length<=3?.02:0)-x.n.length*.001,x])});
+   res.sort((a,b)=>b[0]-a[0]);const top=res.slice(0,14);if(!top.length)return;
+   const box=el("div","rs-app"),h=el("div",null,"📌 অ্যাপের মধ্যে এই বিষয়ে ("+bn2(res.length)+")");h.style.cssText="font-weight:700;margin:6px 0";box.appendChild(h);
+   top.forEach(([,x])=>{const row=el("div",null);row.style.cssText="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0;padding:8px 10px;border:1px solid var(--border-light);border-radius:12px;background:var(--card-bg)";
+    const b=el("button",null,x.label);b.type="button";b.style.cssText="border:0;background:none;color:var(--primary);font:inherit;font-weight:600;text-align:left;cursor:pointer;padding:0;flex:1 1 60%";b.onclick=()=>x.go();const s=el("span",null,x.sub);s.style.cssText="font-size:12px;opacity:.7;flex:1 0 100%";row.append(b);if(x.go2){const b2=el("button",null,x.go2t);b2.type="button";b2.style.cssText="border:1px solid var(--border-light);background:var(--card-bg);color:var(--primary);border-radius:999px;padding:2px 12px;cursor:pointer";b2.onclick=()=>x.go2();row.append(b2)}row.append(s);box.appendChild(row)});
+   const old=out.querySelector(".rs-app");if(old)old.remove();out.insertBefore(box,out.firstChild)}}
  route()}
 init();drShell();
 // ---------- অ্যাপের নিজের আপডেট (শুধু ইনস্টল করা APK-তে; ওয়েবে ব্রাউজার নিজেই নতুন করে) ----------
