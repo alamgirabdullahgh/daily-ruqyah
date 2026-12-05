@@ -1291,3 +1291,7 @@ body:not(.dr-unlocked) [data-lock],body:not(.dr-unlocked) #drLogout{display:none
 #drAxes .ax-root .ax-g{margin:8px 0 0!important}
 #drAxes .ax-root .ax-tb{margin:6px 0 0!important}
 #drAxes .ax-root .ax-r{margin:0 0 3px!important}
+
+/* সব পাতার বাছাই বক্স: জায়গা কম হলে পরের লাইনে নামে */
+.rs-va1{flex-wrap:wrap}
+.rs-va .gsel{flex:none}
