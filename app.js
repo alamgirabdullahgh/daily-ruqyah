@@ -880,7 +880,7 @@ async function topicKeys(topic){
 const AXSLUG={"বদনজর":"nazar","জাদু":"jadu","জিন":"jin","সব":""};
 async function axList(kind,cat){for(let i=0;i<80&&!window.__drAxList;i++)await new Promise(r=>setTimeout(r,250));if(!window.__drAxList)throw new Error("noax");return window.__drAxList(kind,AXSLUG[cat]||"")}
 const respKeys=cat=>axList("resp",cat),treatKeys=cat=>axList("treat",cat);
-async function bodyKeys(file){const D=await rsFetch(BASE+file),seen=new Set(),out=[];D.groups.forEach(g=>g.cats.forEach(c=>c.keys.forEach(k=>{const id=k.s+":"+k.a;if(!seen.has(id)){seen.add(id);out.push([k.s,k.a])}})));return out}
+async function bodyKeys(file){const D=await dgFetch(file),seen=new Set(),out=[];D.groups.forEach(g=>g.cats.forEach(c=>c.keys.forEach(k=>{const id=k.s+":"+k.a;if(!seen.has(id)){seen.add(id);out.push([k.s,k.a])}})));return out}
 const XKEYS=new Map();window.__drXKeys=(c,l)=>XKEYS.set(c,l);
 /* সাতটি অক্ষের চার্টে "অবস্থান → শরীরে" ঘরের অডিওর জন্য: দৈনন্দিন রুকইয়াহর "শারীরিক → অঙ্গভিত্তিক" তালিকার ক্রমে প্রতিটি অঙ্গ ও তার আয়াত ([{name,keys}]) */
 /* দৈনন্দিন রুকইয়াহ কার্ড: শারীরিক/মানসিক × অঙ্গভিত্তিক/রোগভিত্তিক — প্রতিটি গ্রুপের আইটেম (অঙ্গ বা রোগ) ক্রমানুসারে [{name,keys}]; PDF ও লাইভ অডিও একই ক্রমে */
@@ -1073,6 +1073,64 @@ function init(){const q=$("rsQ"),pad=$("rsPad");let mode="ar",BW=null,kb=false;
   l.slice().sort((a,b)=>a.rn<b.rn?-1:a.rn>b.rn?1:0).forEach(r=>{const row=el("div","rs-ri"),b=el("b",null,[...r.rn].join(" ")),c=el("span",null,bn2(r.n)+" বার");row.append(b,c);row.onclick=()=>{q.value=r.rn;rs.classList.remove("on");go();window.scrollTo({top:rs.getBoundingClientRect().top+scrollY-60,behavior:"smooth"})};rs.appendChild(row)})};
  const go=()=>(ALLF=false,run()).catch(e=>{console.error(e);$("rsInfo").textContent="ডেটা লোড করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন"});
  const goTopic=t=>(ALLF=false,run(t)).catch(e=>{console.error(e);$("rsInfo").textContent="ডেটা লোড করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন"});
+/* ===== ডায়াগনোসিস/চিকিৎসার আয়াত বাদ-যোগ (শুধু লগইন করা অবস্থায়) ও প্রকার-ভাগ করা চিকিৎসা পাতা =====
+   জমা: data/dgn-edits.json {"cats":{"ফাইল|ভাগ|প্রকার":{k:{add:[[s,a,from,to]],del:["s:a"]},t:{add:["s:a"],del:["s:a"]}}}}
+   k = ডায়াগনোসিসের আয়াত, t = চিকিৎসার আয়াত। এই ফোনের বদল localStorage "drDgEd"-এ; "রিপোতে পাঠান" চাপলে সবার জন্য। */
+const DG_PATH="data/dgn-edits.json",dgJ=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return{}}};
+let DGREP=null;
+const dgRepo=()=>DGREP||(DGREP=(async()=>{try{const r=await fetch(BASE+"dgn-edits.json?_c="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();try{localStorage.setItem("drDgRepo",JSON.stringify(j))}catch(e){}return j}catch(e){return dgJ("drDgRepo")}})());
+const dgAll=async()=>Object.assign({},(await dgRepo()).cats||{},dgJ("drDgEd").cats||{});
+const dgId=(file,g,c)=>file.split("?")[0]+"|"+(g.section||g.name)+"|"+c.name;
+const dgRec=(E,id)=>{const r=E[id]||{};return{k:{add:[...((r.k||{}).add||[])],del:[...((r.k||{}).del||[])]},t:{add:[...((r.t||{}).add||[])],del:[...((r.t||{}).del||[])]}}};
+async function dgFetch(file){const D=JSON.parse(JSON.stringify(await rsFetch(BASE+file))),E=await dgAll();
+ D.groups.forEach(g=>g.cats.forEach(c=>{c._id=dgId(file,g,c);const R=dgRec(E,c._id);c.keys=c.keys.filter(k=>!R.k.del.includes(k.s+":"+k.a));R.k.add.forEach(x=>{if(!c.keys.some(k=>k.s===x[0]&&k.a===x[1]))c.keys.push({s:x[0],a:x[1],from:x[2]||1,to:x[3]||999})})}));return D}
+const dgResolve=sel=>{const terms=[];(sel||[]).forEach(x=>{const t=TOPICS.find(y=>y.name===x.topic);if(t)t.terms.forEach(y=>{if(x.all||(x.prefix?y[0].split(" — ")[0]===x.prefix:(x.titles||[]).includes(y[0])))terms.push(y)})});return terms};
+async function dgTreatKeys(c,E){const R=dgRec(E,c._id),base=c.treat?await topicKeys({terms:dgResolve(c.treat)}):[],out=base.filter(k=>!R.t.del.includes(k[0]+":"+k[1])),seen=new Set(out.map(k=>k[0]+":"+k[1]));R.t.add.forEach(id=>{if(!seen.has(id)){seen.add(id);out.push(id.split(":").map(Number))}});return out}
+const dgAdmin=()=>document.body.classList.contains("dr-unlocked");
+{const s=document.createElement("style");s.textContent=".dg-ad{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center;font-size:12.5px}body:not(.dr-unlocked) .dg-ad{display:none!important}.dg-sum{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}";document.head.appendChild(s)}
+async function dgSave(id,part,fn){const E=await dgAll(),R=dgRec(E,id);fn(R[part]);const L=dgJ("drDgEd");L.cats=L.cats||{};L.cats[id]=R;try{localStorage.setItem("drDgEd",JSON.stringify(L));localStorage.setItem("drEdV",Date.now().toString(36))}catch(e){alert("ফোনে জমানো যায়নি");return false}return true}
+const dgDrop=(id,part,key,redraw)=>dgSave(id,part,p=>{p.add=p.add.filter(x=>(Array.isArray(x)?x[0]+":"+x[1]:x)!==key);if(!p.del.includes(key))p.del.push(key)}).then(ok=>ok&&redraw());
+const dgDelBtn=(id,part,key,redraw)=>{const w=el("div","dg-ad");w.appendChild(mkBtn("✕ এই প্রকার থেকে বাদ",()=>{if(confirm("আয়াত "+bn2(key)+" এই প্রকার থেকে বাদ দেবেন?"))dgDrop(id,part,key,redraw)}));return w};
+/* যোগ ও বাদ-দেওয়া আয়াত ফেরানোর সারি */
+function dgTools(id,part,E,redraw){const w=el("div","dg-ad"),R=dgRec(E,id)[part];
+ w.appendChild(mkBtn("＋ আয়াত যোগ",async()=>{const x=prompt(part==="k"?"সূরা:আয়াত লিখুন (যেমন 2:255)। শুধু অংশ চাইলে 2:255:1-7":"সূরা:আয়াত লিখুন (যেমন 2:255)");if(x==null)return;
+  const m=x.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)).trim().match(/^(\d+)\s*:\s*(\d+)(?:\s*:\s*(\d+)\s*-\s*(\d+))?$/);
+  if(!m)return alert("এভাবে লিখুন: 2:255");const s=+m[1],a=+m[2];let A=null;if(s>=1&&s<=114)A=await chunk("a",s).catch(()=>null);if(!A||!A[a-1])return alert("এই আয়াত পাওয়া যায়নি");
+  const key=s+":"+a;if(await dgSave(id,part,p=>{p.del=p.del.filter(y=>y!==key);p.add=p.add.filter(y=>(Array.isArray(y)?y[0]+":"+y[1]:y)!==key);p.add.push(part==="k"?[s,a,+m[3]||1,+m[4]||999]:key)}))redraw()}));
+ R.del.forEach(key=>w.appendChild(mkBtn("↩ "+bn2(key)+" ফেরান",()=>dgSave(id,part,p=>{p.del=p.del.filter(y=>y!==key)}).then(ok=>ok&&redraw()))));
+ return w}
+async function dgPush(){let tok="";try{tok=localStorage.getItem("drGhTok")||""}catch(e){}
+ if(!tok){tok=(prompt("GitHub টোকেন দিন (শুধু এই রিপোর, Contents: Read and write)। এটা শুধু এই ফোনে থাকবে।")||"").trim();if(!tok)return"টোকেন ছাড়া পাঠানো যায় না";localStorage.setItem("drGhTok",tok)}
+ const loc=dgJ("drDgEd").cats||{},n=Object.keys(loc).length;if(!n)return"পাঠানোর মতো কোনো বদল নেই";
+ const H={Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"},U="https://api.github.com/repos/alamgirabdullahgh/daily-ruqyah/contents/"+DG_PATH;
+ let sha=null,rem={};const g=await fetch(U+"?ref=main",{headers:H,cache:"no-store"});
+ if(g.status===200){const j=await g.json();sha=j.sha;rem=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,""))))).cats||{}}
+ else if(g.status!==404){if(g.status===401)localStorage.removeItem("drGhTok");return"রিপো পড়া যায়নি ("+g.status+")। টোকেন দেখুন"}
+ const all={cats:Object.assign(rem,loc)},body={message:"অ্যাপ থেকে ডায়াগনোসিস/চিকিৎসার আয়াত বদল ("+n+"টি প্রকার)",content:btoa(unescape(encodeURIComponent(JSON.stringify(all,null,1)+"\n"))),branch:"main"};if(sha)body.sha=sha;
+ const p=await fetch(U,{method:"PUT",headers:H,body:JSON.stringify(body)});
+ if(p.status!==200&&p.status!==201)return"পাঠানো যায়নি ("+p.status+")";
+ return"✓ রিপোতে জমা হয়েছে ("+n+"টি প্রকার)। কয়েক মিনিটে সবার অ্যাপে দেখাবে।"}
+const dgBar=()=>{const w=el("div","dg-ad");const b=mkBtn("☁ বদল রিপোতে পাঠান",async()=>{b.disabled=true;let r;try{r=await dgPush()}catch(e){r="নেট বা অনুমতির সমস্যা — পাঠানো যায়নি"}b.disabled=false;alert(r)});w.append(b,mkBtn("🔑 টোকেন",()=>{const x=prompt("নতুন GitHub টোকেন (ফাঁকা রাখলে মুছবে)","");if(x===null)return;x.trim()?localStorage.setItem("drGhTok",x.trim()):localStorage.removeItem("drGhTok")}));return w};
+function dgVerse(s,a){const v=el("div","rs-vi"),rf=el("div","rs-vr"),ar=el("div","rs-vt rs-ar"),bn=el("div","rs-vb"),va=el("div","rs-va");rf.append("সূরা ",el("span","rs-ar",SN[s-1])," — "+bn2(s)+":"+bn2(a));
+ va.appendChild(copyBtn("📋",()=>"সূরা "+SN[s-1]+" — "+s+":"+a+"\n"+ar.textContent+"\n"+bn.textContent,1));v.append(rf,ar,bn,va);
+ Promise.all([chunk("a",s),chunk(TR,s)]).then(([A,B])=>{ar.textContent=(A||[])[a-1]||"";bn.textContent=(B||[])[a-1]||""}).catch(()=>{ar.textContent="লোড করা যায়নি"});return v}
+/* চিকিৎসা পাতা: ডায়াগনোসিসের মতোই ভাগ ও প্রকার; প্রকারে চাপলে তার সব আয়াত */
+let DGGEN=0;
+async function dgTreatPage(onlyId){const gen=++DGGEN;GEN++;CURT=null;rs.classList.remove("on");pad.classList.remove("on");const out=$("rsOut"),info=$("rsInfo");out.innerHTML="";info.textContent="লোড হচ্ছে…";q.value="";setDir();
+ let D,E;try{await loadRoots();D=await dgFetch("quran-diagnosis.json?v="+DV+"d26");E=await dgAll()}catch(e){console.error(e);info.textContent="তালিকা লোড করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন";return}
+ if(gen!==DGGEN)return;info.textContent="";info.appendChild(els("div","font-weight:700;color:var(--primary);margin-bottom:4px","📚 চিকিৎসা — বদনজর · জাদু · জিন (প্রকার অনুযায়ী)"));out.appendChild(dgBar());
+ if(onlyId)out.appendChild(mkBtn("← সব প্রকারের চিকিৎসা",()=>dgTreatPage()));
+ let sec="";
+ for(const g of D.groups){const cats=g.cats.filter(c=>(c.treat||dgRec(E,c._id).t.add.length)&&(!onlyId||c._id===onlyId));if(!cats.length)continue;
+  if(g.section&&g.section!==sec){sec=g.section;out.appendChild(els("div","margin:22px 0 4px;padding:9px 12px;border-radius:10px;font-weight:800;font-size:16px;background:var(--primary);color:#fff",sec))}
+  if(g.name!==sec)out.appendChild(els("div","margin:14px 0 4px;padding:5px 12px;border-radius:10px;font-weight:700;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary)",g.name));
+  for(const c of cats){const box=document.createElement("details");box.className="dg-t";box.style.cssText="border:1px solid var(--border-light);border-radius:12px;padding:10px;margin:8px 0";const sm=el("summary","dg-sum",c.show||c.name),body=el("div");box.append(sm,body);out.appendChild(box);
+   const draw=async()=>{body.textContent="লোড হচ্ছে…";E=await dgAll();const keys=await dgTreatKeys(c,E);body.textContent="";sm.textContent=(c.show||c.name)+" — "+bn2(keys.length)+"টি আয়াত";
+    const res=el("div"),note=els("div","font-size:12px;color:var(--text-muted)");if(keys.length)body.append(mkBtn("🔊 এই প্রকারের সব অডিও",()=>{window.__sq="চিকিৎসা "+c.name;mergeAudio(keys,res,t=>note.textContent=t)}),note,res);
+    body.appendChild(dgTools(c._id,"t",E,draw));const list=el("div"),more=mkBtn("আরও দেখুন",()=>page());let at=0;
+    const page=()=>{keys.slice(at,at+20).forEach(([s,a])=>{const v=dgVerse(s,a);v.appendChild(dgDelBtn(c._id,"t",s+":"+a,draw));list.appendChild(v)});at+=20;more.hidden=at>=keys.length};body.append(list,more);page()};
+   box.addEventListener("toggle",()=>{if(box.open&&!body.firstChild)draw()});if(onlyId)box.open=true}}
+ window.scrollTo({top:0})}
  // ---------- রোগ নির্ণয়ের তালিকা (quran-diagnosis.json) ----------
 
  /* ধাপভিত্তিক গাইড: জ্বর / সাদা স্রাব / অনিয়মিত মাসিক / অনবরত মাসিক / মাসিক বন্ধ / দাঁত লেগে যাওয়া — রোগভিত্তিক তালিকায় ওই নামে চাপলে ওপরে দেখায় */
@@ -1162,8 +1220,8 @@ function init(){const q=$("rsQ"),pad=$("rsPad");let mode="ar",BW=null,kb=false;
    else if(b.k==="v"){const c=card(null),d=document.createElement("details"),sm=document.createElement("summary");sm.style.cssText="cursor:pointer;font-weight:800;font-size:15px;color:var(--primary)";sm.textContent=b.h+" (দেখতে চাপুন)";d.appendChild(sm);const bx=el("div");bx.style.marginTop="8px";d.appendChild(bx);let ld=0;d.ontoggle=()=>{if(!d.open||ld)return;ld=1;bx.textContent="লোড হচ্ছে…";Promise.all([chunk("a",b.s),chunk(TR,b.s)]).then(([A,B])=>{bx.textContent="";for(let a=b.f;a<=b.t;a++){const v=el("div","rs-vi"),ar=el("div","rs-vt rs-ar"),bn=el("div","rs-vb");ar.textContent=(A||[])[a-1]||"";bn.textContent=((B||[])[a-1]||"");v.append(els("div","font-size:12px;color:var(--text-muted)","সূরা "+SN[b.s-1]+" — "+bn2(b.s)+":"+bn2(a)),ar,bn);bx.appendChild(v)}}).catch(()=>{bx.textContent="লোড করা যায়নি"})};c.appendChild(d);root.appendChild(c)}
    else if(b.k==="ref"){const c=card(b.h),d=document.createElement("details"),sm=document.createElement("summary");sm.style.cssText="cursor:pointer;font-weight:700;font-size:14.5px;line-height:1.6;color:var(--accent)";sm.textContent=b.lb;d.appendChild(sm);const bx=el("div");bx.style.cssText="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border-light)";bx.appendChild(els("div","direction:rtl;text-align:right;font-size:20px;line-height:2.1","")).className="rs-ar";bx.firstChild.textContent=b.ar;bx.appendChild(para(b.bn));bx.appendChild(els("div","margin-top:8px;font-size:13px;line-height:1.7;color:var(--text-muted)",b.gr));const ls=els("div","margin-top:8px;display:flex;flex-wrap:wrap;gap:8px");b.src.forEach(x=>{const a=document.createElement("a");a.href=x[1];a.target="_blank";a.rel="noopener";a.textContent="🔗 "+x[0]+" (sunnah.com)";a.style.cssText="font-size:13px;color:var(--primary);text-decoration:underline";ls.appendChild(a)});bx.appendChild(ls);d.appendChild(bx);c.appendChild(d);root.appendChild(c)}
   });return root};
- const showDiag=async(cfg)=>{window.__bq="";const CF=Object.assign({file:"quran-diagnosis.json?v="+DV+"d25",title:"🩺 রোগ নির্ণয় (ডায়াগনোসিস)",sq:"রোগ নির্ণয়",nm:"নির্ণয়",badge:["আয়াতে সরাসরি আছে","শব্দভিত্তিক"],intro:null},cfg&&(cfg.file||cfg.host)?cfg:{});GEN++;CURT=null;rs.classList.remove("on");pad.classList.remove("on");const out=CF.host||$("rsOut"),info=CF.infoEl||$("rsInfo");out.innerHTML="";info.textContent="লোড হচ্ছে…";q.value="";setDir();window.__sq=CF.sq;
-  let D;try{D=await rsFetch(BASE+CF.file)}catch(e){info.textContent="তালিকা লোড করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন";return}
+ const showDiag=async(cfg)=>{window.__bq="";const CF=Object.assign({file:"quran-diagnosis.json?v="+DV+"d26",title:"🩺 রোগ নির্ণয় (ডায়াগনোসিস)",sq:"রোগ নির্ণয়",nm:"নির্ণয়",badge:["আয়াতে সরাসরি আছে","শব্দভিত্তিক"],intro:null},cfg&&(cfg.file||cfg.host)?cfg:{});GEN++;CURT=null;rs.classList.remove("on");pad.classList.remove("on");const out=CF.host||$("rsOut"),info=CF.infoEl||$("rsInfo");out.innerHTML="";info.textContent="লোড হচ্ছে…";q.value="";setDir();window.__sq=CF.sq;
+  let D,DE;try{D=await dgFetch(CF.file);DE=await dgAll()}catch(e){info.textContent="তালিকা লোড করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন";return}
   info.textContent="";if(CF.only!=null){D=Object.assign({},D,{groups:D.groups.filter(g=>g.section===CF.only)});if(CF.back){const bb=mkBtn("← তালিকায় ফিরুন",CF.back);bb.style.margin="0 0 8px";info.appendChild(bb)}}if(!CF.host)info.appendChild(els("div","font-weight:700;color:var(--primary);margin-bottom:4px",CF.only!=null?CF.only:CF.title));
   const resolve=sel=>{const terms=[];sel.forEach(x=>{const t=TOPICS.find(y=>y.name===x.topic);if(t)t.terms.forEach(y=>{if(x.all||(x.prefix?y[0].split(" — ")[0]===x.prefix:(x.titles||[]).includes(y[0])))terms.push(y)})});return terms};
   const keyList=cs=>{const list=[],seen=new Set();cs.forEach(c=>c.keys.forEach(k=>{const id=k.s+":"+k.a;if(!seen.has(id)){seen.add(id);list.push([k.s,k.a])}}));return{list}};
@@ -1171,6 +1229,7 @@ function init(){const q=$("rsQ"),pad=$("rsPad");let mode="ar",BW=null,kb=false;
   const allB=audio(D.groups.flatMap(g=>g.cats),"সব রোগের "+CF.nm+" অডিও একসাথে ("+bn2(new Set(D.groups.flatMap(g=>g.cats.flatMap(c=>c.keys.map(k=>k.s+":"+k.a)))).size)+"টি আয়াত)",CF.only!=null?secName(CF.only):CF.sq);if(CF.only!=null&&GUIDES[CF.only]&&/quran-disease/.test(CF.file||""))out.appendChild(guideNode(GUIDES[CF.only]));if(D.groups.length){const rc=repCtl(),row=el("div","rs-top"),nAy=new Set(D.groups.flatMap(g=>g.cats.flatMap(c=>c.keys.map(k=>k.s+":"+k.a)))).size;
   allB.btn.textContent="🔊 সব অডিও ("+bn2(nAy)+"টি)";allB.btn.classList.add("rs-mb");
   row.dataset.all="1";allB.dataset.all="1";row.append(...rc.children,allB.btn);allB.style.marginTop="0";allB.style.marginBottom="10px";out.append(row,allB)}
+  out.appendChild(dgBar());const redraw=()=>{const y=scrollY;showDiag(cfg).then(()=>setTimeout(()=>window.scrollTo(0,y),400))};
   let curSec="";
   const CATS=["বদনজর","জাদু","জিন"];
   for(const g of D.groups){const st0=out.children.length;
@@ -1189,13 +1248,13 @@ function init(){const q=$("rsQ"),pad=$("rsPad");let mode="ar",BW=null,kb=false;
      let WW=null;
      wb.onclick=()=>{wh.classList.toggle("on");if(wh.firstChild||!WW)return;WW.forEach(([x,m])=>{const cl=el("div","rs-wc"),a2=el("div","rs-wa rs-ar",x),b2=el("div","rs-wm",m||"");cl.append(a2,b2);wh.appendChild(cl)})};
      const cpb=copyBtn("📋",()=>"সূরা "+SN[k.s-1]+" — "+k.s+":"+k.a+"\n"+ar.textContent+"\n"+bn.textContent,1);cpb.title="কপি";va.append(wb,cpb);KV={va,wb,cpb};
-     if(CF.pick)va.append(CF.pick(c,k,g));v.append(rf,ar,bn,va,wh);box.appendChild(v);
+     if(CF.pick)va.append(CF.pick(c,k,g));v.append(rf,ar,bn,va,wh,dgDelBtn(c._id,"k",k.s+":"+k.a,redraw));box.appendChild(v);
      Promise.all([chunk("a",k.s),chunk(TR,k.s),chunk("w",k.s).catch(()=>null),wqLoad()]).then(([A,B,W])=>{const t=((A||[])[k.a-1]||"").split(" "),mk=wqMarks(k.s,k.a),sl=t.slice(k.from-1,k.to);sl.forEach((x,i)=>{if(i)ar.appendChild(document.createTextNode(" "));ar.appendChild(document.createTextNode(x));const q=mk[k.from+i];if(q){ar.appendChild(document.createTextNode(" "));ar.appendChild(el("span","rs-wq",[...q].map(c=>WQL[c]||"").filter(Boolean).join(" ")))}});
       const ms=((W||[])[k.a-1]||"").split("|").slice(k.from-1,k.to);WW=sl.map((x,i)=>[x,ms[i]]);
       const part=!(k.from<=1&&k.to>=t.length);let x=(B||[])[k.a-1]||"";if(k.bn)x=k.bn;else if(part){/* আয়াতের শুধু দেখানো অংশের অর্থ: bn না থাকলে শব্দার্থ — পুরো আয়াতের অনুবাদ নয় */const m=ms.join(" ").replace(/["“”]/g,"").trim();x=m?"শব্দার্থ: "+m:""}bn.textContent=x}).catch(()=>{ar.textContent="লোড করা যায়নি"})}
     const bt=els("div","display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"),gt=o=>{if(CF.host){location.hash="#search";setTimeout(()=>goTopic(o),90)}else goTopic(o)};
-    let tb=null;if(c.treat)bt.appendChild(tb=mkBtn("📚 চিকিৎসা",()=>{const terms=resolve(c.treat);if(!terms.length)return alert("এই রোগের জন্য আয়াতের তালিকা পাওয়া যায়নি");gt({name:c.name,fname:cnm,terms,intro:"“"+c.name+"” — সংশ্লিষ্ট সব আয়াত",ordered:false});window.scrollTo({top:0,behavior:"smooth"})}));
-    const cnm=(g.section&&g.section!==c.name?secName(g.section)+" ":CF.sq+" ")+c.name,au=audio([c],"অডিও",cnm);if(KV&&c.keys.length===1){KV.va.className="rs-va rs-va1";KV.va.replaceChildren(...[tb,KV.cpb,au.btn,KV.wb].filter(Boolean));box.append(au)}else{/* চিকিৎসা ও অডিও বোতাম এক লাইনে; জায়গা কম হলে লেখার সাইজ নিজে ছোট হয় */const pr=el("div","rs-pair");pr.append(...[tb,au.btn].filter(Boolean));box.append(pr,au)}out.appendChild(box)}if(g.hd&&g.hd.length)out.appendChild(hdBox(g));if(CATS.includes(g.section))for(let i=st0;i<out.children.length;i++)out.children[i].dataset.cat=g.section}
+    let tb=null;if(c.treat)bt.appendChild(tb=mkBtn("📚 চিকিৎসা",()=>{if(/quran-diagnosis/.test(CF.file||"")){const go=()=>dgTreatPage(c._id);if(CF.host){location.hash="#search";setTimeout(go,90)}else go();return}const terms=resolve(c.treat);if(!terms.length)return alert("এই রোগের জন্য আয়াতের তালিকা পাওয়া যায়নি");gt({name:c.name,fname:cnm,terms,intro:"“"+c.name+"” — সংশ্লিষ্ট সব আয়াত",ordered:false});window.scrollTo({top:0,behavior:"smooth"})}));
+    const cnm=(g.section&&g.section!==c.name?secName(g.section)+" ":CF.sq+" ")+c.name,au=audio([c],"অডিও",cnm);if(KV&&c.keys.length===1){KV.va.className="rs-va rs-va1";KV.va.replaceChildren(...[tb,KV.cpb,au.btn,KV.wb].filter(Boolean));box.append(au)}else{/* চিকিৎসা ও অডিও বোতাম এক লাইনে; জায়গা কম হলে লেখার সাইজ নিজে ছোট হয় */const pr=el("div","rs-pair");pr.append(...[tb,au.btn].filter(Boolean));box.append(pr,au)}box.appendChild(dgTools(c._id,"k",DE,redraw));out.appendChild(box)}if(g.hd&&g.hd.length)out.appendChild(hdBox(g));if(CATS.includes(g.section))for(let i=st0;i<out.children.length;i++)out.children[i].dataset.cat=g.section}
   if(!CF.host)window.scrollTo({top:rs.getBoundingClientRect().top+scrollY-60,behavior:"smooth"})};
  /* হাদীস ও দু'আ বক্স: ভাগের "hd" তালিকা (ডেটায় হুবহু বসানো, উৎস fawazahmed0/hadith-api; রেফারেন্স ও মান যাচাই করা) */
 const hdBox=g=>{const box=els("div","border:1px solid var(--border-light);border-radius:12px;padding:10px;margin:12px 0;background:color-mix(in srgb,var(--primary) 5%,transparent)");box.appendChild(els("b","font-size:15px;display:block;margin-bottom:6px","📖 হাদীস ও দু’আ — "+bn2(g.hd.length)+"টি"));if(g.hdnote)box.appendChild(els("div","font-size:12.5px;color:var(--text-muted);margin:0 0 8px",g.hdnote));for(const h of g.hd){const d=document.createElement("details");d.style.cssText="margin:6px 0";const sm=document.createElement("summary");sm.style.cssText="cursor:pointer;font-weight:600;font-size:14px";sm.textContent=bn2(h.ref)+(h.gr?" · "+h.gr:"");const ar=el("div","rs-vt rs-ar",h.ar),bn=el("div","rs-vb",h.bn),va=el("div","rs-va");ar.style.cssText="margin-top:8px";const cp=copyBtn("📋",()=>h.ref+"\n"+h.ar+"\n"+h.bn,1);cp.title="কপি";va.append(cp);d.append(sm,ar,bn,va);box.appendChild(d)}return box};
@@ -1283,15 +1342,15 @@ const DISEASE={file:"quran-disease.json?v="+DV+"x10",title:"💊 শারীর
    const gb=mkBtn("🔊 টিক করা অঙ্গের অডিও তৈরি করুন",async()=>{h2.textContent="";if(!mk.size){stt2.textContent="আগে অন্তত একটি অঙ্গে টিক দিন";return}stt2.textContent="⏳ টিক করা "+mk.size+"টি অঙ্গের অডিও তৈরি হচ্ছে…";const g=gitTickAudio(kind,new Set(mk),t=>stt2.textContent=t);try{await g.p;stt2.textContent="";h2.append(g.out);const au=g.out.querySelector("audio");if(au&&h2.isConnected&&!h2.hidden)au.play().catch(()=>{})}catch(x){console.error(x);stt2.textContent="অডিও তৈরি করা যায়নি"}});
    gb.style.margin="10px 0 0";gb.style.display="block";box.append(gb,stt2,h2)}
  if(before&&before.parentNode)before.parentNode.insertBefore(box,before);else host.prepend(box)};
-const DGNSEC={nazar:"বদনজর",jadu:"জাদু",jin:"জিন"};window.__drOpenDiag=(slug)=>DGNSEC[slug]?showDiag({file:"quran-diagnosis.json?v="+DV+"d25",only:DGNSEC[slug]}):showDiag();
+const DGNSEC={nazar:"বদনজর",jadu:"জাদু",jin:"জিন"};window.__drOpenDiag=(slug)=>DGNSEC[slug]?showDiag({file:"quran-diagnosis.json?v="+DV+"d26",only:DGNSEC[slug]}):showDiag();
 /* হোমের নিচের কার্ড (ডায়াগনোসিস/চিকিৎসা), তিন গ্রুপ একসাথে:
    ডায়াগনোসিস = quran-diagnosis.json-এর প্রতিটি বিষয়ের মৌলিক আয়াত; চিকিৎসা = ওই প্রতিটি বিষয়ের (c.treat) সংশ্লিষ্ট সব আয়াত */
-{const DGNF="quran-diagnosis.json?v="+DV+"d25",
- dgnKeys=async()=>{const D=await rsFetch(BASE+DGNF),seen=new Set(),out=[];D.groups.forEach(gr=>gr.cats.forEach(c=>c.keys.forEach(k=>{const id=k.s+":"+k.a;if(!seen.has(id)){seen.add(id);out.push([k.s,k.a])}})));return out.sort((a,b)=>a[0]-b[0]||a[1]-b[1])},
- dtxTerms=async()=>{const D=await rsFetch(BASE+DGNF),terms=[],seen=new Set();D.groups.forEach(g=>g.cats.forEach(c=>{if(!c.treat)return;c.treat.forEach(x=>{const t=TOPICS.find(y=>y.name===x.topic);if(t)t.terms.forEach(y=>{if(x.all||(x.prefix?y[0].split(" — ")[0]===x.prefix:(x.titles||[]).includes(y[0]))){const id=y[0]+"|"+y[1];if(!seen.has(id)){seen.add(id);terms.push(y)}}})})}));return terms};
+{const DGNF="quran-diagnosis.json?v="+DV+"d26",
+ dgnKeys=async()=>{const D=await dgFetch(DGNF),seen=new Set(),out=[];D.groups.forEach(gr=>gr.cats.forEach(c=>c.keys.forEach(k=>{const id=k.s+":"+k.a;if(!seen.has(id)){seen.add(id);out.push([k.s,k.a])}})));return out.sort((a,b)=>a[0]-b[0]||a[1]-b[1])},
+ dtxKeys=async()=>{await loadRoots();const D=await dgFetch(DGNF),E=await dgAll(),seen=new Set(),out=[];for(const g of D.groups)for(const c of g.cats)for(const k of await dgTreatKeys(c,E)){const id=k[0]+":"+k[1];if(!seen.has(id)){seen.add(id);out.push(k)}}return out};
  window.__drXKeys("ডায়াগনোসিস · বদনজর জাদু জিন",dgnKeys);
- window.__drXKeys("চিকিৎসা · বদনজর জাদু জিন",async()=>topicKeys({terms:await dtxTerms()}));
- window.__drOpenTreatAll=async()=>{const terms=await dtxTerms();if(!terms.length){$("rsInfo").textContent="আয়াতের তালিকা পাওয়া যায়নি";return}goTopic({name:"চিকিৎসা — বদনজর জাদু জিন",fname:"চিকিৎসা বদনজর জাদু জিন",terms,intro:"ডায়াগনোসিসের প্রতিটি বিষয়ের সংশ্লিষ্ট সব আয়াত",ordered:false})}}window.__drOpenDisease=()=>showDiag(DISEASE);window.__drOpenMental=()=>showDiag(MENTAL);
+ window.__drXKeys("চিকিৎসা · বদনজর জাদু জিন",dtxKeys);
+ window.__drOpenTreatAll=()=>dgTreatPage()}window.__drOpenDisease=()=>showDiag(DISEASE);window.__drOpenMental=()=>showDiag(MENTAL);
  /* নামের তালিকা: প্রতিটি রোগ/অঙ্গের নাম আলাদা; নামে চাপলে শুধু সেটার আয়াত */
  const DIS_KEEP=new Set(["পাইলস (অর্শ/বাওয়াসির)","জ্বর","ক্যান্সার","পাতলা পায়খানা","আমাশয়","কোষ্ঠকাঠিন্য (পায়খানা কষা)","যৌন দুর্বলতা","চর্মরোগ (শ্বেতী/কুষ্ঠ)","জন্ডিস","তোতলামি ও কথা আটকে যাওয়া","ডায়াবেটিস ও স্থূলতা","উচ্চ রক্তচাপ ও হৃদরোগ","কিডনি ও প্রস্রাবের সমস্যা","মৃগী, খিঁচুনি ও অজ্ঞান হয়ে পড়া","স্ট্রোক, অবশ হওয়া ও প্যারালাইসিস","স্মৃতিশক্তি দুর্বলতা ও ভুলে যাওয়া","সন্তান না হওয়া (বন্ধ্যাত্ব)","মাসিক ও জরায়ুর সমস্যা","গর্ভাবস্থা ও প্রসববেদনা","দীর্ঘমেয়াদি ও জটিল রোগে ধৈর্য","হাড় ভাঙা, ক্ষত ও আঘাত","বার্ধক্যজনিত দুর্বলতা","সংক্রামক রোগ ও মহামারী","থাইরয়েড ও গলার গ্রন্থির সমস্যা","চুল পড়া ও অকালে চুল পাকা","শিশুর দুধপান ও পুষ্টি","লিভার ও পরিপাকতন্ত্রের রোগ","হাঁপানি ও শ্বাসনালীর সমস্যা","অ্যালার্জি, ব্রণ ও ত্বকের সমস্যা","রক্তস্বল্পতা ও রক্তের সমস্যা","খাওয়ার অভ্যাসের সমস্যা (অতিভোজন/অরুচি)","শিশুর কান্না, অস্থিরতা ও সুরক্ষা","অনিদ্রা, ঘুমে ভয় ও দুঃস্বপ্ন"].map(x=>x.normalize("NFC")));
  const keepDis=(secs,CFG)=>CFG===DISEASE?secs.filter(x=>DIS_KEEP.has(String(x.name).normalize("NFC"))):secs;
