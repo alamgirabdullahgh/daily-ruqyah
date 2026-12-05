@@ -47,6 +47,7 @@ async function verseCard(ref,isBase){const{s,a,f,t,w}=ref;
 
 let DATA=null;
 const EDO=()=>{try{return JSON.parse(localStorage.getItem("drEd")||"{}")||{}}catch(e){return{}}};
+let MKR={};
 /* মালিকের ✂ কাস্টমাইজে বদলানো মার্ক (শুধু এই ফোনে): cells[ঘর]["b|সূরা:আয়াত"] বা ["m|<m-এর লেখা>"] = [শুরু-শব্দ, শেষ-শব্দ] */
 function applyEd(D){const o=EDO().cells||{};for(const ck in o){const C=D.cells&&D.cells[ck];if(!C)continue;for(const id in o[ck]){const v=o[ck][id],ty=id[0],rest=id.slice(2);
   if(ty==="n"){C.bnr=C.bnr||{};C.bnr[rest]=v}else if(ty==="b"){const p=rest.split(":").map(Number),r=C.b.find(x=>x[0]===p[0]&&x[1]===p[1]);if(r){r[2]=v[0];r[3]=v[1]}}else{C.mp=C.mp||{};C.mp[rest]=v}}}return D}
@@ -262,7 +263,7 @@ window.__drAxesFit=R=>fit(R);
  if(!document.getElementById("edCss")){const s=document.createElement("style");s.id="edCss";s.textContent=".ed-btn{margin-top:6px;padding:7px 12px;border-radius:10px;border:1px solid #c9a227;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}body:not(.dr-unlocked) .ed-btn{display:none!important}.ed-m{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.55);overflow:auto;padding:10px}.ed-b{background:var(--card-bg,#fff);color:var(--text-main,#111);border-radius:16px;padding:14px;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}.ed-b h4{margin:0;font-size:16px}.ed-ws{direction:rtl;line-height:2.3}.ed-w{display:inline-block;padding:2px 8px;margin:2px;border-radius:8px;border:1px solid #aaa;font-size:22px;cursor:pointer}.ed-w.on{background:#e8c25a;color:#000;border-color:#c9a227}.ed-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ed-k{padding:7px 10px;border-radius:10px;border:1px solid #999;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}.ed-k.p{background:#2e7d32;color:#fff;border-color:#2e7d32}.ed-k.d{border-color:#c62828;color:#c62828}.ed-n{font-size:13px;opacity:.8}.ed-bs{direction:ltr;line-height:2}.ed-wb{font-size:16px!important}";document.head.appendChild(s)}
  window.__drEditOpen=async function(o){
   if(!document.body.classList.contains("dr-unlocked"))return;
-  const{s,a,ck,id,aw}=o,bw=o.bw||[],al=o.al,nid="n|"+id;let f=o.f||0,t=o.t||0;const f0=f,t0=t;
+  const{s,a,ck,id,aw}=o,MKX=String(ck||"").startsWith("mk|"),bw=o.bw||[],al=o.al,nid="n|"+id;let f=o.f||0,t=o.t||0;const f0=f,t0=t;
   /* অর্থ (বাংলা) মার্ক: বাংলা শব্দ-নম্বর ১ থেকে। হাতে না বদলালে আরবির মার্ক থেকে অ্যালাইনমেন্টে নিজে নির্ধারিত হয় */
   let bf=0,bt=0,bTouched=!!(o.bn&&o.bn.length===2);const bc=o.bn||o.bAuto;if(bc){bf=bc[0];bt=bc[1]}const bf0=bf,bt0=bt;
   const m=el("div","ed-m"),b=el("div","ed-b");m.appendChild(b);
@@ -283,10 +284,10 @@ window.__drAxesFit=R=>fit(R);
   sv.onclick=()=>{if(!f&&!bf){alert("আগে শব্দে চেপে মার্ক ঠিক করুন");return}
    const ed=EDO();ed.cells=ed.cells||{};const C=ed.cells[ck]=ed.cells[ck]||{};
    if(f&&(f!==f0||t!==t0))C[id]=[f,t];
-   if(bTouched&&bf&&(bf!==bf0||bt!==bt0))C[nid]=[bf,bt];else if(!bTouched)delete C[nid];
+   if(bTouched&&bf&&(bf!==bf0||bt!==bt0))C[nid]=[bf,bt];else if(!bTouched){if(MKX&&(C[nid]!==undefined||(((MKR[ck]||{})[nid])!==undefined)))C[nid]=null;else delete C[nid]}
    if(!Object.keys(C).length)delete ed.cells[ck];
-   try{localStorage.setItem("drEd",JSON.stringify(ed))}catch(e){alert("ফোনে জমানো যায়নি");return}bump();alert("✓ সংরক্ষিত। অ্যাপ নতুন করে লোড হচ্ছে।");location.reload()};
-  rs.onclick=()=>{if(!confirm("এই আয়াতের আপনার বদল (আরবি ও অর্থ দুটোই) মুছে মূল অবস্থায় ফিরবে?"))return;const ed=EDO();if(ed.cells&&ed.cells[ck]){delete ed.cells[ck][id];delete ed.cells[ck][nid]}try{localStorage.setItem("drEd",JSON.stringify(ed))}catch(e){}bump();location.reload()};
+   try{localStorage.setItem("drEd",JSON.stringify(ed))}catch(e){alert("ফোনে জমানো যায়নি");return}bump();if(o.after){alert("✓ সংরক্ষিত।");close();o.after()}else{alert("✓ সংরক্ষিত। অ্যাপ নতুন করে লোড হচ্ছে।");location.reload()}};
+  rs.onclick=()=>{if(!confirm("এই আয়াতের আপনার বদল (আরবি ও অর্থ দুটোই) মুছে মূল অবস্থায় ফিরবে?"))return;const ed=EDO();if(MKX){ed.cells=ed.cells||{};const C=ed.cells[ck]=ed.cells[ck]||{};C[id]=null;C[nid]=null}else if(ed.cells&&ed.cells[ck]){delete ed.cells[ck][id];delete ed.cells[ck][nid]}try{localStorage.setItem("drEd",JSON.stringify(ed))}catch(e){}bump();if(o.after){close();o.after()}else location.reload()};
   act.append(sv,rs);b.append(act);
   const n=Object.values(EDO().cells||{}).reduce((q,c)=>q+Object.keys(c).length,0);
   const ex=el("div","ed-r");const cp=el("button","ed-k","📋 সব বদল কপি ("+bn2(n)+"টি)"),dl=el("button","ed-k","⬇ ফাইল");cp.type=dl.type="button";
@@ -325,5 +326,22 @@ window.__drAxesFit=R=>fit(R);
   ex.append(cp,dl,up,tk);b.append(ex,el("div","ed-n","☁ রিপোতে পাঠান চাপলে আপনার সব বদল রিপোতে স্থায়ী হয় ও কিছুক্ষণে সবার অ্যাপে ঠিক হয় (প্রথমবার শুধু একটা টোকেন দিতে হবে, সেটা এই ফোনেই থাকে)। না চাপলে বদল শুধু এই ফোনে থাকে। কপি/ফাইল শুধু ব্যাকআপের জন্য।"));
   document.body.appendChild(m);paintW();paintB();
  };
+
+ /* ===== সর্বত্র ✂ কাস্টমাইজ: ডায়াগনোসিস, চিকিৎসা, গাইড, সার্চ, কুরআন পড়া — যেখানেই আয়াত ===== */
+ /* ঘরের চাবি "mk|<জায়গা>"; id "b|সূরা:আয়াত" = আরবি মার্ক [শুরু,শেষ], "n|b|সূরা:আয়াত" = অর্থের মার্ক; null = আপনি মূল অবস্থায় ফিরিয়েছেন।
+    বদল এই ফোনে (drEd) জমে; ☁ রিপোতে পাঠান দিলে data/app-edits.json-এ যায়, আর সবার অ্যাপ চালু হওয়ার সময় সেটা পড়ে (চার্টের ঘরের মতো বিল্ডের অপেক্ষা নেই) */
+ window.__drMkReady=(async()=>{try{const r=await fetch(BASE+"app-edits.json?_c="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();MKR=(j&&j.cells)||{};try{localStorage.setItem("drMkRepo",JSON.stringify(MKR))}catch(e){}}catch(e){try{MKR=JSON.parse(localStorage.getItem("drMkRepo")||"{}")||{}}catch(x){MKR={}}}})();
+ const mkPick=(ck,id)=>{const L=(EDO().cells||{})[ck]||{},R=MKR[ck]||{};return(id in L)?L[id]:R[id]};
+ const mkOk=x=>Array.isArray(x)&&x.length===2&&x[0]>=1&&x[1]>=x[0];
+ window.__drMk=(ctx,s,a)=>{const ck="mk|"+ctx,id="b|"+s+":"+a,v=mkPick(ck,id),n=mkPick(ck,"n|"+id);if(!mkOk(v)&&!mkOk(n))return null;return{f:mkOk(v)?v[0]:0,t:mkOk(v)?v[1]:0,bn:mkOk(n)?n:null}};
+ /* ctx = জায়গার নাম; d = {f,t: এখনকার মূল মার্ক (১ থেকে, না থাকলে 0), cn: শিরোনাম, after: সংরক্ষণের পর আবার আঁকার ফাংশন} */
+ window.__drMkBtn=(ctx,s,a,d)=>{d=d||{};const eb=el("button","ed-btn","✂ কাস্টমাইজ");eb.type="button";
+  eb.onclick=async()=>{let A,B,al=null;try{[A,B]=await Promise.all([chunk("a",s),chunk("b",s)]);await window.__drMkReady}catch(e){return alert("আয়াত লোড করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন")}
+   const at=(A||[])[a-1];if(at==null)return alert("আয়াত পাওয়া যায়নি");try{al=((await chunk("m",s))||[])[a-1]}catch(e){}
+   const aw=at.split(" "),bw=String((B||[])[a-1]||"").split(" "),cur=window.__drMk(ctx,s,a);
+   let f=cur&&cur.f?cur.f:(d.f||0),t=cur&&cur.f?cur.t:(d.t||0);if(f){f=Math.min(f,aw.length);t=Math.min(Math.max(t,f),aw.length)}
+   const r=f?bnPortion(al,[f,t],aw.length,bw.length):null,bAuto=r?[r[0]+1,r[1]+1]:null;
+   window.__drEditOpen({s,a,f,t,ck:"mk|"+ctx,id:"b|"+s+":"+a,aw,bw,al,bn:(cur&&cur.bn)||d.bn||null,bAuto,cn:d.cn,after:d.after})};
+  return eb};
 })();
 })();
