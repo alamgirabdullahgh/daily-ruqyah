@@ -42,7 +42,7 @@ async function verseCard(ref,isBase){const{s,a,f,t,w}=ref;
  paint(tx,aw,aPort,aHit);paint(tb,bw,bPort,bHit);
  const ft=el("div","rs-vf"),rf=el("div","rs-vr");rf.append("সূরা ",el("span","rs-ar",SN[s-1])," — "+bn2(s)+":"+bn2(a));ft.append(rf);
  if(ref.ck&&window.__drEditOpen&&document.body.classList.contains("dr-unlocked")){const eb=el("button","ed-btn","✂ কাস্টমাইজ");eb.type="button";eb.onclick=()=>window.__drEditOpen({s,a,f:f||0,t:t||0,ck:ref.ck,id:ref.id,aw,bw,al,bn:ref.bn||null,bAuto,cn:ref.cn});ft.append(eb)}
-  if(window.__drSelBox)ft.append(window.__drSelBox(s,a));
+  if(window.__drSelBox)ft.append(window.__drSelBox(s,a,{h:ref.cn||"সাত-অক্ষের চার্ট",ctx:null,f:f||0,t:t||0}));
   box.append(tx,tb,ft);return box}
 
 let DATA=null;
