@@ -1,0 +1,188 @@
+15|2:28|Resurrection
+21|2:48|Reckoning, The Hour
+27|2:119|Description of Hellfire
+28|2:123|Reckoning
+32|2:154|Life of the Grave
+61|2:202|Reckoning
+62|2:203|Resurrection
+90|2:257|People of the Fire
+116|3:14|Description of Paradise
+127|3:83|Resurrection
+130|3:88|Description of Hellfire
+143|3:116|Description of Hellfire
+145|3:131|Description of Hellfire
+147|3:133|Description of Paradise
+150|3:136|Description of Paradise
+153|3:163|Reckoning
+183|4:31|Rewards of Paradise
+192|4:40|Reckoning
+197|4:69|Description of Paradise
+203|4:87|Resurrection, Reckoning
+207|4:96|Levels of Paradise
+214|4:115|Description of Hellfire
+216|4:123|Description of Paradise
+227|4:140|Description of Hellfire
+229|4:145|Description of Hellfire
+246|5:9|Description of Paradise
+276|5:105|Reckoning
+280|6:12|Resurrection
+287|6:32|Description of Paradise
+291|6:60|Resurrection
+293|6:62|Reckoning
+295|6:72|Resurrection
+296|6:73|Blowing of the Trumpet
+315|6:127|Description of Paradise, Rewards of Paradise
+316|6:132|Reckoning, Record of Deeds
+318|6:134|The Hour
+325|6:159|Reckoning
+326|6:160|Reckoning, Record of Deeds
+334|7:36|People of the Fire
+337|7:57|Resurrection
+384|9:21|Description of Paradise
+385|9:22|Description of Paradise
+388|9:35|Punishments of Hell, Description of Hellfire
+392|9:72|Description of Paradise, Rewards of Paradise
+394|9:89|Description of Paradise
+395|9:100|Description of Paradise
+396|9:111|Description of Paradise
+405|10:4|Resurrection, Reckoning
+408|10:9|Description of Paradise
+414|10:61|Record of Deeds
+434|11:113|Punishments of Hell
+442|13:2|Reckoning
+454|13:35|Rewards of Paradise, Punishments of Hell
+456|13:40|Reckoning
+463|14:31|Reckoning
+473|15:85|The Hour
+499|16:21|Resurrection
+517|16:77|The Hour
+526|16:93|Reckoning
+572|17:58|Reckoning
+583|18:3|Rewards of Paradise
+585|18:8|Reckoning
+591|18:107|Rewards of Paradise
+592|18:108|Rewards of Paradise
+595|19:37|Reckoning
+596|19:38|Reckoning
+597|19:39|Regret on Judgment Day
+598|19:40|Resurrection
+599|19:93|Resurrection
+600|19:94|Reckoning
+601|19:95|Resurrection, Reckoning
+609|20:55|Resurrection
+624|21:35|Resurrection
+626|21:93|Resurrection
+631|22:6|Resurrection
+632|22:7|The Hour, Resurrection
+648|22:51|Punishments of Hell
+688|23:79|Resurrection
+692|23:115|Resurrection
+715|24:42|Reckoning
+729|24:64|Reckoning
+768|27:65|Resurrection
+782|28:60|Description of Paradise
+783|28:61|Reckoning
+791|28:83|Description of Paradise
+792|28:84|Reckoning
+796|29:5|Resurrection, Reckoning
+800|29:9|Rewards of Paradise
+814|29:64|Description of Paradise
+815|29:68|Punishments of Hell
+817|30:11|Resurrection
+820|30:19|Resurrection
+826|30:25|Resurrection
+836|30:40|Resurrection
+838|30:43|Reckoning
+843|30:50|Resurrection
+860|31:28|Resurrection
+864|31:34|The Hour
+867|32:5|Reckoning
+871|32:17|Rewards of Paradise
+873|32:25|Reckoning
+905|34:37|Rewards of Paradise
+914|35:6|Punishments of Hell
+917|35:9|Resurrection
+923|35:16|Resurrection
+928|35:22|Resurrection
+950|36:12|Resurrection
+951|36:32|Resurrection
+953|36:34|Description of Paradise
+971|36:81|Resurrection
+998|39:7|Reckoning
+1007|39:19|Punishments of Hell
+1014|39:31|Reckoning, Resurrection
+1015|39:32|Punishments of Hell
+1036|40:15|Resurrection
+1041|40:59|Reckoning, The Hour
+1042|40:60|Punishments of Hell
+1061|41:28|Punishments of Hell
+1068|41:39|Resurrection
+1078|42:7|Resurrection, Description of Paradise
+1080|42:9|Resurrection
+1087|42:20|Reckoning
+1088|42:22|Resurrection, Rewards of Paradise
+1100|42:36|Reckoning
+1108|42:47|Resurrection, The Hour
+1117|43:11|Resurrection
+1120|43:14|Reckoning
+1125|43:44|Reckoning
+1130|43:85|The Hour, Reckoning
+1134|44:40|The Hour, Resurrection
+1144|45:10|Description of Hellfire
+1149|45:15|Reckoning
+1154|45:22|Reckoning
+1164|46:14|Description of Paradise
+1166|46:16|Description of Paradise
+1167|46:19|Reckoning
+1176|47:12|Description of Paradise
+1179|47:18|The Hour, Minor Signs
+1206|50:11|Resurrection
+1207|50:15|Resurrection
+1214|51:6|Reckoning
+1230|51:60|The Hour
+1236|52:6|Description of Hellfire
+1249|53:47|Resurrection
+1252|53:57|The Hour, Major Signs
+1253|53:58|The Hour
+1289|56:61|Resurrection
+1290|56:62|Resurrection
+1313|57:2|Life of the Grave
+1323|57:19|People of the Fire
+1324|57:21|Description of Paradise
+1335|58:22|Description of Paradise
+1342|59:20|People of the Fire, Description of Paradise
+1381|65:11|Description of Paradise
+1389|67:15|Resurrection
+1397|67:24|Resurrection
+1403|68:34|Description of Paradise
+1405|69:1|The Hour, Major Signs
+1406|69:2|The Hour, Major Signs
+1407|69:3|The Hour, Major Signs
+1412|69:50|Regret on Judgment Day
+1424|70:26|Reckoning
+1434|70:41|Resurrection
+1438|73:12|Description of Hellfire
+1439|73:13|Punishments of Hell, Description of Hellfire
+1447|75:1|Resurrection
+1451|75:36|Resurrection
+1455|75:40|Resurrection
+1463|76:27|The Hour
+1474|77:7|The Hour
+1509|80:21|Resurrection
+1510|80:22|Resurrection
+1532|82:9|Resurrection
+1536|84:6|Reckoning, Resurrection
+1544|85:2|The Hour
+1545|85:3|Resurrection
+1548|85:13|Resurrection
+1559|86:8|Resurrection
+1578|87:17|Reckoning
+1587|88:25|Resurrection
+1588|88:26|Reckoning
+1610|90:18|Description of Paradise
+1633|92:13|Reckoning
+1644|95:7|Reckoning
+1647|98:6|Description of Hellfire
+1649|98:8|Description of Paradise
+1655|102:3|Resurrection
+1656|102:4|Resurrection
