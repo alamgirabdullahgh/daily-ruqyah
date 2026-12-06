@@ -22,4 +22,5 @@ echo "── অবস্থা ──"; tail -n 6 tools/treat-marking/PROGRESS.
 [ -f tools/handoff/STATE.md ] && { echo "── শেষ থামার জায়গা ──"; cat tools/handoff/STATE.md; }
 # কাজের ধরন দেখে দরকারি টুল/ফাইল আগেই তৈরি (ধরন বদলাতে: tools/handoff/preflight.sh novel|verify|media|app|pdf|data)
 tools/handoff/preflight.sh ${PREFLIGHT:-auto} 2>&1 | sed 's/github_pat_[A-Za-z0-9_]*/***/g' || true
+echo "── টুল ── কাজের আগে tools/handoff/CLAUDE_TOOLS.md পড়ে নিজের দরকারি টুল (tool_search/স্কিল/কানেক্টর) আগে তৈরি করো"
 exit 0
