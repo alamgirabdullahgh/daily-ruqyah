@@ -20,4 +20,6 @@ tools/handoff/handoff.sh fetch 2>/dev/null | sed 's/^/ছবি: /' || true
 echo "── কাজের খাতা (সর্বশেষ) ──"; tools/handoff/log.sh --show 2>/dev/null | head -n 25 || true
 echo "── অবস্থা ──"; tail -n 6 tools/treat-marking/PROGRESS.md 2>/dev/null || true
 [ -f tools/handoff/STATE.md ] && { echo "── শেষ থামার জায়গা ──"; cat tools/handoff/STATE.md; }
+# কাজের ধরন দেখে দরকারি টুল/ফাইল আগেই তৈরি (ধরন বদলাতে: tools/handoff/preflight.sh novel|verify|media|app|pdf|data)
+tools/handoff/preflight.sh ${PREFLIGHT:-auto} 2>&1 | sed 's/github_pat_[A-Za-z0-9_]*/***/g' || true
 exit 0
