@@ -2,55 +2,55 @@
  {
   "id": "t00",
   "file": "t00.wav",
-  "seconds": 1.76,
+  "seconds": 1.84,
   "chars": 17
  },
  {
   "id": "s001",
   "file": "s001.wav",
-  "seconds": 10.16,
+  "seconds": 11.98,
   "chars": 133
  },
  {
   "id": "s002",
   "file": "s002.wav",
-  "seconds": 9.92,
+  "seconds": 11.71,
   "chars": 140
  },
  {
   "id": "s003",
   "file": "s003.wav",
-  "seconds": 6.96,
+  "seconds": 8.16,
   "chars": 95
  },
  {
   "id": "s004",
   "file": "s004.wav",
-  "seconds": 8.0,
+  "seconds": 8.88,
   "chars": 111
  },
  {
   "id": "s005",
   "file": "s005.wav",
-  "seconds": 11.76,
+  "seconds": 14.27,
   "chars": 162
  },
  {
   "id": "s006",
   "file": "s006.wav",
-  "seconds": 10.72,
+  "seconds": 12.32,
   "chars": 145
  },
  {
   "id": "s007",
   "file": "s007.wav",
-  "seconds": 8.08,
+  "seconds": 9.2,
   "chars": 109
  },
  {
   "id": "s008",
   "file": "s008.wav",
-  "seconds": 8.08,
+  "seconds": 9.52,
   "chars": 107
  }
 ]
