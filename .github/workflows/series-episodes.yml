@@ -1,0 +1,88 @@
+name: কুরআন ঘটনা ইউটিউব লং পর্ব (৩০–৯০ মিনিট)
+
+# series-video.yml-এর বানানো ইউনিট (chNNN / chNNNpKK) জুড়ে পর্ব বানায়। ধারাবাহিক ১ নং অধ্যায় থেকে যতটুকু তৈরি, ততটুকু নেয়।
+# ফল: Releases → "video-episodes"-এ epNN.mp4 (১৯২০×১০৮০, ৩০–৯০ মিনিট), epNN_thumb.jpg, epNN.txt (শিরোনাম + সময়-সূচিসহ বিবরণ)।
+# final=false হলে শেষের খোলা পর্ব বাদ থাকে (সব ২৩১ অধ্যায় হলে final=true দিন)।
+on:
+  workflow_dispatch:
+    inputs:
+      final:
+        description: "সব অধ্যায় তৈরি হয়ে গেছে? (true হলে শেষ পর্বও বানানো হবে)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.p.outputs.list }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          mkdir -p metas
+          gh release download video-series -R "$GITHUB_REPOSITORY" -p '*.meta.json' -D metas --clobber || true
+          F=""; [ "${{ inputs.final }}" = "true" ] && F="--final"
+          python3 video/tools/episodes.py metas $F > episodes.json
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          e = json.load(open("episodes.json"))
+          print("list=" + json.dumps([x["ep"] for x in e]))
+          PY
+          cat episodes.json | python3 -c "import json,sys; [print('পর্ব',x['ep'],round(x['seconds']/60,1),'মিনিট, ঘটনা',x['first_ch'],'-',x['last_ch']) for x in json.load(sys.stdin)]"
+      - uses: actions/upload-artifact@v4
+        with: { name: episodes-json, path: episodes.json }
+      - name: রিলিজ তৈরি (না থাকলে)
+        run: |
+          gh release view video-episodes -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create video-episodes -R "$GITHUB_REPOSITORY" --title "কুরআন ঘটনা: ইউটিউব লং পর্ব" --notes "epNN.mp4 (৩০–৯০ মিনিট), epNN_thumb.jpg, epNN.txt (শিরোনাম ও সময়-সূচি)"
+
+  make:
+    needs: plan
+    if: needs.plan.outputs.list != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        ep: ${{ fromJson(needs.plan.outputs.list) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: episodes-json }
+      - name: ইউনিট নামাও ও জোড়া লাগাও
+        run: |
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          E=${{ matrix.ep }}; n=$(printf '%02d' $E)
+          python3 - <<PY
+          import json
+          e = [x for x in json.load(open("episodes.json")) if x["ep"] == $E][0]
+          json.dump(e, open("ep.json", "w"), ensure_ascii=False)
+          open("units.txt", "w").write("\n".join(e["units"]))
+          PY
+          mkdir -p dl; : > list.txt
+          while read u; do
+            gh release download video-series -R "$GITHUB_REPOSITORY" -p "$u.mp4" -D dl --clobber
+            echo "file '$PWD/dl/$u.mp4'" >> list.txt
+          done < units.txt
+          first=$(head -1 units.txt)
+          gh release download video-series -R "$GITHUB_REPOSITORY" -p "${first}_thumb.jpg" -D dl --clobber
+          mkdir -p out
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy -movflags +faststart out/ep$n.mp4
+          cp dl/${first}_thumb.jpg out/ep${n}_thumb.jpg
+          python3 video/tools/ep_info.py ep.json out/ep$n.txt
+          dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/ep$n.mp4)
+          size=$(stat -c %s out/ep$n.mp4)
+          echo "পর্ব $E: ${dur}s, ${size} বাইট"
+          python3 -c "d=float('$dur'); assert 30*60 <= d <= 90*60, f'দৈর্ঘ্য সীমার বাইরে: {d/60:.1f} মিনিট'; assert $size < 2*1024**3, 'রিলিজ-ফাইল ২ জিবির বেশি'"
+      - name: রিলিজে জমা
+        run: |
+          gh release upload video-episodes out/* -R "$GITHUB_REPOSITORY" --clobber

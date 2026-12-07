@@ -216,7 +216,8 @@ def main():
     os.makedirs(out_dir, exist_ok=True); tmp = os.path.join(out_dir, "_tmp"); os.makedirs(tmp, exist_ok=True)
     from_bn = lambda k: "".join("০১২৩৪৫৬৭৮৯"[int(c)] for c in str(k))
     sc = {s["id"]: s for s in ch["scenes"]}
-    intro = ch["intro"]; has_intro = intro["id"] in man
+    intro = ch.get("intro"); has_intro = bool(intro) and intro["id"] in man
+    name = ch.get("name", f"ch{n:03d}")
 
     # ---- লং ভিডিও ১৯২০×১০৮০ ----
     if only in ("", "long"):
@@ -228,9 +229,12 @@ def main():
         for s in ch["scenes"]:
             d = man[s["id"]] + PAD; cards.append((s["text"], d, False)); items.append((s["id"], d))
         audio = build_audio(items, aud_dir, tmp, "long")
-        out = os.path.join(out_dir, f"ch{n:03d}.mp4")
-        encode(W, H, cards, audio, out, canvas, sub, thumb=(int(0.4 * FPS), os.path.join(out_dir, f"ch{n:03d}_thumb.jpg")))
-        print("✅ লং:", out, f"{sum(c[1] for c in cards):.0f}s")
+        out = os.path.join(out_dir, f"{name}.mp4")
+        encode(W, H, cards, audio, out, canvas, sub, thumb=(int(0.4 * FPS), os.path.join(out_dir, f"{name}_thumb.jpg")))
+        secs = sum(c[1] for c in cards)
+        json.dump({"name": name, "ch": n, "part": ch.get("part", 1), "parts": ch.get("parts", 1), "title": ch["title"], "seconds": round(secs, 2)},
+                  open(os.path.join(out_dir, f"{name}.meta.json"), "w", encoding="utf-8"), ensure_ascii=False)
+        print("✅ লং:", out, f"{secs:.0f}s")
 
     # ---- রিলস ১০৮০×১৯২০ ----
     if only in ("", "reels"):
@@ -249,7 +253,7 @@ def main():
                 if g > tot - FPS * 2.2:
                     end = "পুরো ঘটনা দেখুন — চ্যানেলে"; w3 = s2.width(d, end); s2.draw(d, (W - w3) / 2, H * 0.90, end, (255, 214, 120))
                 return img
-            out = os.path.join(out_dir, f"ch{n:03d}_reel{ri}.mp4")
+            out = os.path.join(out_dir, f"{name}_reel{ri}.mp4")
             encode(W, H, cards, audio, out, canvas, sub, extra=extra)
             print("✅ রিলস:", out, f"{sum(c[1] for c in cards):.0f}s")
 
