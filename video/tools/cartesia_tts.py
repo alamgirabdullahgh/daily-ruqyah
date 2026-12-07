@@ -67,10 +67,12 @@ def main():
     if not voice_id:
         sys.exit("voice_id দিতে হবে (play.cartesia.ai/voices থেকে বাংলায় ভালো লাগা কণ্ঠের আইডি)")
     scenes = json.load(open(scenes_path, encoding="utf-8"))
+    if isinstance(scenes, dict):  # অধ্যায়-ফাইল (chNNN.json): ভূমিকা + দৃশ্য
+        scenes = ([scenes["intro"]] if scenes.get("intro") else []) + scenes["scenes"]
     os.makedirs(out_dir, exist_ok=True)
     manifest = []
     for s in scenes:
-        sid, text = s["id"], s["text"].strip()
+        sid, text = s["id"], (s.get("speak") or s["text"]).strip()  # কণ্ঠ শুধু speak পড়ে (আয়াত নম্বর বাদ)
         data = synth(text, voice_id, model, speed, key)
         path = os.path.join(out_dir, f"{sid}.wav")
         with open(path, "wb") as f:

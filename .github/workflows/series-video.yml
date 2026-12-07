@@ -1,0 +1,112 @@
+name: কুরআন ঘটনা ভিডিও সিরিজ (লং + রিলস)
+
+# হাতে চালানো: Actions ট্যাব → এই ওয়ার্কফ্লো → Run workflow। অধ্যায়-পরিসর দিন (যেমন ১ থেকে ৫)।
+# ফল: Releases → "video-series"-এ প্রতিটি অধ্যায়ের chNNN.mp4 (ইউটিউব ১৯২০×১০৮০), chNNN_reelK.mp4 (১০৮০×১৯২০), chNNN_thumb.jpg।
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "শুরুর অধ্যায় নং"
+        required: true
+        default: "1"
+      to:
+        description: "শেষ অধ্যায় নং"
+        required: true
+        default: "3"
+      voice_id:
+        description: "Cartesia ভয়েস আইডি (ডিফল্ট: Kian, বাংলাদেশি)"
+        required: false
+        default: "314be1d2-3d14-468d-be40-08a1af7df49d"
+      speed:
+        description: "গতি"
+        required: false
+        default: "1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.m.outputs.list }}
+    steps:
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          a, b = int("${{ inputs.from }}"), int("${{ inputs.to }}")
+          print("list=" + json.dumps(list(range(max(1, a), min(231, b) + 1))))
+          PY
+      - name: রিলিজ তৈরি (না থাকলে)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view video-series -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create video-series -R "$GITHUB_REPOSITORY" --title "কুরআন ঘটনা ভিডিও সিরিজ" \
+              --notes "প্রতিটি অধ্যায়: chNNN.mp4 (ইউটিউব লং ১৯২০×১০৮০), chNNN_reelK.mp4 (রিলস ১০৮০×১৯২০), chNNN_thumb.jpg"
+
+  make:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        ch: ${{ fromJson(needs.plan.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: টুল ও ফন্ট
+        run: |
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          pip install -q pillow numpy fonttools brotli
+          mkdir -p /tmp/fonts
+          python3 - <<'PY'
+          from fontTools.ttLib import TTFont
+          for src, dst in [("fonts/noto-sans-bengali-bengali-wght.woff2", "/tmp/fonts/Bn.ttf"), ("fonts/noto-sans-bengali-latin-wght.woff2", "/tmp/fonts/Lat.ttf")]:
+              f = TTFont(src); f.flavor = None; f.save(dst)
+          PY
+
+      - name: দৃশ্য ভাগ (আয়াত নম্বর বাদ দিয়ে পড়ার লেখা)
+        run: python3 video/tools/prep_chapter.py ${{ matrix.ch }} work
+
+      - name: কণ্ঠ বানাও (Cartesia)
+        env:
+          CARTESIA_API_KEY: ${{ secrets.CARTESIA_API_KEY || secrets.CARTESIA }}
+        run: |
+          n=$(printf '%03d' ${{ matrix.ch }})
+          python3 video/tools/cartesia_tts.py "work/ch$n.json" "work/aud$n" "${{ inputs.voice_id }}" "sonic-3.6" "${{ inputs.speed }}"
+
+      - name: ভিডিও (লং + রিলস)
+        env:
+          BN_FONT: /tmp/fonts/Bn.ttf
+          LAT_FONT: /tmp/fonts/Lat.ttf
+        run: |
+          n=$(printf '%03d' ${{ matrix.ch }})
+          python3 video/tools/render.py "work/ch$n.json" "work/aud$n" "work/out$n"
+          rm -rf "work/out$n/_tmp"
+
+      - name: রিলিজে জমা
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(printf '%03d' ${{ matrix.ch }})
+          gh release upload video-series work/out$n/* -R "$GITHUB_REPOSITORY" --clobber
+
+      - name: অডিও ও দৃশ্য-ফাইল video-audio ব্রাঞ্চে সংরক্ষণ
+        run: |
+          n=$(printf '%03d' ${{ matrix.ch }})
+          mkdir -p /tmp/keep/audio /tmp/keep/scripts
+          cp -r work/aud$n /tmp/keep/audio/ch$n; cp work/ch$n.json /tmp/keep/scripts/
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch origin video-audio
+            git checkout -q -B video-audio origin/video-audio
+            mkdir -p video/audio video/scripts
+            rm -rf video/audio/ch$n; cp -r /tmp/keep/audio/ch$n video/audio/ch$n; cp /tmp/keep/scripts/ch$n.json video/scripts/
+            git add video/audio video/scripts
+            git commit -qm "অধ্যায় $n: কণ্ঠ + দৃশ্য-ফাইল" || break
+            git push -q origin video-audio && break || sleep $((RANDOM % 10 + 3))
+          done
