@@ -17,6 +17,14 @@ API = "https://api.cartesia.ai/tts/bytes"
 VERSION = "2026-08-14"
 
 
+import re
+def story_style(t, ms=350):
+    """গল্পকথকের ছাঁদ: সেমিকোলনকে কমা (স্বাভাবিক যতি) আর বাক্যের শেষে (। ?) ছোট বিরতি।
+    voice lab (২০২৬-১২-০৭) অনুযায়ী ০.৮৫ গতির সঙ্গে এটাই সুরের ওঠানামা সবচেয়ে বেশি দিয়েছে।"""
+    t = t.replace(";", ",")
+    return re.sub(r"([।?])\s+", lambda m: f'{m.group(1)}<break time="{ms}ms"/> ', t)
+
+
 def synth(text, voice_id, model, speed, key, emotion=None, volume=None):
     body = {
         "model_id": model,
@@ -75,7 +83,7 @@ def main():
     manifest = []
     for s in scenes:
         sid, text = s["id"], (s.get("speak") or s["text"]).strip()  # কণ্ঠ শুধু speak পড়ে (আয়াত নম্বর বাদ)
-        data = synth(text, voice_id, model, float(s.get("speed") or speed), key, s.get("emotion"), s.get("volume"))  # দৃশ্য-ভিত্তিক সুর (থাকলে)
+        data = synth(story_style(text) if os.environ.get("VOICE_STYLE", "story") == "story" else text, voice_id, model, float(s.get("speed") or speed), key, s.get("emotion"), s.get("volume"))  # দৃশ্য-ভিত্তিক সুর (থাকলে)
         path = os.path.join(out_dir, f"{sid}.wav")
         with open(path, "wb") as f:
             f.write(data)

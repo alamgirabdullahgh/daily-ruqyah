@@ -18,9 +18,9 @@ on:
         required: false
         default: "314be1d2-3d14-468d-be40-08a1af7df49d"
       speed:
-        description: "গতি"
+        description: "গতি (গল্পকথকের জন্য ০.৮৫)"
         required: false
-        default: "1.0"
+        default: "0.85"
 
 permissions:
   contents: write
