@@ -12,7 +12,6 @@ import sys
 import time
 import urllib.error
 import urllib.request
-import wave
 
 API = "https://api.cartesia.ai/tts/bytes"
 VERSION = "2026-08-14"
@@ -76,8 +75,8 @@ def main():
         path = os.path.join(out_dir, f"{sid}.wav")
         with open(path, "wb") as f:
             f.write(data)
-        with wave.open(path) as w:
-            dur = w.getnframes() / w.getframerate()
+        # /tts/bytes-এর WAV হেডারে দৈর্ঘ্য ভুল থাকে; ফাইল-আকার থেকে মাপি (৪৪১০০ Hz, ১৬-বিট, মনো)
+        dur = (os.path.getsize(path) - 44) / (44100 * 2)
         manifest.append({"id": sid, "file": f"{sid}.wav", "seconds": round(dur, 3), "chars": len(text)})
         print(f"{sid}: {dur:.2f}s ({len(text)} অক্ষর)")
     json.dump(manifest, open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8"),

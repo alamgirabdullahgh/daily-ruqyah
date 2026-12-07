@@ -12,7 +12,6 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-import wave
 
 BASE = "https://api.cartesia.ai"
 VERSION = "2026-08-14"
@@ -111,8 +110,7 @@ def main():
             data = synth(v["id"], key, model)
             with open(os.path.join(out_dir, name), "wb") as f:
                 f.write(data)
-            with wave.open(os.path.join(out_dir, name)) as w:
-                dur = w.getnframes() / w.getframerate()
+            dur = (os.path.getsize(os.path.join(out_dir, name)) - 44) / (44100 * 2)
             lines.append(f"নমুনা: {name} ({dur:.1f}s)")
         except Exception as e:  # noqa: BLE001
             lines.append(f"নমুনা ব্যর্থ {v['name']}: {str(e)[:120]}")
