@@ -1,0 +1,56 @@
+[
+ {
+  "id": "cd983593-81f5-4b9d-abad-21791ee86363",
+  "name": "Arindam",
+  "tagline": "Reliable Handler",
+  "description": "Features a methodical, grounded delivery that keeps transactional dialogues focused, making troubleshooting and service follow-ups effortless.",
+  "gender": "masculine",
+  "accents": [
+   {
+    "accent": "jessore",
+    "locale": "bn-BD",
+    "is_native": true
+   }
+  ],
+  "country": "BD",
+  "is_pro": false,
+  "preview_file_url": null,
+  "_query": "bn-BD"
+ },
+ {
+  "id": "314be1d2-3d14-468d-be40-08a1af7df49d",
+  "name": "Kian",
+  "tagline": "Thoughtful Narrator",
+  "description": "A gentle and measured cadence provides a thoughtful narrative experience, suitable for educational content or reflective storytelling.",
+  "gender": "masculine",
+  "accents": [
+   {
+    "accent": "jessore",
+    "locale": "bn-BD",
+    "is_native": true
+   }
+  ],
+  "country": "BD",
+  "is_pro": false,
+  "preview_file_url": null,
+  "_query": "bn-BD"
+ },
+ {
+  "id": "ddf9ec71-3337-4a8a-a318-9a42f72433e2",
+  "name": "Rupam",
+  "tagline": "Detailed Analyst",
+  "description": "Offers a detailed and precise delivery, excellent for analytical content requiring careful and clear communication.",
+  "gender": "masculine",
+  "accents": [
+   {
+    "accent": "jessore",
+    "locale": "bn-BD",
+    "is_native": true
+   }
+  ],
+  "country": "BD",
+  "is_pro": false,
+  "preview_file_url": null,
+  "_query": "bn-BD"
+ }
+]
