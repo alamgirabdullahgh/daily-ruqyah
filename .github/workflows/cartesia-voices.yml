@@ -29,7 +29,7 @@ jobs:
 
       - name: কণ্ঠ খোঁজো ও নমুনা বানাও
         env:
-          CARTESIA_API_KEY: ${{ secrets.CARTESIA_API_KEY }}
+          CARTESIA_API_KEY: ${{ secrets.CARTESIA_API_KEY || secrets.CARTESIA }}
         run: |
           python3 video/tools/cartesia_voices.py out/voices \
             "${{ inputs.max_voices }}" "${{ inputs.model }}"
