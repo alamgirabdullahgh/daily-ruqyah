@@ -1,0 +1,26 @@
+[
+ {
+  "id": "t00",
+  "file": "t00.wav",
+  "seconds": 2.88,
+  "chars": 29
+ },
+ {
+  "id": "s001",
+  "file": "s001.wav",
+  "seconds": 13.29,
+  "chars": 167
+ },
+ {
+  "id": "s002",
+  "file": "s002.wav",
+  "seconds": 10.22,
+  "chars": 117
+ },
+ {
+  "id": "s003",
+  "file": "s003.wav",
+  "seconds": 6.24,
+  "chars": 81
+ }
+]
