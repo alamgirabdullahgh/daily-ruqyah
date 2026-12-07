@@ -1,0 +1,67 @@
+name: Cartesia বাংলা কণ্ঠ (ভিডিওর জন্য)
+
+# হাতে চালানো: Actions ট্যাব → এই ওয়ার্কফ্লো → Run workflow।
+# ফলাফল (.wav + manifest.json) `video-audio` ব্রাঞ্চে `video/audio/<নাম>/`-এ জমা হয়; main-এ কিছু যায় না।
+on:
+  workflow_dispatch:
+    inputs:
+      scenes:
+        description: "দৃশ্যের JSON ফাইল (রিপোর পথ)"
+        required: true
+        default: "video/scripts/test.json"
+      voice_id:
+        description: "Cartesia ভয়েস আইডি (play.cartesia.ai/voices থেকে)"
+        required: true
+      out_name:
+        description: "আউটপুট ফোল্ডারের নাম (video/audio/<নাম>)"
+        required: true
+        default: "test"
+      model:
+        description: "মডেল"
+        required: false
+        default: "sonic-3.6"
+      speed:
+        description: "গতি (০.৬–১.৫)"
+        required: false
+        default: "1.0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cartesia-tts
+  cancel-in-progress: false
+
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: কণ্ঠ বানাও
+        env:
+          CARTESIA_API_KEY: ${{ secrets.CARTESIA_API_KEY }}
+        run: |
+          python3 video/tools/cartesia_tts.py \
+            "${{ inputs.scenes }}" "out/${{ inputs.out_name }}" \
+            "${{ inputs.voice_id }}" "${{ inputs.model }}" "${{ inputs.speed }}"
+
+      - name: video-audio ব্রাঞ্চে জমা
+        run: |
+          set -e
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          mkdir -p /tmp/keep && cp -r "out/${{ inputs.out_name }}" /tmp/keep/
+          if git ls-remote --exit-code --heads origin video-audio >/dev/null 2>&1; then
+            git fetch origin video-audio
+            git checkout -B video-audio origin/video-audio
+          else
+            git checkout --orphan video-audio
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          mkdir -p video/audio
+          rm -rf "video/audio/${{ inputs.out_name }}"
+          cp -r "/tmp/keep/${{ inputs.out_name }}" "video/audio/${{ inputs.out_name }}"
+          git add video/audio
+          git commit -m "বাংলা কণ্ঠ: ${{ inputs.out_name }}" || echo "নতুন কিছু নেই"
+          git push origin video-audio
