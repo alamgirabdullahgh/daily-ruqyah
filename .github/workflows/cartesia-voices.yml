@@ -1,0 +1,55 @@
+name: Cartesia বাংলাদেশি পুরুষ কণ্ঠ খোঁজা ও নমুনা
+
+# Actions ট্যাব → এই ওয়ার্কফ্লো → Run workflow।
+# ফলাফল `video-audio` ব্রাঞ্চে `video/audio/voices/`-এ: voices.json, README.txt ও প্রতিটি কণ্ঠের নমুনা .wav।
+on:
+  workflow_dispatch:
+    inputs:
+      max_voices:
+        description: "কতটি কণ্ঠের নমুনা বানাবে"
+        required: false
+        default: "8"
+      model:
+        description: "মডেল"
+        required: false
+        default: "sonic-3.6"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cartesia-tts
+  cancel-in-progress: false
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: কণ্ঠ খোঁজো ও নমুনা বানাও
+        env:
+          CARTESIA_API_KEY: ${{ secrets.CARTESIA_API_KEY }}
+        run: |
+          python3 video/tools/cartesia_voices.py out/voices \
+            "${{ inputs.max_voices }}" "${{ inputs.model }}"
+
+      - name: video-audio ব্রাঞ্চে জমা
+        run: |
+          set -e
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          mkdir -p /tmp/keep && cp -r out/voices /tmp/keep/
+          if git ls-remote --exit-code --heads origin video-audio >/dev/null 2>&1; then
+            git fetch origin video-audio
+            git checkout -B video-audio origin/video-audio
+          else
+            git checkout --orphan video-audio
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          mkdir -p video/audio
+          rm -rf video/audio/voices
+          cp -r /tmp/keep/voices video/audio/voices
+          git add video/audio
+          git commit -m "বাংলাদেশি পুরুষ কণ্ঠের নমুনা" || echo "নতুন কিছু নেই"
+          git push origin video-audio
