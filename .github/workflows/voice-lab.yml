@@ -1,0 +1,27 @@
+name: কণ্ঠের স্বাভাবিকতা পরীক্ষা (voice lab)
+# একই অংশ নানা সেটিংয়ে বানায়; নমুনা Releases → "voice-lab"-এ, ওঠানামার সারণি results.md-তে।
+on:
+  workflow_dispatch:
+    inputs:
+      voice_id:
+        description: "ভয়েস আইডি (ডিফল্ট Kian)"
+        required: false
+        default: "314be1d2-3d14-468d-be40-08a1af7df49d"
+permissions:
+  contents: write
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy
+      - name: নমুনা বানাও
+        env:
+          CARTESIA_API_KEY: ${{ secrets.CARTESIA_API_KEY || secrets.CARTESIA }}
+        run: python3 video/tools/voice_lab.py "${{ inputs.voice_id }}" lab
+      - name: রিলিজে জমা
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view voice-lab -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create voice-lab -R "$GITHUB_REPOSITORY" --title "কণ্ঠ পরীক্ষা" --notes "একই অংশ নানা সেটিংয়ে"
+          gh release upload voice-lab lab/* -R "$GITHUB_REPOSITORY" --clobber

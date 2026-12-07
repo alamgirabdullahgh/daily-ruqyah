@@ -17,7 +17,7 @@ API = "https://api.cartesia.ai/tts/bytes"
 VERSION = "2026-08-14"
 
 
-def synth(text, voice_id, model, speed, key):
+def synth(text, voice_id, model, speed, key, emotion=None, volume=None):
     body = {
         "model_id": model,
         "transcript": text,
@@ -26,6 +26,8 @@ def synth(text, voice_id, model, speed, key):
         "output_format": {"container": "wav", "encoding": "pcm_s16le", "sample_rate": 44100},
         "generation_config": {"speed": speed},
     }
+    if emotion: body["generation_config"]["emotion"] = emotion
+    if volume: body["generation_config"]["volume"] = volume
     req = urllib.request.Request(
         API,
         data=json.dumps(body).encode(),
@@ -73,7 +75,7 @@ def main():
     manifest = []
     for s in scenes:
         sid, text = s["id"], (s.get("speak") or s["text"]).strip()  # কণ্ঠ শুধু speak পড়ে (আয়াত নম্বর বাদ)
-        data = synth(text, voice_id, model, speed, key)
+        data = synth(text, voice_id, model, float(s.get("speed") or speed), key, s.get("emotion"), s.get("volume"))  # দৃশ্য-ভিত্তিক সুর (থাকলে)
         path = os.path.join(out_dir, f"{sid}.wav")
         with open(path, "wb") as f:
             f.write(data)
