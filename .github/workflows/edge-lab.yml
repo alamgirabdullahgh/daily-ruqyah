@@ -1,0 +1,28 @@
+name: বাংলা Edge কণ্ঠ পরীক্ষা (বাংলাদেশি/ভারতীয়)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q edge-tts
+      - name: পরীক্ষা
+        run: |
+          mkdir -p lab2
+          python3 video/tools/edge_lines.py lab2 > lab2/edge_log.txt 2>&1 || echo "FAILED exit=$?" >> lab2/edge_log.txt
+          tail -n 20 lab2/edge_log.txt
+          rm -f lab2/_*
+      - name: রিলিজে জমা
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view tts-lab -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create tts-lab -R "$GITHUB_REPOSITORY" --title "TTS পরীক্ষা" --notes "নমুনা"
+          gh release upload tts-lab lab2/* -R "$GITHUB_REPOSITORY" --clobber
