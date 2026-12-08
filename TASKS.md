@@ -1,5 +1,6 @@
 # কাজের খাতা (নতুন থেকে পুরনো ওপরে)
 
+- 🔄 **কুরআন ঘটনা ভিডিও: স্কিল-ভিত্তিক 3D পটভূমি** (2026-12-08 19:55) — video/3d/index.html (Three.js, cinematic-3d-video স্কিল): ১২ ধরন (পানি/তারা/পাহাড়/বাগান/গাছ/মাটি/আগুন/আলো/বৃষ্টি/সূর্য-চাঁদ/পৃথিবী/মহাবিশ্ব) × ২ ক্যামেরা, ১৬ সে. লুপ; স্থিরচিত্রে যাচাই; video/tools/plates.py (PlateDirector) + render.py PLATE_DIR; test.json দিয়ে শেষ-থেকে-শেষ পরীক্ষা পাস; main-এ পুশ। Chrome এখানে: npm @sparticuz/chromium + wrapper (--no-sandbox --use-angle=swiftshader), ৩fps@320p তাই প্লেট রেন্ডার Actions-এ। plates.yml চালু (dispatch হয়েছে)। পরের ধাপ: plates.yml শেষ হলে (Releases/video-plates) series-video from=1,to=12 চালিয়ে ch001–012 নতুন করে রেন্ডার, ফ্রেম যাচাই; ch013+ কণ্ঠ (ElevenLabs কোটা/Edge) মালিকের সিদ্ধান্ত বাকি
 - 🔄 **কুরআন ঘটনা ভিডিও: স্কিল-ভিত্তিক 3D দৃশ্য** (2026-12-08 17:50) — Chrome এখানেই চলে: npm @sparticuz/chromium (বাইনারি /tmp/chromium) + wrapper (--no-sandbox --use-angle=swiftshader), CHROME_PATH দিয়ে স্কিলের smoke-test পাস (github.com/cumalibilgic/cinematic-3d-video ক্লোন করে)। আগের 'Chrome নেই' ধারণা ভুল ছিল। পরের ধাপ: starter কপি করে ch001 দৃশ্য, --stills যাচাই
 - 🔄 **কুরআন ঘটনা ভিডিও: স্কিল-ভিত্তিক দৃশ্য** (2026-12-08 17:32) — মালিকের অভিযোগ: আমি নিজে PIL-এ দৃশ্য লিখেছি, স্কিল ব্যবহার করিনি। claude-skills ইনস্টল করে cinematic-3d-video (Three.js→headless Chrome→ffmpeg) পড়েছি। কনটেইনারে Chrome নেই (doctor MISSING), ffmpeg/Node আছে; তাই রেন্ডার GitHub Actions রানারে (Chrome আছে) হবে। পরের ধাপ: স্টার্টার কপি করে ch001 দৃশ্য বানানো, --stills দিয়ে যাচাই, series-video.yml-এ রেন্ডার ধাপ বসানো
 - ✅ **কুরআন ঘটনা ভিডিও: কথা অনুযায়ী দৃশ্য** (2026-12-08 13:04) — scenes.py যোগ; ১–১২ জমানো অডিওতে আবার রেন্ডার (series-rerender.yml), জোড়া ভিডিও Releases/video-series। বাকি: মালিকের মতামত; ১৩ থেকে নতুন অডিওতে ElevenLabs কোটা/অন্য কণ্ঠ লাগবে
@@ -197,4 +198,3 @@
 - 🔄 **সূচির ভেতর হাতে-পড়া যাচাই** (2026-11-27 02:48) — ঘটনা ১৬১–১৬২, ১৬৩ (০–৫৯)
 - 🔄 **সূচির ভেতর হাতে-পড়া যাচাই** (2026-11-27 02:47) — ঘটনা ১৬০ পড়া; ১–১৬০ শেষ
 - 🔄 **সূচির ভেতর হাতে-পড়া যাচাই** (2026-11-27 02:47) — ঘটনা ১৫৮–১৫৯ পড়া
-- 🔄 **সূচির ভেতর হাতে-পড়া যাচাই** (2026-11-27 02:47) — ঘটনা ১৫২–১৫৭ পড়া
