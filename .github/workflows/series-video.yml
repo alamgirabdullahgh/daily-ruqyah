@@ -14,10 +14,14 @@ on:
         description: "শেষ অধ্যায় নং"
         required: true
         default: "3"
-      voice_id:
-        description: "Cartesia ভয়েস আইডি (ডিফল্ট: Kian, বাংলাদেশি)"
+      provider:
+        description: "কণ্ঠের সেবা: elevenlabs বা cartesia"
         required: false
-        default: "314be1d2-3d14-468d-be40-08a1af7df49d"
+        default: "elevenlabs"
+      voice_id:
+        description: "ভয়েস আইডি (ElevenLabs ডিফল্ট: Charlie IKne3meq5aSn9XLyUdCD; Cartesia: Kian 314be1d2-3d14-468d-be40-08a1af7df49d)"
+        required: false
+        default: "IKne3meq5aSn9XLyUdCD"
       speed:
         description: "গতি (গল্পকথকের জন্য ০.৮৫)"
         required: false
@@ -78,11 +82,20 @@ jobs:
         run: python3 video/tools/units.py make ${{ matrix.u.ch }} ${{ matrix.u.part }} work
 
       - name: কণ্ঠ বানাও (Cartesia)
+        if: ${{ inputs.provider == 'cartesia' }}
         env:
           CARTESIA_API_KEY: ${{ secrets.CARTESIA_API_KEY || secrets.CARTESIA }}
         run: |
           n=${{ matrix.u.name }}
           python3 video/tools/cartesia_tts.py "work/$n.json" "work/aud$n" "${{ inputs.voice_id }}" "sonic-3.6" "${{ inputs.speed }}"
+
+      - name: কণ্ঠ বানাও (ElevenLabs)
+        if: ${{ inputs.provider != 'cartesia' }}
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          n=${{ matrix.u.name }}
+          python3 video/tools/elevenlabs_tts.py "work/$n.json" "work/aud$n" "${{ inputs.voice_id }}" "eleven_v3" "1.0"
 
       - name: ভিডিও (লং + রিলস)
         env:
