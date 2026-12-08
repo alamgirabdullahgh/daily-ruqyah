@@ -31,7 +31,8 @@ function paint(box,ws,port,hit){box.textContent="";let seg=null;
   else host.appendChild(document.createTextNode(ws[i]))}}
 
 /* ref = {s,a,f,t,w}: f–t = মৌলিক অংশ (আরবি শব্দ-নম্বর, ১ থেকে), w = মিলে যাওয়া একটি শব্দ */
-async function verseCard(ref,isBase){const{s,a,f,t,w}=ref;
+async function verseCard(ref,isBase){const{s,a,w}=ref;let{f,t}=ref;
+ if(!ref.ck&&window.__drMk){const mk=window.__drMk("ax|"+(ref.cn||""),s,a);if(mk){if(mk.f){f=mk.f;t=mk.t}if(mk.bn)ref=Object.assign({},ref,{bn:mk.bn})}}
  const[A,B]=await Promise.all([chunk("a",s),chunk("b",s)]);const at=(A||[])[a-1];if(at==null)return null;
  const aw=at.split(" "),bw=String((B||[])[a-1]||"").split(" ");let al=null;try{al=((await chunk("m",s))||[])[a-1]}catch(e){}
  const box=el("div","rs-vi ax-vi"+(isBase?" ax-base":""));
@@ -41,15 +42,20 @@ async function verseCard(ref,isBase){const{s,a,f,t,w}=ref;
  let bPort=f?bnPortion(al,[f,t],aw.length,bw.length):null;const bAuto=bPort?[bPort[0]+1,bPort[1]+1]:null;if(ref.bn&&ref.bn.length===2&&ref.bn[0]>=1&&ref.bn[1]>=ref.bn[0])bPort=[ref.bn[0]-1,Math.min(ref.bn[1],bw.length)-1];let bHit=null;if(w){const r=alRange(al,w);if(r)bHit=[r[0],Math.min(r[1],bw.length-1)]}
  paint(tx,aw,aPort,aHit);paint(tb,bw,bPort,bHit);
  const ft=el("div","rs-vf"),rf=el("div","rs-vr");rf.append("সূরা ",el("span","rs-ar",SN[s-1])," — "+bn2(s)+":"+bn2(a));ft.append(rf);
- if(ref.ck&&window.__drEditOpen&&document.body.classList.contains("dr-unlocked")){const eb=el("button","ed-btn","✂ কাস্টমাইজ");eb.type="button";eb.onclick=()=>window.__drEditOpen({s,a,f:f||0,t:t||0,ck:ref.ck,id:ref.id,aw,bw,al,bn:ref.bn||null,bAuto,cn:ref.cn});ft.append(eb)}
+ if(ref.ck&&window.__drEditOpen&&document.body.classList.contains("dr-unlocked")){const eb=el("button","ed-btn","✂ কাস্টমাইজ");eb.type="button";eb.onclick=()=>window.__drEditOpen({s,a,f:f||0,t:t||0,ck:ref.ck,id:ref.id,aw,bw,al,bn:ref.bn||null,bAuto,cn:ref.cn});ft.append(eb);
+  const xb=el("button","ed-btn","🗑 বাদ");xb.type="button";xb.onclick=()=>{if(!confirm("এই আয়াতটি এই ঘর থেকে বাদ দেবেন?"))return;const ed=EDO();ed.cells=ed.cells||{};(ed.cells[ref.ck]=ed.cells[ref.ck]||{})["x|"+ref.id]=[0,0];edSave(ed)};ft.append(xb)}
+ else if(window.__drMkBtn&&document.body.classList.contains("dr-unlocked")){ft.append(window.__drMkBtn("ax|"+(ref.cn||""),s,a,{f:f||0,t:t||0,cn:ref.cn,after:()=>verseCard(ref,isBase).then(nb=>{if(nb)box.replaceWith(nb)})}))}
   if(window.__drSelBox)ft.append(window.__drSelBox(s,a,{h:ref.cn||"সাত-অক্ষের চার্ট",ctx:null,f:f||0,t:t||0}));
   box.append(tx,tb,ft);return box}
 
 let DATA=null;
 const EDO=()=>{try{return JSON.parse(localStorage.getItem("drEd")||"{}")||{}}catch(e){return{}}};
 let MKR={};
+function edSave(ed){try{localStorage.setItem("drEd",JSON.stringify(ed));localStorage.setItem("drEdV",Date.now().toString(36))}catch(e){alert("ফোনে জমানো যায়নি");return}location.reload()}
 /* মালিকের ✂ কাস্টমাইজে বদলানো মার্ক (শুধু এই ফোনে): cells[ঘর]["b|সূরা:আয়াত"] বা ["m|<m-এর লেখা>"] = [শুরু-শব্দ, শেষ-শব্দ] */
 function applyEd(D){const o=EDO().cells||{};for(const ck in o){const C=D.cells&&D.cells[ck];if(!C)continue;for(const id in o[ck]){const v=o[ck][id],ty=id[0],rest=id.slice(2);
+  if(ty==="x"){if(rest[0]==="b"){const p=rest.slice(2).split(":").map(Number),nb=C.b.filter(x=>!(x[0]===p[0]&&x[1]===p[1]));if(nb.length)C.b=nb}else{const mv=rest.slice(2);C.m=C.m.filter(x=>x!==mv)}continue}
+  if(ty==="a"){const q=rest.match(/^(\d+):(\d+):(\d+)-(\d+)$/);if(q){const mv=q[1]+":"+q[2]+":0";if(!C.m.includes(mv)){C.m.push(mv);if(+q[3]){C.mp=C.mp||{};C.mp[mv]=[+q[3],+q[4]]}}}continue}
   if(ty==="n"){C.bnr=C.bnr||{};C.bnr[rest]=v}else if(ty==="b"){const p=rest.split(":").map(Number),r=C.b.find(x=>x[0]===p[0]&&x[1]===p[1]);if(r){r[2]=v[0];r[3]=v[1]}}else{C.mp=C.mp||{};C.mp[rest]=v}}}return D}
 const load=async()=>{if(DATA)return DATA;try{DATA=applyEd(await rsFetch(BASE+"axis-ayat.json?v=22"))}catch(e){DATA=null;throw e}return DATA};
 /* "অবস্থান → শরীরে" ঘরের অডিওতে অঙ্গ ধরে ধরে আয়াত বাজে; অঙ্গের নাম ও আয়াত দৈনন্দিন রুকইয়াহর "শারীরিক → অঙ্গভিত্তিক" তালিকা (app.js এর ORG) থেকে আসে। শুধু দরকারের সময় লোড হয় */
@@ -82,8 +88,9 @@ async function openCell(btn){const key=btn.dataset.k,[gi,ci,oi]=key.split(".").m
  hd.append(el("span",null,G.name+" › "+G.cols[ci].name+" › "+G.cols[ci].opts[oi]),x);
  pn.append(hd);
  const lg=el("div","ax-lg");lg.append(el("span","rs-gold","সোনালি অংশ")," = মৌলিক অংশ");pn.appendChild(lg);
+ if(C&&document.body.classList.contains("dr-unlocked")){const ab=el("button","ed-btn","＋ আয়াত যোগ");ab.type="button";ab.onclick=()=>{const x=prompt("সূরা:আয়াত লিখুন (যেমন 2:255)। শুধু অংশ চাইলে 2:255:1-7");if(!x)return;const m=x.trim().match(/^(\d+):(\d+)(?::(\d+)-(\d+))?$/);if(!m)return alert("ফরম্যাট ঠিক নয় (যেমন 2:255 বা 2:255:1-7)");const ed=EDO();ed.cells=ed.cells||{};(ed.cells[key]=ed.cells[key]||{})["a|"+m[1]+":"+m[2]+":"+(m[3]||0)+"-"+(m[4]||0)]=[+(m[3]||0),+(m[4]||0)];edSave(ed)};pn.appendChild(ab)}
  sec.appendChild(pn);
- let OP=[];if(C&&isBodyCell(G.cols[ci],G.cols[ci].opts[oi])){try{const D=await loadOax(),cp=await loadCp();OP=D.order.filter(nm=>cpFor(cp,nm,G.slug).n>0).map(nm=>({name:nm,C:D.organs[nm][G.slug]}))}catch(e){console.error(e)}if(my!==R.__g)return}
+ let OP=[];if(C&&R.__mode!=="resp"&&isBodyCell(G.cols[ci],G.cols[ci].opts[oi])){try{const D=await loadOax(),cp=await loadCp();OP=D.order.filter(nm=>cpFor(cp,nm,G.slug).n>0).map(nm=>({name:nm,C:D.organs[nm][G.slug]})).map(o=>{const b=o.C.b.slice();for(const r of C.b){if(b[0]===r[0]&&b[1]===r[1]&&b[2]&&r[2]&&b[2]<=r[3]&&b[3]>=r[2]){if(b[2]>=r[2])b[2]=r[3]+1;else b[3]=r[2]-1}}return b[2]>b[3]?null:{name:o.name,C:Object.assign({},o.C,{b})}}).filter(Boolean)}catch(e){console.error(e)}if(my!==R.__g)return}
  const TY=(C&&R.__mode!=="resp")?await tyOf(C):[];if(my!==R.__g)return;
  if(C&&window.__drXKeys){const md=R.__mode,cat="অক্ষ "+G.name+" "+G.cols[ci].name+" "+G.cols[ci].opts[oi]+(SFX[md]||""),seen=new Set(),ks=[];
   [...C.b.map(r=>[r[0],r[1],0,r[2],r[3]]),...(md==="resp"?[]:C.m).map(v=>{const p=v.split(":").map(Number),q=C.mp&&C.mp[v];return q?[p[0],p[1],0,q[0],q[1]]:[p[0],p[1]]}),...TY.flatMap(y=>y.keys.map(k=>k.f||k.from?[k.s,k.a,0,k.from,k.to]:[k.s,k.a])),...OP.flatMap(o=>[[o.C.b[0],o.C.b[1],0,o.C.b[2],o.C.b[3]],...(md==="resp"?[]:o.C.m.map(k=>k[2]?[k[0],k[1],0,k[2],k[3]]:[k[0],k[1]]))])].forEach(k=>{const id=k[0]+":"+k[1];if(!seen.has(id)){seen.add(id);ks.push(k)}});
