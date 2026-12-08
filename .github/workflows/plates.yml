@@ -1,0 +1,34 @@
+name: ৩D পটভূমি-প্লেট (cinematic-3d-video স্কিল)
+
+# হাতে চালানো: Actions → এই ওয়ার্কফ্লো → Run workflow। video/3d/index.html (Three.js) রেন্ডার করে ১২ ধরন × ২ ভ্যারিয়েন্ট × ১৬ সে. লুপ
+# (landscape ১২৮০×৭২০, portrait ৭২০×১২৮০) বানায় এবং Releases → "video-plates"-এ plates.tar হিসেবে রাখে। series-video.yml এটা নামিয়ে ব্যবহার করে।
+# দৃশ্য বদলালে (video/3d/index.html) আবার চালাও।
+on:
+  workflow_dispatch:
+jobs:
+  plates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: টুল (ffmpeg, স্কিল)
+        run: |
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          git clone -q --depth 1 https://github.com/cumalibilgic/cinematic-3d-video.git /tmp/c3d
+          pip install -q pillow numpy
+          CHROME_PATH=$(which google-chrome || which chromium || true) node /tmp/c3d/scripts/render.mjs --doctor || true
+      - name: প্লেট রেন্ডার
+        env:
+          C3D_SKILL: /tmp/c3d
+        run: |
+          export CHROME_PATH="${CHROME_PATH:-$(which google-chrome || which chromium)}"
+          python3 video/tools/plates.py build /tmp/plates
+          tar -C /tmp/plates -cf /tmp/plates.tar $(cd /tmp/plates && ls | grep -v '^plates_')
+      - name: রিলিজে জমা
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view video-plates -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create video-plates -R "$GITHUB_REPOSITORY" --title "৩D পটভূমি-প্লেট" --notes "plates.tar: ২৪টি লুপ-ক্লিপ (land/portrait)"
+          gh release upload video-plates /tmp/plates.tar --clobber -R "$GITHUB_REPOSITORY"

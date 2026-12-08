@@ -97,10 +97,18 @@ jobs:
           n=${{ matrix.u.name }}
           python3 video/tools/elevenlabs_tts.py "work/$n.json" "work/aud$n" "${{ inputs.voice_id }}" "eleven_v3" "1.0"
 
+      - name: ৩D পটভূমি-প্লেট নামাও (video-plates রিলিজ; না থাকলে পুরনো দৃশ্যে ফেরে)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/plates
+          gh release download video-plates -p plates.tar -D /tmp -R "$GITHUB_REPOSITORY" --clobber && tar -C /tmp/plates -xf /tmp/plates.tar || echo "প্লেট নেই; পুরনো দৃশ্য"
+
       - name: ভিডিও (লং + রিলস)
         env:
           BN_FONT: /tmp/fonts/Bn.ttf
           LAT_FONT: /tmp/fonts/Lat.ttf
+          PLATE_DIR: /tmp/plates
         run: |
           n=${{ matrix.u.name }}
           python3 video/tools/render.py "work/$n.json" "work/aud$n" "work/out$n"

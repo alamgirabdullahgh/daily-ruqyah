@@ -9,6 +9,8 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scenes import Director
+from plates import PlateDirector
+PLATES = os.environ.get("PLATE_DIR", "")
 
 FPS, PAD = 24, 0.45
 FONT = os.environ.get("BN_FONT", "/home/claude/work/NotoBn.ttf")
@@ -99,14 +101,14 @@ def build_audio(items, aud_dir, tmp, tag):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out], check=True)
     return out
 
-def encode(W, H, cards, audio, out, canvas, sub, extra=None, thumb=None):
+def encode(W, H, cards, audio, out, canvas, sub, extra=None, thumb=None, portrait=False):
     """cards: [(text, dur, is_title)] ; extra(frame_img, k_global, total) → ছবি পরিবর্তনের সুযোগ"""
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
                            "-i", "-", "-i", audio, "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
                            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", out], stdin=subprocess.PIPE)
     total_frames = sum(int(round(d * FPS)) for _, d, _ in cards)
     g = 0
-    director = Director(W, H, cards, canvas, FPS)
+    director = PlateDirector(W, H, cards, canvas, FPS, PLATES, portrait) if PLATES and os.path.isdir(PLATES) and os.listdir(PLATES) else Director(W, H, cards, canvas, FPS)
     total_frames = sum(int(round(d * FPS)) for _, d, _ in cards)
     for text, dur, is_title in cards:
         n = int(round(dur * FPS)); card, box = sub.card(text, is_title)
@@ -169,7 +171,7 @@ def main():
                     end = "পুরো ঘটনা দেখুন — চ্যানেলে"; w3 = s2.width(d, end); s2.draw(d, (W - w3) / 2, H * 0.90, end, (255, 214, 120))
                 return img
             out = os.path.join(out_dir, f"{name}_reel{ri}.mp4")
-            encode(W, H, cards, audio, out, canvas, sub, extra=extra)
+            encode(W, H, cards, audio, out, canvas, sub, extra=extra, portrait=True)
             print("✅ রিলস:", out, f"{sum(c[1] for c in cards):.0f}s")
 
 if __name__ == "__main__":
