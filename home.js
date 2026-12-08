@@ -74,27 +74,27 @@
    a.ontimeupdate=upd;a.onplay=upd;a.onended=function(){if(LV===st)stopLive()};
    try{a.currentTime=0;await a.play()}catch(e){}
    upd()};
-  G.forEach(function(g,gi){
-   var tab=gi>=TS&&gi<=TE;
-   if(tab){
-    if(gi!==TS)return;
-    /* এক কার্ডে ট্যাব: বদনজর · জাদু · জিন · ৩টি একসাথে। প্রতিটি ট্যাবে আগের তিন অপশনই থাকে, তার নিচে সেই বিষয়ের সাতটি অক্ষের চার্ট (৩টি একসাথে = তিনটি চার্টই) */
-    var names=G.slice(TS,TE+1).map(function(x){return esc(x[0])}).concat(['<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>৩টি একসাথে</span>']);
-    h+='<section class="drq-card drq-tabcard"><h3 class="drq-tabs" role="tablist">'+names.map(function(n,i){return '<button type="button" role="tab" class="drq-tab'+(i?'':' on')+(i===3?' drq-tab-all':'')+'" data-t="'+i+'" aria-selected="'+(i?'false':'true')+'"'+(i===3?' aria-label="তিনটি একসাথে"':'')+'>'+n+'</button>'}).join('')+'</h3>';
-    for(var k=TS;k<=TE;k++)h+=ulOf(G[k],' data-pane="'+(k-TS)+'"'+(k>TS?' hidden':''),'drq-two drq-three',G[k][0]);
-    h+=ulOf(["সব",[["সিমটম ডায়াগনোসিস","#diag"],["রেসপন্স ডায়াগনোসিস","#resp"],["ট্রিটমেন্ট","#treat"]]],' data-pane="'+(TE-TS+1)+'" hidden','drq-two drq-three','সব')+'</section>';
-    return;
-   }
-   if(gi===0){h+=dailyCard(g[0]);return}
-   h+='<section class="drq-card"><h3>'+esc(g[0])+'</h3>'+ulOf(g,'',gi===0?'drq-two':'',gi===0?'দৈনন্দিন':'')+'</section>';
-  });
+  /* হোম: কার্ড নেই; বাটনগুলো তিন কলামের লম্বা টাইলে (ওপরে আইকন, নিচে নাম, তার নিচে PDF/অডিও)। আগের সব বাটন ও লিংক একই কাজ করে। */
+  var gh=function(t){return '<h3 class="drq-gh"><span>'+esc(t)+'</span></h3>'};
+  var tilesOf=function(g,cat){var r='<ul class="drq-opts drq-tiles">';g[1].forEach(function(o){r+=item(o,cat)});return r+'</ul>'};
+  /* দৈনন্দিন: প্রথম সারি অঙ্গভিত্তিক (শারীরিক · মানসিক · দুটো), দ্বিতীয় সারি রোগভিত্তিক; লাইভ অডিও এই অংশের নিচেই চলে */
+  h+='<section class="drq-sec drq-daily">'+gh(G[0][0])+'<ul class="drq-opts drq-tiles">';
+  [["শারীরিক অঙ্গভিত্তিক","physical@organ"],["মানসিক অঙ্গভিত্তিক","mentalmain@organ"],["শারীরিক ও মানসিক অঙ্গভিত্তিক","both@organ"],["শারীরিক রোগভিত্তিক","physical@disease"],["মানসিক রোগভিত্তিক","mentalmain@disease"],["শারীরিক ও মানসিক রোগভিত্তিক","both@disease"]].forEach(function(x){h+=dli(x[0],x[1],'x',x[0],true)});
+  h+='</ul><div class="drq-live" hidden></div></section>';
+  for(var k=TS;k<=TE;k++)h+='<section class="drq-sec">'+gh(G[k][0])+tilesOf(G[k],G[k][0])+'</section>';
+  h+='<section class="drq-sec">'+gh('বদনজর · জাদু · জিন — তিনটি একসাথে')+tilesOf(["সব",[["সিমটম ডায়াগনোসিস","#diag"],["রেসপন্স ডায়াগনোসিস","#resp"],["ট্রিটমেন্ট","#treat"]]],'সব')+'</section>';
   H.innerHTML=h+'</div>';
   var fitT=function(){H.querySelectorAll('.drq-two').forEach(function(ul){var as=[].slice.call(ul.querySelectorAll('.drq-air>a'));if(!as.length||!as[0].clientWidth)return;var m=99;as.forEach(function(el){el.style.fontSize='';var f=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth&&f>8){f-=.5;el.style.fontSize=f+'px'}m=Math.min(m,f)});as.forEach(function(el){el.style.fontSize=m+'px'})})};
   var fitA=function(){H.querySelectorAll('.drq-tab-all').forEach(function(t){if(!t.clientWidth)return;t.style.fontSize='';var f=parseFloat(getComputedStyle(t).fontSize);while(t.scrollWidth>t.clientWidth&&f>10){f-=.5;t.style.fontSize=f+'px'}})};var fitT0=fitT;fitT=function(){fitT0();fitA()};
   window.addEventListener('resize',function(){fitT()});
   (function(){var g=H.querySelector('.drq-grid')||H;if(g.querySelector('.drq-dx'))return;
  var dxli=function(label,href,kind,cat){var c=esc(cat),l=esc(label);return '<li class="drq-ai"><div class="drq-air"><a href="'+href+'">'+l+'</a><span class="drq-bt"><button type="button" class="drq-pd" data-au="'+kind+'" data-c="'+c+'" aria-label="'+l+' — PDF"><span class="drq-bi">📄</span><span class="drq-bl"> PDF</span></button><button type="button" class="drq-au" data-au="'+kind+'" data-c="'+c+'" aria-label="'+l+' — অডিও">🔊<span class="drq-bl"> অডিও</span></button></span></div><div class="drq-aup" data-k="pdf" hidden></div><div class="drq-aup" data-k="au" hidden></div></li>'};
- g.insertAdjacentHTML('beforeend','<section class="drq-card drq-tabcard drq-dx"><h3 class="drq-tabs"><span class="drq-tab on" style="pointer-events:none;grid-column:1/-1;justify-content:flex-start">বদনজর · জাদু · জিন</span></h3><ul class="drq-opts drq-two">'+dxli('ডায়াগনোসিস','#dgn','x','ডায়াগনোসিস · বদনজর জাদু জিন')+dxli('চিকিৎসা','#dtx','x','চিকিৎসা · বদনজর জাদু জিন')+'</ul></section>')})();
+ g.insertAdjacentHTML('beforeend','<section class="drq-sec drq-dx"><h3 class="drq-gh"><span>বদনজর · জাদু · জিন — ডায়াগনোসিস ও চিকিৎসা</span></h3><ul class="drq-opts drq-tiles">'+dxli('ডায়াগনোসিস','#dgn','x','ডায়াগনোসিস · বদনজর জাদু জিন')+dxli('চিকিৎসা','#dtx','x','চিকিৎসা · বদনজর জাদু জিন')+'</ul></section>')})();
+  /* টাইলের আইকন (লেখা দেখে) */
+  H.querySelectorAll('.drq-tiles .drq-air>a').forEach(function(a){if(a.querySelector('.drq-ic'))return;var t=a.textContent,i;
+   i=/মানসিক/.test(t)?'🧠':/ও মানসিক|শারীরিক/.test(t)?(/অঙ্গ/.test(t)?'🫀':'🦠'):/লক্ষণ|সিমটম/.test(t)?'🩺':/প্রতিক্রিয়া|রেসপন্স/.test(t)?'🔬':/চিকিৎসা|ট্রিটমেন্ট/.test(t)?'💊':/ডায়াগনোসিস/.test(t)?'🩺':'📖';
+   if(/শারীরিক ও মানসিক/.test(t))i=/অঙ্গ/.test(t)?'🫀':'🦠';
+   var e=document.createElement('i');e.className='drq-ic';e.setAttribute('aria-hidden','true');e.textContent=i;a.insertBefore(e,a.firstChild)});
   var tk=document.getElementById("drSupTk");
   var startTk=function(){if(window.__drTicker)window.__drTicker(tk,function(){var a=(window.__drSunnahRules&&window.__drSunnahRules.support)||[];var st=document.getElementById("drSupSt");var s0=a.filter(function(x){return /হাদিয়া/.test(x)})[0]||a[0]||"";if(st){var tt=st.querySelector(".drq-st-t");if(tt&&tt.getAttribute("data-s")!==s0){tt.setAttribute("data-s",s0);var m=s0.match(/^([^,،]+[,،])\s*(.+)$/);tt.innerHTML=m?"<span>"+esc(m[1])+"</span><span>"+esc(m[2])+"</span>":"<span>"+esc(s0)+"</span>"}st.hidden=!s0}return a.filter(function(x){return x!==s0})});else setTimeout(startTk,300)};
   startTk();
