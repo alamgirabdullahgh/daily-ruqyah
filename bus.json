@@ -1,5 +1,17 @@
 {
- "tasks": [],
+ "tasks": [
+  {
+   "id": 56,
+   "text": "https://elevenlabs.io/app/developers/api-keys\nএই ঠিকানা দিয়ে 17 টি ওয়ার্ক স্পেস তৈরি কর \n99alamgir22@gmail.com\n22**44## \n\nalamgirabdullah24@gmail.com\n22**44##Aa\n\nAbrar2001fahad@gmail.com\nabrarf2001\n\nAlamgir1641999@gmail.com\nwww.gmail1.com\n\nalamgirabdullah2024@gmail.com\nwww.gmail3.com\n\nalamgirabdullahall@gmail.com\nwww.gmail2.com\n\nalamgirabdullahofficial@gmail.com\nwww.gmail4.com\n\ntalabah2022@gmail.com\n22**44##\n\nruqyahmedicalcenter@gmail.com\n22**44##Rmc\n\nraqiabdullahmail@gmail.com \n22**44##Ra\n\nrahgroupmail@gmail.com\n22**44##Rgm\n\nraqialamgirabdullah@gmail.com\n22**44##Raa\n\nAlamgir.abdullah@yahoo.com\n22**44##.Aa\n\nnoorfashionknitwear@gmail.com \n*Nfk115#\n\nnoorfashionknitwearmail@gmail.com\n*Nfn13m#\nএই ইমেইল এবং পাসওয়ার্ড গুলো দিয়ে প্রত্যেকটাতে সাইন আপ করো",
+   "status": "queued",
+   "agent": "",
+   "target": "claude",
+   "progress": 0,
+   "note": "",
+   "created": "2026-12-08 06:29",
+   "updated": "2026-12-08 06:29"
+  }
+ ],
  "agents": {
   "claude": {
    "state": "limit",
@@ -12,8 +24,13 @@
    "seen": "2026-11-17 16:39"
   }
  },
- "events": [],
- "seq": 55,
+ "events": [
+  {
+   "t": "2026-12-08 06:29",
+   "msg": "নতুন কাজ #56 → claude: https://elevenlabs.io/app/developers/api-keys\nএই ঠিকানা দিয়"
+  }
+ ],
+ "seq": 56,
  "sites_backup": [
   {
    "id": "s1794132254333",
