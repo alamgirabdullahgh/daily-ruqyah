@@ -1,0 +1,46 @@
+name: ভিডিও আবার রেন্ডার (জমানো অডিও, নতুন কণ্ঠ-খরচ নেই)
+on:
+  workflow_dispatch:
+    inputs:
+      names: {description: "ইউনিট (ফাঁকা দিয়ে)", required: true, default: "ch001 ch002 ch003 ch004 ch005 ch006 ch007 ch008 ch009 ch010 ch011 ch012"}
+permissions: {contents: write}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {list: "${{ steps.m.outputs.list }}"}
+    steps:
+      - id: m
+        env: {N: "${{ inputs.names }}"}
+        run: python3 -c 'import json,os;print("list="+json.dumps(os.environ["N"].split()))' >> "$GITHUB_OUTPUT"
+  make:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: {n: "${{ fromJson(needs.plan.outputs.list) }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          pip install -q pillow numpy fonttools brotli
+          python3 -c 'from fontTools.ttLib import TTFont
+          for a,b in [("bengali","Bn"),("latin","Lat")]:
+              f=TTFont(f"fonts/noto-sans-bengali-{a}-wght.woff2"); f.flavor=None; f.save(f"/tmp/{b}.ttf")'
+          git fetch -q --depth 1 origin video-audio
+          mkdir work && git archive FETCH_HEAD video/audio/${{ matrix.n }} video/scripts/${{ matrix.n }}.json | tar x -C work
+          BN_FONT=/tmp/Bn.ttf LAT_FONT=/tmp/Lat.ttf python3 video/tools/render.py work/video/scripts/${{ matrix.n }}.json work/video/audio/${{ matrix.n }} work/out
+          rm -rf work/out/_tmp
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release upload video-series work/out/* --clobber
+  join:
+    needs: make
+    runs-on: ubuntu-latest
+    steps:
+      - env: {GH_TOKEN: "${{ github.token }}", N: "${{ inputs.names }}"}
+        run: |
+          for n in $N; do gh release download video-series -R "$GITHUB_REPOSITORY" -p "$n.mp4"; echo "file '$n.mp4'" >> l.txt; done
+          set -- $N; first=$1; for last in $N; do :; done
+          out="quran_ghotona_${first}-${last#ch}.mp4"
+          ffmpeg -loglevel error -f concat -safe 0 -i l.txt -c copy "$out"
+          gh release upload video-series "$out" -R "$GITHUB_REPOSITORY" --clobber
