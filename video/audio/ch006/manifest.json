@@ -2,31 +2,31 @@
  {
   "id": "t00",
   "file": "t00.wav",
-  "seconds": 3.2,
+  "seconds": 2.48,
   "chars": 31
  },
  {
   "id": "s001",
   "file": "s001.wav",
-  "seconds": 17.04,
+  "seconds": 16.4,
   "chars": 207
  },
  {
   "id": "s002",
   "file": "s002.wav",
-  "seconds": 8.83,
+  "seconds": 8.16,
   "chars": 97
  },
  {
   "id": "s003",
   "file": "s003.wav",
-  "seconds": 9.44,
+  "seconds": 9.04,
   "chars": 116
  },
  {
   "id": "s004",
   "file": "s004.wav",
-  "seconds": 4.88,
+  "seconds": 5.04,
   "chars": 55
  }
 ]
