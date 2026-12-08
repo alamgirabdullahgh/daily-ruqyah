@@ -15,9 +15,10 @@ jobs:
           python-version: "3.11"
       - name: ইনস্টল
         run: |
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -q soundfile "transformers<4.47" sentencepiece
+          pip install -q soundfile "transformers<4.47" sentencepiece "numpy<2"
           pip install -q git+https://github.com/huggingface/parler-tts.git
+          pip install -q --force-reinstall torch==2.4.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "numpy<2"
       - name: পরীক্ষা
         run: |
           mkdir -p lab
