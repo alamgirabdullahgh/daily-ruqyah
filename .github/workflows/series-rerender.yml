@@ -39,6 +39,7 @@ jobs:
     steps:
       - env: {GH_TOKEN: "${{ github.token }}", N: "${{ inputs.names }}"}
         run: |
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           for n in $N; do gh release download video-series -R "$GITHUB_REPOSITORY" -p "$n.mp4"; echo "file '$n.mp4'" >> l.txt; done
           set -- $N; first=$1; for last in $N; do :; done
           out="quran_ghotona_${first}-${last#ch}.mp4"
