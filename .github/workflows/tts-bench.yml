@@ -18,7 +18,7 @@ jobs:
           pip install -q soundfile "transformers<4.47" sentencepiece "numpy<2"
           pip install -q git+https://github.com/huggingface/parler-tts.git
           pip install -q --force-reinstall torch==2.4.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "numpy<2"
+          pip install -q "numpy<2" "protobuf>=5.28"
       - name: পরীক্ষা
         run: |
           mkdir -p lab
