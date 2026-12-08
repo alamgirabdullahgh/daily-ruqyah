@@ -21,7 +21,7 @@ rows.append("লাইব্রেরির বাংলা কণ্ঠ: " + (s
 for x in sh.get("voices", [])[:15]:
     rows.append(f"  {x.get('voice_id')} | {x.get('name')} | {x.get('gender')} {x.get('age')} {x.get('descriptive')} | ব্যবহার {x.get('usage_character_count_1y')}")
 LINES = "সূরা ফীলের ঘটনা। মক্কার ভোরে কাবার সামনে দাঁড়িয়ে ছিল আবরাহার বিশাল হাতির বাহিনী। তখনই আকাশ ভরে উঠল আবাবিল পাখির ঝাঁকে।"
-pick = [x for x in voices if x.get("category") == "premade"][:4]
+pick = [x for x in voices if x["voice_id"] == "713Bv3p3NNV0DJn7YgBo"]
 for x in pick:
     try:
         d = mp3_to_wav(synth_mp3(LINES, x["voice_id"], "eleven_v3", 1.0, key), f"{out}/el_{x['name'].split()[0].lower()}.wav")
