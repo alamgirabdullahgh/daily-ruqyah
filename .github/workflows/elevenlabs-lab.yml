@@ -1,0 +1,27 @@
+name: ElevenLabs পরীক্ষা (কোটা, কণ্ঠ, বাংলা নমুনা)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg
+        run: which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: পরীক্ষা
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          mkdir -p lab3
+          python3 video/tools/elevenlabs_lab.py lab3 > lab3/el_log.txt 2>&1 || echo "FAILED exit=$?" >> lab3/el_log.txt
+          tail -n 60 lab3/el_log.txt
+      - name: রিলিজে জমা
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view tts-lab -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create tts-lab -R "$GITHUB_REPOSITORY" --title "TTS পরীক্ষা" --notes "নমুনা"
+          gh release upload tts-lab lab3/* -R "$GITHUB_REPOSITORY" --clobber
