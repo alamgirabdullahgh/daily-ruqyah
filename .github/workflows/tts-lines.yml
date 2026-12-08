@@ -1,0 +1,33 @@
+name: বাংলা মুক্ত TTS লাইন-বাই-লাইন পরীক্ষা (Indic Parler-TTS)
+# নমুনা ও গতি Releases → "tts-lab"-এ (bench.md)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: ইনস্টল
+        run: |
+          pip install -q soundfile "transformers<4.47" sentencepiece "numpy<2"
+          pip install -q git+https://github.com/huggingface/parler-tts.git
+          pip install -q --force-reinstall torch==2.4.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "numpy<2" "protobuf>=5.28"
+      - name: পরীক্ষা
+        run: |
+          mkdir -p lab
+          python3 video/tools/tts_lines.py lab > lab/lines_log.txt 2>&1 || echo "FAILED exit=$?" >> lab/lines_log.txt
+          tail -n 30 lab/lines_log.txt
+      - name: রিলিজে জমা
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view tts-lab -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create tts-lab -R "$GITHUB_REPOSITORY" --title "মুক্ত বাংলা TTS পরীক্ষা" --notes "Indic Parler-TTS নমুনা ও গতি"
+          gh release upload tts-lab lab/* -R "$GITHUB_REPOSITORY" --clobber
