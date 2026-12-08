@@ -19,7 +19,10 @@ jobs:
           pip install -q soundfile "transformers<4.47" sentencepiece
           pip install -q git+https://github.com/huggingface/parler-tts.git
       - name: পরীক্ষা
-        run: python3 video/tools/tts_bench.py lab 2>&1 | tail -n 40
+        run: |
+          mkdir -p lab
+          python3 video/tools/tts_bench.py lab > lab/log.txt 2>&1 || echo "FAILED exit=$?" >> lab/log.txt
+          tail -n 30 lab/log.txt
       - name: রিলিজে জমা
         if: always()
         env:
