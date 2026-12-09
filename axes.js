@@ -142,7 +142,7 @@ async function openGroup(btn){const gi=+btn.dataset.g,G=DATA.axes[gi],R=btn.clos
  G.cols.forEach((c,ci)=>c.opts.forEach((n,oi)=>{const key=gi+"."+ci+"."+oi,C=DATA.cells[key];if(!C)return;
   const rs=C.b.map(r=>({ref:{s:r[0],a:r[1],f:r[2],t:r[3],ck:key,id:"b|"+r[0]+":"+r[1],bn:C.bnr&&C.bnr["b|"+r[0]+":"+r[1]],cn:n},base:true}));
   if(md!=="resp")C.m.forEach(v=>{const p=v.split(":").map(Number),qq=C.mp&&C.mp[v];rs.push({ref:{s:p[0],a:p[1],w:p[2]||0,f:qq?qq[0]:0,t:qq?qq[1]:0,ck:key,id:"m|"+v,bn:C.bnr&&C.bnr["m|"+v],cn:n},base:false})});
-  if(rs.length||(C.ty&&C.ty.length)){q.push({head:c.name+" › "+n});rs.forEach(r=>{q.push(r);cnt++});if(C.ty&&C.ty.length)q.push({tyC:C})}}));
+  if(rs.length||(C.ty&&C.ty.length)){q.push({head:c.name+" › "+n});rs.forEach(r=>{q.push(r);cnt++});if(C.ty&&C.ty.length){q.push({tyC:C});(TYC[key]||[]).forEach(y=>{cnt+=y.keys.length;if(md!=="resp"){const tt=(TTC[key]||[]).find(z=>z.name===y.name),own=new Set(y.keys.map(k=>k.s+":"+k.a));if(tt)cnt+=tt.keys.filter(k=>!own.has(k[0]+":"+k[1])).length}})}}}));
  const hd=el("div","ax-ph"),x=el("button","ax-x","✕");x.type="button";x.setAttribute("aria-label","বন্ধ করুন");x.onclick=()=>closePanel(R);
  hd.append(el("span",null,G.name+" — সব আয়াত"+(cnt?" ("+bn2(cnt)+"টি)":"")),x);pn.append(hd);
  const lg=el("div","ax-lg");lg.append(el("span","rs-gold","সোনালি অংশ")," = মৌলিক অংশ");pn.appendChild(lg);
