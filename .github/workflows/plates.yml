@@ -5,6 +5,8 @@ name: ৩D পটভূমি-প্লেট (cinematic-3d-video স্কি�
 # দৃশ্য বদলালে (video/3d/index.html) আবার চালাও।
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   plates:
     runs-on: ubuntu-latest

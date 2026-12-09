@@ -21,6 +21,13 @@ jobs:
       matrix: {n: "${{ fromJson(needs.plan.outputs.list) }}"}
     steps:
       - uses: actions/checkout@v4
+      - name: ৩D পটভূমি-প্লেট নামাও (না থাকলে থামবে, পুরনো দৃশ্যে ফিরবে না)
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir -p /tmp/plates
+          gh release download video-plates -p plates.tar -D /tmp -R "$GITHUB_REPOSITORY" --clobber
+          tar -C /tmp/plates -xf /tmp/plates.tar
+          test -n "$(ls /tmp/plates)" || { echo "প্লেট খালি"; exit 1; }
       - run: |
           which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           pip install -q pillow numpy fonttools brotli
@@ -29,7 +36,7 @@ jobs:
               f=TTFont(f"fonts/noto-sans-bengali-{a}-wght.woff2"); f.flavor=None; f.save(f"/tmp/{b}.ttf")'
           git fetch -q --depth 1 origin video-audio
           mkdir work && git archive FETCH_HEAD video/audio/${{ matrix.n }} video/scripts/${{ matrix.n }}.json | tar x -C work
-          BN_FONT=/tmp/Bn.ttf LAT_FONT=/tmp/Lat.ttf python3 video/tools/render.py work/video/scripts/${{ matrix.n }}.json work/video/audio/${{ matrix.n }} work/out
+          PLATE_DIR=/tmp/plates BN_FONT=/tmp/Bn.ttf LAT_FONT=/tmp/Lat.ttf python3 video/tools/render.py work/video/scripts/${{ matrix.n }}.json work/video/audio/${{ matrix.n }} work/out
           rm -rf work/out/_tmp
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: gh release upload video-series work/out/* --clobber
