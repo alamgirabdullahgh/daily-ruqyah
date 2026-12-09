@@ -12,6 +12,21 @@ LOOP = 16
 MAP = {"fire":"fire","garden":"garden","rain":"rain","plants":"plants","clay":"clay","water":"water","mount":"mount",
        "light":"light","sunmoon":"sunmoon","stars":"stars","earth":"earth","cosmos":"cosmos"}
 
+def build_kind(out, name, chrome=None, skill=None):
+    """একটি ধরনের ২ ভ্যারিয়েন্ট × (land, portrait) = ৪টি ১৬ সে. ক্লিপ সরাসরি রেন্ডার (--start/--duration)। সমান্তরাল জবের জন্য।"""
+    skill = skill or os.environ.get("C3D_SKILL", "/home/claude/cinematic-3d-video")
+    render = os.path.join(skill, "scripts", "render.mjs"); scene = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "3d", "index.html")
+    env = dict(os.environ)
+    if chrome: env["CHROME_PATH"] = chrome
+    os.makedirs(out, exist_ok=True); k = KINDS.index(name)
+    for tag, (w, h) in {"land": (1280, 720), "portrait": (720, 1280)}.items():
+        for v in (0, 1):
+            dst = os.path.join(out, f"{name}_{v}_{tag}.mp4")
+            if os.path.exists(dst): continue
+            subprocess.run(["node", render, scene, "--out", dst, "--width", str(w), "--height", str(h), "--fps", "24", "--workers", "auto",
+                            "--start", str((k * 2 + v) * LOOP), "--duration", str(LOOP), "--crf", "16"], check=True, env=env)
+    print("✅", name, out)
+
 def build(out, chrome=None, skill=None):
     skill = skill or os.environ.get("C3D_SKILL", "/home/claude/cinematic-3d-video")
     render = os.path.join(skill, "scripts", "render.mjs"); scene = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "3d", "index.html")
@@ -60,6 +75,8 @@ class PlateDirector:
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if a and a[0] == "build":
+    if a and a[0] == "kind":      # python3 plates.py kind <ধরন> <আউট-ফোল্ডার>
+        build_kind(a[2], a[1])
+    elif a and a[0] == "build":
         o = {a[i]: a[i + 1] for i in range(len(a) - 1) if a[i].startswith("--")}
         build(a[1], o.get("--chrome"), o.get("--skill"))

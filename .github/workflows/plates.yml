@@ -1,16 +1,26 @@
 name: ৩D পটভূমি-প্লেট (cinematic-3d-video স্কিল)
 
 # হাতে চালানো: Actions → এই ওয়ার্কফ্লো → Run workflow। video/3d/index.html (Three.js) রেন্ডার করে ১২ ধরন × ২ ভ্যারিয়েন্ট × ১৬ সে. লুপ
-# (landscape ১২৮০×৭২০, portrait ৭২০×১২৮০) বানায় এবং Releases → "video-plates"-এ plates.tar হিসেবে রাখে। series-video.yml এটা নামিয়ে ব্যবহার করে।
-# দৃশ্য বদলালে (video/3d/index.html) আবার চালাও।
+# (landscape ১২৮০×৭২০, portrait ৭২০×১২৮০)। ১২টি ধরন ১২টি জবে সমান্তরালে বানানো হয়, তারপর plates.tar হয়ে Releases → "video-plates"-এ যায়।
+# শেষে নিজে থেকে series-rerender (ch001–ch012, জমানো অডিও) চালু হয়। দৃশ্য বদলালে (video/3d/index.html) আবার চালাও।
 on:
   workflow_dispatch:
+    inputs:
+      then_render:
+        description: "শেষে ভিডিও আবার রেন্ডার করবে? (true/false)"
+        required: false
+        default: "true"
 permissions:
   contents: write
+  actions: write
 jobs:
-  plates:
+  kind:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [water, stars, mount, garden, plants, clay, fire, light, rain, sunmoon, earth, cosmos]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,17 +30,39 @@ jobs:
           which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           git clone -q --depth 1 https://github.com/cumalibilgic/cinematic-3d-video.git /tmp/c3d
           pip install -q pillow numpy
-          CHROME_PATH=$(which google-chrome || which chromium || true) node /tmp/c3d/scripts/render.mjs --doctor || true
-      - name: প্লেট রেন্ডার
+      - name: ${{ matrix.k }} রেন্ডার
         env:
           C3D_SKILL: /tmp/c3d
         run: |
           export CHROME_PATH="${CHROME_PATH:-$(which google-chrome || which chromium)}"
-          python3 video/tools/plates.py build /tmp/plates
-          tar -C /tmp/plates -cf /tmp/plates.tar $(cd /tmp/plates && ls | grep -v '^plates_')
+          python3 video/tools/plates.py kind ${{ matrix.k }} /tmp/out
+          ls -la /tmp/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plates-${{ matrix.k }}
+          path: /tmp/out/*.mp4
+          retention-days: 2
+  pack:
+    needs: kind
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: plates-*
+          path: /tmp/plates
+          merge-multiple: true
+      - name: গুনে দেখা (৪৮টি লাগবে)
+        run: |
+          n=$(ls /tmp/plates/*.mp4 | wc -l); echo "ক্লিপ: $n"; test "$n" -eq 48 || { echo "৪৮টি (১২×২×২) হওয়ার কথা"; exit 1; }
       - name: রিলিজে জমা
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view video-plates -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create video-plates -R "$GITHUB_REPOSITORY" --title "৩D পটভূমি-প্লেট" --notes "plates.tar: ২৪টি লুপ-ক্লিপ (land/portrait)"
+          tar -C /tmp/plates -cf /tmp/plates.tar $(cd /tmp/plates && ls)
+          gh release view video-plates -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create video-plates -R "$GITHUB_REPOSITORY" --title "৩D পটভূমি-প্লেট" --notes "plates.tar: ৪৮টি লুপ-ক্লিপ (১২ ধরন × ২ ভ্যারিয়েন্ট × land/portrait)"
           gh release upload video-plates /tmp/plates.tar --clobber -R "$GITHUB_REPOSITORY"
+      - name: ভিডিও আবার রেন্ডার চালু (ch001–ch012)
+        if: ${{ inputs.then_render != 'false' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run series-rerender.yml -R "$GITHUB_REPOSITORY" --ref main
