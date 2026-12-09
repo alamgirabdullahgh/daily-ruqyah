@@ -108,13 +108,7 @@ async function openCell(btn){const key=btn.dataset.k,[gi,ci,oi]=key.split(".").m
  const b=el("div","rs-v");pn.appendChild(b);
  for(const r of C.b){const c=await verseCard({s:r[0],a:r[1],f:r[2],t:r[3],ck:key,id:"b|"+r[0]+":"+r[1],bn:C.bnr&&C.bnr["b|"+r[0]+":"+r[1]],cn:G.cols[ci].opts[oi]},true).catch(()=>null);if(my!==R.__g)return;if(c)b.appendChild(c)}
  /* ধরন: প্রতিক্রিয়া পাতায় প্রতিটি ধরনের মৌলিক আয়াত-অংশ (নীতি ১: সব আয়াত → মৌলিক আয়াত → মৌলিক অংশ); চিকিৎসায় মৌলিক অংশের পর ওই ধরনের চিকিৎসা-বিষয়ের সংশ্লিষ্ট সব আয়াত */
- if(TY.length){pn.appendChild(el("div","ax-sh",R.__mode==="resp"?"এই বাটনের সাথে মেলে যে ধরন (মৌলিক অংশ)":"এই বাটনের সাথে মেলে যে ধরন (নাম ও আয়াত)"));const tb=el("div","rs-v");pn.appendChild(tb);
-  for(const y of TY){tb.appendChild(el("div","ax-sh","● "+y.name));const own=new Set();for(const k of y.keys){own.add(k.s+":"+k.a);const c1=await verseCard({s:k.s,a:k.a,f:k.from||0,t:k.to||0,bn:k.bn,cn:y.name},R.__mode==="resp").catch(()=>null);if(my!==R.__g)return;if(c1)tb.appendChild(c1)}
-   if(R.__mode==="resp")continue;
-   const tt=TT.find(z=>z.name===y.name),ex=tt?tt.keys.filter(k=>!own.has(k[0]+":"+k[1])):[];
-   if(ex.length){tb.appendChild(el("div","ax-sh","সংশ্লিষ্ট সব আয়াত ("+bn2(ex.length)+"টি)"));const lt=el("div",null),bt=el("button","rs-more");bt.type="button";tb.append(lt,bt);let sh=0;
-    const more2=async()=>{bt.disabled=true;bt.textContent="আয়াত লোড হচ্ছে…";const e2=Math.min(ex.length,sh+STEP);for(;sh<e2;sh++){const c2=await verseCard({s:ex[sh][0],a:ex[sh][1],cn:y.name},false).catch(()=>null);if(my!==R.__g)return;if(c2)lt.appendChild(c2)}bt.disabled=false;if(sh<ex.length)bt.textContent="আরও আয়াত দেখান ("+bn2(ex.length-sh)+" বাকি)";else bt.style.display="none"};
-    bt.onclick=more2;await more2()}}}
+ if(TY.length){pn.appendChild(el("div","ax-sh",R.__mode==="resp"?"এই বাটনের সাথে মেলে যে ধরন (মৌলিক অংশ)":"এই বাটনের সাথে মেলে যে ধরন (নাম ও আয়াত)"));const tb=el("div","rs-v");pn.appendChild(tb);if(!await renderTy(tb,TY,TT,R,my))return}
  if(R.__mode==="resp")return;/* প্রতিক্রিয়া ভিত্তিক: প্রতিটি অপশনে মৌলিক আয়াত ও ধরনের মৌলিক অংশ; "বাকি আয়াত" শুধু চিকিৎসায় */
  const more=C.m.map(v=>{const p=v.split(":").map(Number),q=C.mp&&C.mp[v];return{s:p[0],a:p[1],w:p[2]||0,f:q?q[0]:0,t:q?q[1]:0,ck:key,id:"m|"+v,bn:C.bnr&&C.bnr["m|"+v],cn:G.cols[ci].opts[oi]}});
  pn.appendChild(el("div","ax-sh","বাকি আয়াত"+(more.length?" ("+bn2(more.length)+"টি)":"")));
@@ -122,7 +116,7 @@ async function openCell(btn){const key=btn.dataset.k,[gi,ci,oi]=key.split(".").m
  const lst=el("div","rs-v"),btnMore=el("button","rs-more");btnMore.type="button";pn.append(lst,btnMore);
  let shown=0,busy=false,io=null;
  const add=async()=>{if(busy)return;busy=true;btnMore.disabled=true;btnMore.textContent="আয়াত লোড হচ্ছে…";
-  const end=Math.min(more.length,shown+STEP);
+  const end=more.length;
   for(;shown<end;shown++){const c=await verseCard(more[shown],false).catch(()=>null);if(my!==R.__g){io&&io.disconnect();return}if(c)lst.appendChild(c)}
   busy=false;btnMore.disabled=false;
   if(shown<more.length)btnMore.textContent="আরও আয়াত দেখান ("+bn2(more.length-shown)+" বাকি)";
@@ -131,6 +125,16 @@ async function openCell(btn){const key=btn.dataset.k,[gi,ci,oi]=key.split(".").m
  await add();
  if(my===GEN&&"IntersectionObserver"in window&&shown<more.length){io=new IntersectionObserver(es=>{if(my!==R.__g){io.disconnect();return}if(es[es.length-1].isIntersecting&&!busy&&shown<more.length)add()},{rootMargin:"600px 0px"});io.observe(btnMore)}}
 
+/* ধরনের অংশ: প্রতিক্রিয়া পাতায় মৌলিক অংশ; চিকিৎসায় মৌলিক অংশ + সংশ্লিষ্ট সব আয়াত (কোনো সীমা ছাড়াই, স্ক্রল করে দেখা যায়) */
+async function renderTy(tb,TY,TT,R,my){const resp=R.__mode==="resp";
+ for(const y of TY){tb.appendChild(el("div","ax-sh","● "+y.name));const own=new Set();
+  for(const k of y.keys){own.add(k.s+":"+k.a);const c1=await verseCard({s:k.s,a:k.a,f:k.from||0,t:k.to||0,bn:k.bn,cn:y.name},resp).catch(()=>null);if(my!==R.__g)return false;if(c1)tb.appendChild(c1)}
+  if(resp)continue;
+  const tt=(TT||[]).find(z=>z.name===y.name),ex=tt?tt.keys.filter(k=>!own.has(k[0]+":"+k[1])):[];
+  if(ex.length){tb.appendChild(el("div","ax-sh","সংশ্লিষ্ট সব আয়াত ("+bn2(ex.length)+"টি)"));const lt=el("div",null);tb.appendChild(lt);
+   for(const k of ex){const c2=await verseCard({s:k[0],a:k[1],cn:y.name},false).catch(()=>null);if(my!==R.__g)return false;if(c2)lt.appendChild(c2)}}}
+ return true}
+
 /* হেডিং-বাটন (বদনজর/জাদু/জিন): চাপলে ওই হেডিংয়ের নিচের সব ঘরের আয়াত, ঘরের ক্রমে, ঘরের নামের সাব-হেডিংসহ লিখিতভাবে একসাথে। প্রতিক্রিয়া পাতায় শুধু মৌলিক আয়াত, অন্যত্র মৌলিক + বাকি সব (PDF/অডিওর তালিকার মতোই) */
 async function openGroup(btn){const gi=+btn.dataset.g,G=DATA.axes[gi],R=btn.closest(".ax-root");closePanel(R);const my=R.__g;btn.classList.add("on");
  const sec=btn.closest(".ax-g"),pn=el("div","ax-p"),md=R.__mode;
@@ -138,7 +142,7 @@ async function openGroup(btn){const gi=+btn.dataset.g,G=DATA.axes[gi],R=btn.clos
  G.cols.forEach((c,ci)=>c.opts.forEach((n,oi)=>{const key=gi+"."+ci+"."+oi,C=DATA.cells[key];if(!C)return;
   const rs=C.b.map(r=>({ref:{s:r[0],a:r[1],f:r[2],t:r[3],ck:key,id:"b|"+r[0]+":"+r[1],bn:C.bnr&&C.bnr["b|"+r[0]+":"+r[1]],cn:n},base:true}));
   if(md!=="resp")C.m.forEach(v=>{const p=v.split(":").map(Number),qq=C.mp&&C.mp[v];rs.push({ref:{s:p[0],a:p[1],w:p[2]||0,f:qq?qq[0]:0,t:qq?qq[1]:0,ck:key,id:"m|"+v,bn:C.bnr&&C.bnr["m|"+v],cn:n},base:false})});
-  if(rs.length){q.push({head:c.name+" › "+n});rs.forEach(r=>{q.push(r);cnt++})}}));
+  if(rs.length||(C.ty&&C.ty.length)){q.push({head:c.name+" › "+n});rs.forEach(r=>{q.push(r);cnt++});if(C.ty&&C.ty.length)q.push({tyC:C})}}));
  const hd=el("div","ax-ph"),x=el("button","ax-x","✕");x.type="button";x.setAttribute("aria-label","বন্ধ করুন");x.onclick=()=>closePanel(R);
  hd.append(el("span",null,G.name+" — সব আয়াত"+(cnt?" ("+bn2(cnt)+"টি)":"")),x);pn.append(hd);
  const lg=el("div","ax-lg");lg.append(el("span","rs-gold","সোনালি অংশ")," = মৌলিক অংশ");pn.appendChild(lg);
@@ -147,7 +151,8 @@ async function openGroup(btn){const gi=+btn.dataset.g,G=DATA.axes[gi],R=btn.clos
  const lst=el("div","rs-v"),btnMore=el("button","rs-more");btnMore.type="button";pn.append(lst,btnMore);
  let pos=0,done=0,busy=false,io=null;
  const add=async()=>{if(busy)return;busy=true;btnMore.disabled=true;btnMore.textContent="আয়াত লোড হচ্ছে…";let n=0;
-  while(pos<q.length&&n<STEP){const it=q[pos++];if(it.head){lst.appendChild(el("div","ax-sh",it.head));continue}
+  while(pos<q.length){const it=q[pos++];if(it.head){lst.appendChild(el("div","ax-sh",it.head));continue}
+   if(it.tyC){const TY=await tyOf(it.tyC);if(my!==R.__g)return;if(TY.length){const TT=md!=="resp"&&window.__drTyTreat?await window.__drTyTreat(it.tyC.ty).catch(()=>[]):[];if(my!==R.__g)return;const tb=el("div","rs-v");lst.appendChild(tb);tb.appendChild(el("div","ax-sh","এই ঘরের ধরন"));if(!await renderTy(tb,TY,TT,R,my))return}continue}
    const c=await verseCard(it.ref,it.base).catch(()=>null);if(my!==R.__g){io&&io.disconnect();return}if(c)lst.appendChild(c);n++;done++}
   busy=false;btnMore.disabled=false;
   if(pos<q.length)btnMore.textContent="আরও আয়াত দেখান ("+bn2(cnt-done)+" বাকি)";else{btnMore.style.display="none";io&&io.disconnect()}};
@@ -180,7 +185,7 @@ function fit(R){const rows=[...R.querySelectorAll(".ax-g:not([hidden]) .ax-ro")]
 const SFX={resp:" · প্রতিক্রিয়া",treat:" · চিকিৎসা"},REPN={resp:11,treat:1};
 function regCell(gi,ci,oi,mode){const key=gi+"."+ci+"."+oi,C=DATA.cells[key];if(!C)return null;
  const seen=new Set(),ks=[];
- [...C.b.map(r=>[r[0],r[1],0,r[2],r[3]]),...(mode==="resp"?[]:C.m.map(v=>{const p=v.split(":").map(Number),q=C.mp&&C.mp[v];return q?[p[0],p[1],0,q[0],q[1]]:[p[0],p[1]]}))].forEach(k=>{const id=k[0]+":"+k[1];if(!seen.has(id)){seen.add(id);ks.push(k)}});
+ [...C.b.map(r=>[r[0],r[1],0,r[2],r[3]]),...(mode==="resp"?[]:C.m.map(v=>{const p=v.split(":").map(Number),q=C.mp&&C.mp[v];return q?[p[0],p[1],0,q[0],q[1]]:[p[0],p[1]]})),...(TYC[key]||[]).flatMap(y=>y.keys.map(k=>k.f||k.from?[k.s,k.a,0,k.from,k.to]:[k.s,k.a])),...(mode==="resp"?[]:(TTC[key]||[]).flatMap(y=>y.keys.map(k=>[k[0],k[1]])))].forEach(k=>{const id=k[0]+":"+k[1];if(!seen.has(id)){seen.add(id);ks.push(k)}});
  return ks.length?{ks}:null}
 /* স্কোপ: "g0" = পুরো হেডিং · "r0.1" = একটি সারি (যেমন ধরন) · "c0.1.0" = একটি ঘর (যেমন মুগ্ধতা)। আয়াত-তালিকা ক্রমানুসারে */
 function scope(id,sec,mode){const t=id[0],p=id.slice(1).split(".").map(Number),gi=p[0],G=DATA.axes[gi],plist=[],list=[],cells=[];let hasOrg=false;
@@ -250,9 +255,15 @@ window.__drAxList=async(kind,slug)=>{await load();const out=[];
 
 const SLUG={nazar:1,jadu:1,jin:1};
 /* R = চার্ট বসানোর ঘর: #axBody (পুরো পাতা, শিরোনামসহ) অথবা হোমের ট্যাবের ভেতরের .ax-home (শুধু চার্ট) */
+/* অডিও/PDF তালিকার জন্য (সিঙ্ক): প্রতিটি ঘরের ধরন ও চিকিৎসা-আয়াত আগে থেকে ভরে রাখা */
+const TYC={},TTC={};
+async function preTy(){const names=new Set();for(const k in DATA.cells){const C=DATA.cells[k];if(C&&C.ty)C.ty.forEach(n=>names.add(n))}
+ let all=[];if(window.__drTyTreat&&names.size)all=await window.__drTyTreat([...names]).catch(()=>[]);const tm={};all.forEach(z=>tm[z.name]=z);
+ for(const k in DATA.cells){const C=DATA.cells[k];if(!C||!C.ty||!C.ty.length)continue;const TY=await tyOf(C);TYC[k]=TY;TTC[k]=TY.map(y=>tm[y.name]).filter(Boolean)}}
 async function mount(R,slug,full,title,mode){if(!R)return;R.__mode=mode||"";
  if(!R.dataset.ready){if(R.__ld)return;R.__ld=1;R.textContent="";R.appendChild(el("div","ax-info","লোড হচ্ছে…"));
   try{await load()}catch(e){R.__ld=0;R.textContent="";const m=el("div","ax-info","চার্ট লোড করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন"),r=el("button","rs-more","আবার চেষ্টা");r.type="button";r.onclick=()=>mount(R,slug,full,title);R.append(m,r);return}
+  try{await preTy()}catch(e){console.error(e)}
   R.textContent="";
   if(full){R.appendChild(el("h2","ax-t",title||"সাতটি অক্ষ"));}
   DATA.axes.forEach((g,gi)=>R.appendChild(buildGroup(gi,g)));
