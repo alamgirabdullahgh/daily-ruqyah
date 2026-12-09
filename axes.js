@@ -57,7 +57,7 @@ function applyEd(D){const o=EDO().cells||{};for(const ck in o){const C=D.cells&&
   if(ty==="x"){if(rest[0]==="b"){const p=rest.slice(2).split(":").map(Number),nb=C.b.filter(x=>!(x[0]===p[0]&&x[1]===p[1]));if(nb.length)C.b=nb}else{const mv=rest.slice(2);C.m=C.m.filter(x=>x!==mv)}continue}
   if(ty==="a"){const q=rest.match(/^(\d+):(\d+):(\d+)-(\d+)$/);if(q){const mv=q[1]+":"+q[2]+":0";if(!C.m.includes(mv)){C.m.push(mv);if(+q[3]){C.mp=C.mp||{};C.mp[mv]=[+q[3],+q[4]]}}}continue}
   if(ty==="n"){C.bnr=C.bnr||{};C.bnr[rest]=v}else if(ty==="b"){const p=rest.split(":").map(Number),r=C.b.find(x=>x[0]===p[0]&&x[1]===p[1]);if(r){r[2]=v[0];r[3]=v[1]}}else{C.mp=C.mp||{};C.mp[rest]=v}}}return D}
-const load=async()=>{if(DATA)return DATA;try{DATA=applyEd(await rsFetch(BASE+"axis-ayat.json?v=24"))}catch(e){DATA=null;throw e}return DATA};
+const load=async()=>{if(DATA)return DATA;try{DATA=applyEd(await rsFetch(BASE+"axis-ayat.json?v=25"))}catch(e){DATA=null;throw e}return DATA};
 /* "অবস্থান → শরীরে" ঘরের অডিওতে অঙ্গ ধরে ধরে আয়াত বাজে; অঙ্গের নাম ও আয়াত দৈনন্দিন রুকইয়াহর "শারীরিক → অঙ্গভিত্তিক" তালিকা (app.js এর ORG) থেকে আসে। শুধু দরকারের সময় লোড হয় */
 let ORGS=[],ORGP=null;
 const loadOrg=()=>Promise.resolve();/* অঙ্গ-প্রত্যঙ্গের তালিকা ও অঙ্গের আয়াত আর যোগ হয় না (ব্যবহারকারীর নির্দেশে বাদ); ORGS সব সময় খালি */
