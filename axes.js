@@ -64,6 +64,8 @@ const loadOrg=()=>Promise.resolve();/* অঙ্গ-প্রত্যঙ্গ�
 const isBodyCell=(c,n)=>c.name==="অবস্থান"&&n==="শরীরে";
 const hasBody=id=>{const t=id[0];if(t==="g")return true;const p=id.slice(1).split(".").map(Number);return t==="r"?DATA.axes[p[0]].cols[p[1]].name==="অবস্থান":isBodyCell(DATA.axes[p[0]].cols[p[1]],DATA.axes[p[0]].cols[p[1]].opts[p[2]])};
 
+/* ফোনের ব্যাক: প্যানেল খোলা থাকলে প্রথম চাপে প্যানেল বন্ধ, তারপর আগের পাতা। ইতিহাসে এক ধাপ (প্যানেল বদলালে নতুন ধাপ নয়); ✕ দিয়ে বন্ধ করলে ধাপটা থাকে, পরের ব্যাকে "কাজ নেই" জানিয়ে নিজে এক ধাপ ডিঙিয়ে যায় */
+function subPush(R){if(R.__subLive||!window.__drPushSub)return;R.__subLive=1;window.__drPushSub(()=>{R.__subLive=0;if(!R.querySelector(".ax-p"))return false;closePanel(R)})}
 function closePanel(R){R.__g=(R.__g||0)+1;R.querySelectorAll(".ax-p").forEach(x=>x.remove());R.querySelectorAll(".ax-c.on,.ax-hb.on").forEach(x=>x.classList.remove("on"))}
 
 /* অঙ্গ-স্তর: প্রতিটি গ্রুপের "অবস্থান → শরীরে" ঘরের নিচে অঙ্গ। প্রতিক্রিয়ায় শুধু অঙ্গের মৌলিক অংশ; অন্যথায় মৌলিক + গ্রুপ-নির্দিষ্ট বাকি + অঙ্গের সব আয়াত।
@@ -82,7 +84,7 @@ function cpFor(cp,name,slug){const k=CPK[slug];let f=0,b=0,s=0;const sym=[];
  (cp.regions||[]).filter(r=>r.organ===name).forEach(r=>{const a=r[k]||[0,0,0];f+=a[0];b+=a[1];s+=a[2];((r.sym||{})[k]||[]).forEach(x=>{if(!sym.includes(x))sym.push(x)})});
  return{n:(f+b)||s,f,b,s,sym}}
 async function openCell(btn){const key=btn.dataset.k,[gi,ci,oi]=key.split(".").map(Number),G=DATA.axes[gi],C=DATA.cells[key];
- const R=btn.closest(".ax-root");closePanel(R);const my=R.__g;btn.classList.add("on");
+ const R=btn.closest(".ax-root");closePanel(R);subPush(R);const my=R.__g;btn.classList.add("on");
  const sec=btn.closest(".ax-g"),pn=el("div","ax-p");
  const hd=el("div","ax-ph"),x=el("button","ax-x","✕");x.type="button";x.setAttribute("aria-label","বন্ধ করুন");x.onclick=()=>closePanel(R);
  hd.append(el("span",null,G.name+" › "+G.cols[ci].name+" › "+G.cols[ci].opts[oi]),x);
@@ -136,7 +138,7 @@ async function renderTy(tb,TY,TT,R,my){const resp=R.__mode==="resp";
  return true}
 
 /* হেডিং-বাটন (বদনজর/জাদু/জিন): চাপলে ওই হেডিংয়ের নিচের সব ঘরের আয়াত, ঘরের ক্রমে, ঘরের নামের সাব-হেডিংসহ লিখিতভাবে একসাথে। প্রতিক্রিয়া পাতায় শুধু মৌলিক আয়াত, অন্যত্র মৌলিক + বাকি সব (PDF/অডিওর তালিকার মতোই) */
-async function openGroup(btn){const all=btn.dataset.g==="all",R=btn.closest(".ax-root");closePanel(R);const my=R.__g;btn.classList.add("on");
+async function openGroup(btn){const all=btn.dataset.g==="all",R=btn.closest(".ax-root");closePanel(R);subPush(R);const my=R.__g;btn.classList.add("on");
  const sec=btn.closest(".ax-g"),pn=el("div","ax-p"),md=R.__mode;
  const q=[];let cnt=0;
  (all?DATA.axes.map((_,i)=>i):[+btn.dataset.g]).forEach(gi=>{const G=DATA.axes[gi];if(all)q.push({head:"◆ "+G.name,big:1});
@@ -276,7 +278,7 @@ async function mount(R,slug,full,title,mode){if(!R)return;R.__mode=mode||"";
    const b=e.target.closest&&e.target.closest(".ax-c");if(!b)return;if(b.classList.contains("on")){closePanel(R);return}
    openCell(b).then(()=>{const p=b.closest(".ax-g").querySelector(".ax-p");if(p&&p.getBoundingClientRect().top>innerHeight*.7)p.scrollIntoView({behavior:"smooth",block:"start"})}).catch(()=>{})});
   R.dataset.ready="1";R.__ld=0}
- stopPlay(R);closePanel(R);
+ stopPlay(R);closePanel(R);R.__subLive=0;
  if(full){const tt=R.querySelector(".ax-t");if(tt)tt.textContent=title||"সাতটি অক্ষ"}
  const sl=SLUG[slug]?slug:"";R.querySelectorAll(".ax-g").forEach(g=>{g.hidden=!!sl&&g.dataset.slug!==sl});
  requestAnimationFrame(()=>requestAnimationFrame(()=>fit(R)))}

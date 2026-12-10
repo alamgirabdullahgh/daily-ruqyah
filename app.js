@@ -1640,7 +1640,12 @@ function drShell(){
   prev=key;lastH=h;{const bk=$("drBackRow");if(bk)bk.hidden=key==="home";window.__drPlaceBack&&window.__drPlaceBack(key);window.__drNav=(window.__drNav||0)+1}document.body.classList.toggle("is-home",key==="home");{const sh=key==="home"?"":"none";["drWidget","drWBar"].forEach(i=>{const x=$(i);if(x)x.style.display=sh})}navs.forEach(a=>a.classList.toggle("on",a.dataset.nav===key))};
  window.__drSubs=[];
  window.__drPushSub=fn=>{try{history.pushState({drSub:1},"");window.__drSubs.push(fn)}catch(e){}};
- addEventListener("popstate",()=>{if(!window.__drSubs.length)return;const fn=window.__drSubs.pop();try{fn&&fn()}catch(e){console.error(e)}});
+ try{if(history.state&&history.state.drSub)history.replaceState(null,"")}catch(e){}
+ addEventListener("popstate",e=>{
+  /* ইতিহাসে পুরনো (মৃত) উপ-ধাপে নামলে সেটা ডিঙিয়ে আরেক ধাপ পেছনে */
+  if(!window.__drSubs.length){if(e.state&&e.state.drSub){try{history.back()}catch(x){}}return}
+  const fn=window.__drSubs.pop();let r;try{r=fn&&fn()}catch(err){console.error(err)}
+  if(r===false){try{history.back()}catch(x){}}});
  {const bk=$("drBack");if(bk)bk.onclick=()=>{if(window.__drSubs.length)history.back();else if((window.__drNav||0)>1)history.back();else location.hash="#home"}}
  // ফোনের নিজের ব্যাক বাটন (নেটিভ MainActivity থেকে ডাকা): true = অ্যাপ নিজে ধাপে ধাপে ফিরেছে, false = হোমে আছি, অ্যাপ বন্ধ হোক
  window.__drBackKey=()=>{

@@ -1328,3 +1328,6 @@ body.is-home .drq-support.drq-hero::before,.drq-support.drq-hero::before{content
 #drAxes .ax-root .ax-h3 .ax-hb.ax-hball{width:100%!important;height:auto!important;min-height:52px!important;padding:8px 12px;font-size:16px;border-width:2px;background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(20,60,45,.18)}
 #drAxes .ax-root .ax-h3 .ax-hb.ax-hball.on{background:var(--primary-light);color:var(--primary)}
 .ax-sh.ax-sh-big{margin-top:18px;font-size:1.08em;font-weight:800;color:var(--primary);border-bottom:2px solid color-mix(in srgb,var(--primary) 45%,transparent);padding-bottom:4px}
+
+/* ওপরের ব্যাক বাটন সরানো: ফিরতে ফোনের নিজের ব্যাক বাটন (মালিকের নির্দেশ ২০২৬-১২-১০) */
+#drBackRow,.dr-backrow{display:none!important}
