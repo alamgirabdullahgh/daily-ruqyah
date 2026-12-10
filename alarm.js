@@ -602,7 +602,8 @@
   window.__drSysCard = function (H) {
     try {
       var grid = H.querySelector(".drq-grid") || H;
-      if (grid.querySelector(".drq-sys")) return;
+      /* হোমের কার্ড ও সাইডবারের #sys পাতার কার্ড দুটোই থাকতে পারে: আবার ডাকলে যেটা এখন দেখা যাচ্ছে সেটাই চালু রাখি */
+      var ex = grid.querySelector(".drq-sys"); if (ex) { sysCard = ex; sysRefresh(); return; }
       var sec = el("section", "drq-card drq-sys drq-tabcard");
       /* ট্যাব: অটোমেটিক এলার্ম | কিবলা | আজান — বদনজর·জাদু·জিন কার্ডের মতোই (ট্যাব বদলানোর কাজ home.js-এর সাধারণ হ্যান্ডলারে) */
       var tabs = el("h3", "drq-tabs dsy-tabs"); tabs.setAttribute("role", "tablist");
@@ -652,6 +653,8 @@
     } catch (e) { }
   };
   window.DRSYS = { ensure: sysEnsure, refresh: sysRefresh };
+  /* alarm.js দেরিতে (defer) লোড হয়: হোম আগেই আঁকা হয়ে গেলে নিচের কার্ডটা এখানে বসাই */
+  { var H0 = document.getElementById("drLanding"); if (H0 && H0.querySelector(".drq-grid")) window.__drSysCard(H0); }
   /* সাইডবারের অটোমেটিক এলার্ম / কিবলা / আজান: #sys/0, #sys/1, #sys/2 পাতা (আগে হোমের নিচের কার্ডে ছিল) */
   window.__drSysPage = function (idx) {
     var host = document.getElementById("drSys"); if (!host) return;
@@ -665,6 +668,7 @@
         cd.querySelectorAll("[data-pane]").forEach(function (u) { u.hidden = u.getAttribute("data-pane") !== k; });
       });
     }
+    var sc = host.querySelector(".drq-sys"); if (sc) sysCard = sc;
     var tabs = host.querySelectorAll(".drq-tab"), t = tabs[+idx || 0];
     if (t) t.click();
     sysRefresh();
