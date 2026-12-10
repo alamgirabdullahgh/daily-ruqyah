@@ -1295,3 +1295,28 @@ body:not(.dr-unlocked) [data-lock],body:not(.dr-unlocked) #drLogout{display:none
 /* সব পাতার বাছাই বক্স: জায়গা কম হলে পরের লাইনে নামে */
 .rs-va1{flex-wrap:wrap}
 .rs-va .gsel{flex:none}
+
+/* হোম: হাদিয়া কার্ড — সাদা, পরিচ্ছন্ন, হালকা নকশা (মালিকের নির্দেশ ২০২৬-১২-১০; আগের মসজিদ-আকাশের ব্যানার বাদ) */
+.drq-hero-bg{display:none!important}
+body.is-home .drq-support.drq-hero,.drq-support.drq-hero{
+  background-color:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46'%3E%3Cpath d='M23 9l3.2 9.8L36 23l-9.8 3.2L23 37l-3.2-9.8L10 23l9.8-3.2z' fill='none' stroke='%231E7F58' stroke-opacity='.07' stroke-width='1'/%3E%3C/svg%3E");
+  background-size:46px 46px;
+  border:1px solid #dfe9e2;border-radius:16px;
+  box-shadow:0 1px 6px rgba(20,60,45,.07)}
+body.is-home .drq-support.drq-hero::before,.drq-support.drq-hero::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,rgba(201,162,74,0),#c9a24a 30%,#c9a24a 70%,rgba(201,162,74,0))}
+.drq-hero-tx,.drq-hero-tx{background:none!important}
+.drq-hero .drq-st{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0 6px!important;border-radius:0!important;color:#0f5a43;text-shadow:none!important}
+.drq-hero .drq-st::before{display:none!important}
+.drq-hero .drq-st::after{content:"";display:block!important;position:static!important;transform:none!important;width:34px;height:2px;margin:5px auto 0!important;border:0!important;border-radius:2px;background:#c9a24a!important;box-shadow:none!important}
+.drq-hero .drq-st-t>span{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#0f5a43!important;-webkit-text-fill-color:#0f5a43!important;filter:none!important;font-weight:800}
+.drq-hero .drq-st-t>span+span{color:#3b7a64!important;-webkit-text-fill-color:#3b7a64!important;font-weight:700}
+.drq-hero-act a{box-shadow:none!important;border:1px solid #cfe3d7;background:#f4faf6!important}
+.drq-hero-act .drq-call{background:#1E7F58!important;border-color:#1E7F58}
+@media (prefers-color-scheme:dark){
+  body.is-home .drq-support.drq-hero,.drq-support.drq-hero{background-color:#14231e;border-color:#27413a}
+  .drq-hero .drq-st-t>span{color:#bfe8d4!important;-webkit-text-fill-color:#bfe8d4!important}
+  .drq-hero .drq-st-t>span+span{color:#8fc9b0!important;-webkit-text-fill-color:#8fc9b0!important}
+  .drq-hero-act a{background:#1c332b!important;border-color:#2f5246}
+  .drq-hero-act .drq-call{background:#1E7F58!important}
+}
