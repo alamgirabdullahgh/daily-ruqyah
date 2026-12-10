@@ -242,7 +242,7 @@ async function playSeq(R,id,sec,btn){const same=R.__pl&&R.__pl.id===id;stopPlay(
  upd()}
 function openPdf(R,id,sec){const sc=scope(id,sec,R.__mode);window.__drHomePdf&&window.__drHomePdf("x",sc.cat,null)}
 /* অ্যাপ চালু হলে ব্যাকগ্রাউন্ডে সবকিছুর অডিও ও PDF আগে থেকে তৈরি: আগে প্রতিটি ঘর, তারপর সারি, শেষে পুরো হেডিং (আয়াতের এনকোড ভাগ হয়, তাই পরের দুটো দ্রুত) */
-window.__drAxPre=async()=>{await load();const sl=()=>new Promise(r=>setTimeout(r,300)),ids=[];
+window.__drAxPre=async()=>{await load();if(!PRE)PRE=preTy().catch(e=>console.error(e));await PRE;const sl=()=>new Promise(r=>setTimeout(r,300)),ids=[];
  DATA.axes.forEach((g,gi)=>{g.cols.forEach((c,ci)=>c.opts.forEach((n,oi)=>ids.push("c"+gi+"."+ci+"."+oi)));g.cols.forEach((c,ci)=>ids.push("r"+gi+"."+ci));ids.push("g"+gi)});
  /* দুই পাতার (প্রতিক্রিয়া ভিত্তিক / চিকিৎসা) আলাদা আয়াত-তালিকা, তাই দুই রকমই আগে থেকে তৈরি */
  const all=[];["resp","treat"].forEach(m=>ids.forEach(id=>{const sc=scope(id,null,m);if(sc.list.length)all.push({id,sc,m})}));
@@ -257,21 +257,22 @@ window.__drAxList=async(kind,slug)=>{await load();const out=[];
 const SLUG={nazar:1,jadu:1,jin:1};
 /* R = চার্ট বসানোর ঘর: #axBody (পুরো পাতা, শিরোনামসহ) অথবা হোমের ট্যাবের ভেতরের .ax-home (শুধু চার্ট) */
 /* অডিও/PDF তালিকার জন্য (সিঙ্ক): প্রতিটি ঘরের ধরন ও চিকিৎসা-আয়াত আগে থেকে ভরে রাখা */
-const TYC={},TTC={};
+const TYC={},TTC={};let PRE=null;const preW=()=>PRE||Promise.resolve();
 async function preTy(){const names=new Set();for(const k in DATA.cells){const C=DATA.cells[k];if(C&&C.ty)C.ty.forEach(n=>names.add(n))}
  let all=[];if(window.__drTyTreat&&names.size)all=await window.__drTyTreat([...names]).catch(()=>[]);const tm={};all.forEach(z=>tm[z.name]=z);
  for(const k in DATA.cells){const C=DATA.cells[k];if(!C||!C.ty||!C.ty.length)continue;const TY=await tyOf(C);TYC[k]=TY;TTC[k]=TY.map(y=>tm[y.name]).filter(Boolean)}}
 async function mount(R,slug,full,title,mode){if(!R)return;R.__mode=mode||"";
  if(!R.dataset.ready){if(R.__ld)return;R.__ld=1;R.textContent="";R.appendChild(el("div","ax-info","লোড হচ্ছে…"));
   try{await load()}catch(e){R.__ld=0;R.textContent="";const m=el("div","ax-info","চার্ট লোড করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন"),r=el("button","rs-more","আবার চেষ্টা");r.type="button";r.onclick=()=>mount(R,slug,full,title);R.append(m,r);return}
-  try{await preTy()}catch(e){console.error(e)}
+  /* চার্ট সঙ্গে সঙ্গে আঁকা হয়; ধরন/চিকিৎসার আয়াত পেছনে ভরে (শুধু অডিও/PDF/হেডিং-বাটনের তালিকার জন্য লাগে, চাপলে তবেই অপেক্ষা) */
+  if(!PRE)PRE=preTy().catch(e=>console.error(e));
   R.textContent="";
   if(full){R.appendChild(el("h2","ax-t",title||"সাতটি অক্ষ"));}
   if(full&&DATA.axes.length>1){const sec=el("section","ax-g ax-all zs"),h=el("h3","ax-h3"),hb=el("button","ax-hb ax-hball",DATA.axes.map(x=>x.name).join(" · ")+" — একসাথে সব আয়াত");hb.type="button";hb.dataset.g="all";hb.setAttribute("aria-label",DATA.axes.map(x=>x.name).join(", ")+" — সব আয়াত একসাথে লিখিত দেখান");h.appendChild(hb);sec.appendChild(h);R.appendChild(sec)}
   DATA.axes.forEach((g,gi)=>R.appendChild(buildGroup(gi,g)));
-  R.addEventListener("click",e=>{const ab=e.target.closest&&e.target.closest(".ax-au,.ax-pd");if(ab){const sec=ab.closest(".ax-g");if(ab.classList.contains("ax-au"))playSeq(R,ab.dataset.s,sec,ab);else openPdf(R,ab.dataset.s,sec);return}
+  R.addEventListener("click",e=>{const ab=e.target.closest&&e.target.closest(".ax-au,.ax-pd");if(ab){const sec=ab.closest(".ax-g");preW().then(()=>{if(ab.classList.contains("ax-au"))playSeq(R,ab.dataset.s,sec,ab);else openPdf(R,ab.dataset.s,sec)});return}
    const hb=e.target.closest&&e.target.closest(".ax-hb");if(hb){if(hb.classList.contains("on")){closePanel(R);return}
-    openGroup(hb).then(()=>{const p=hb.closest(".ax-g").querySelector(".ax-p");if(p&&p.getBoundingClientRect().top>innerHeight*.7)p.scrollIntoView({behavior:"smooth",block:"start"})}).catch(()=>{});return}
+    preW().then(()=>openGroup(hb)).then(()=>{const p=hb.closest(".ax-g").querySelector(".ax-p");if(p&&p.getBoundingClientRect().top>innerHeight*.7)p.scrollIntoView({behavior:"smooth",block:"start"})}).catch(()=>{});return}
    const b=e.target.closest&&e.target.closest(".ax-c");if(!b)return;if(b.classList.contains("on")){closePanel(R);return}
    openCell(b).then(()=>{const p=b.closest(".ax-g").querySelector(".ax-p");if(p&&p.getBoundingClientRect().top>innerHeight*.7)p.scrollIntoView({behavior:"smooth",block:"start"})}).catch(()=>{})});
   R.dataset.ready="1";R.__ld=0}
