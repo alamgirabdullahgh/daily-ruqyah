@@ -136,22 +136,23 @@ async function renderTy(tb,TY,TT,R,my){const resp=R.__mode==="resp";
  return true}
 
 /* হেডিং-বাটন (বদনজর/জাদু/জিন): চাপলে ওই হেডিংয়ের নিচের সব ঘরের আয়াত, ঘরের ক্রমে, ঘরের নামের সাব-হেডিংসহ লিখিতভাবে একসাথে। প্রতিক্রিয়া পাতায় শুধু মৌলিক আয়াত, অন্যত্র মৌলিক + বাকি সব (PDF/অডিওর তালিকার মতোই) */
-async function openGroup(btn){const gi=+btn.dataset.g,G=DATA.axes[gi],R=btn.closest(".ax-root");closePanel(R);const my=R.__g;btn.classList.add("on");
+async function openGroup(btn){const all=btn.dataset.g==="all",R=btn.closest(".ax-root");closePanel(R);const my=R.__g;btn.classList.add("on");
  const sec=btn.closest(".ax-g"),pn=el("div","ax-p"),md=R.__mode;
  const q=[];let cnt=0;
+ (all?DATA.axes.map((_,i)=>i):[+btn.dataset.g]).forEach(gi=>{const G=DATA.axes[gi];if(all)q.push({head:"◆ "+G.name,big:1});
  G.cols.forEach((c,ci)=>c.opts.forEach((n,oi)=>{const key=gi+"."+ci+"."+oi,C=DATA.cells[key];if(!C)return;
   const rs=C.b.map(r=>({ref:{s:r[0],a:r[1],f:r[2],t:r[3],ck:key,id:"b|"+r[0]+":"+r[1],bn:C.bnr&&C.bnr["b|"+r[0]+":"+r[1]],cn:n},base:true}));
   if(md!=="resp")C.m.forEach(v=>{const p=v.split(":").map(Number),qq=C.mp&&C.mp[v];rs.push({ref:{s:p[0],a:p[1],w:p[2]||0,f:qq?qq[0]:0,t:qq?qq[1]:0,ck:key,id:"m|"+v,bn:C.bnr&&C.bnr["m|"+v],cn:n},base:false})});
-  if(rs.length||(C.ty&&C.ty.length)){q.push({head:c.name+" › "+n});rs.forEach(r=>{q.push(r);cnt++});if(C.ty&&C.ty.length){q.push({tyC:C});(TYC[key]||[]).forEach(y=>{cnt+=y.keys.length;if(md!=="resp"){const tt=(TTC[key]||[]).find(z=>z.name===y.name),own=new Set(y.keys.map(k=>k.s+":"+k.a));if(tt)cnt+=tt.keys.filter(k=>!own.has(k[0]+":"+k[1])).length}})}}}));
+  if(rs.length||(C.ty&&C.ty.length)){q.push({head:(all?G.name+" › ":"")+c.name+" › "+n});rs.forEach(r=>{q.push(r);cnt++});if(C.ty&&C.ty.length){q.push({tyC:C});(TYC[key]||[]).forEach(y=>{cnt+=y.keys.length;if(md!=="resp"){const tt=(TTC[key]||[]).find(z=>z.name===y.name),own=new Set(y.keys.map(k=>k.s+":"+k.a));if(tt)cnt+=tt.keys.filter(k=>!own.has(k[0]+":"+k[1])).length}})}}}))});
  const hd=el("div","ax-ph"),x=el("button","ax-x","✕");x.type="button";x.setAttribute("aria-label","বন্ধ করুন");x.onclick=()=>closePanel(R);
- hd.append(el("span",null,G.name+" — সব আয়াত"+(cnt?" ("+bn2(cnt)+"টি)":"")),x);pn.append(hd);
+ hd.append(el("span",null,(all?DATA.axes.map(x=>x.name).join(" · ")+" — একসাথে সব আয়াত":DATA.axes[+btn.dataset.g].name+" — সব আয়াত")+(cnt?" ("+bn2(cnt)+"টি)":"")),x);pn.append(hd);
  const lg=el("div","ax-lg");lg.append(el("span","rs-gold","সোনালি অংশ")," = মৌলিক অংশ");pn.appendChild(lg);
  sec.querySelector(".ax-h3").after(pn);
  if(!q.length){pn.appendChild(el("div","ax-n","এই হেডিংয়ের আয়াত এখনো যোগ হয়নি।"));return}
  const lst=el("div","rs-v"),btnMore=el("button","rs-more");btnMore.type="button";pn.append(lst,btnMore);
  let pos=0,done=0,busy=false,io=null;
  const add=async()=>{if(busy)return;busy=true;btnMore.disabled=true;btnMore.textContent="আয়াত লোড হচ্ছে…";let n=0;
-  while(pos<q.length){const it=q[pos++];if(it.head){lst.appendChild(el("div","ax-sh",it.head));continue}
+  while(pos<q.length){const it=q[pos++];if(it.head){lst.appendChild(el("div",it.big?"ax-sh ax-sh-big":"ax-sh",it.head));continue}
    if(it.tyC){const TY=await tyOf(it.tyC);if(my!==R.__g)return;if(TY.length){const TT=md!=="resp"&&window.__drTyTreat?await window.__drTyTreat(it.tyC.ty).catch(()=>[]):[];if(my!==R.__g)return;const tb=el("div","rs-v");lst.appendChild(tb);tb.appendChild(el("div","ax-sh","এই ঘরের ধরন"));if(!await renderTy(tb,TY,TT,R,my))return}continue}
    const c=await verseCard(it.ref,it.base).catch(()=>null);if(my!==R.__g){io&&io.disconnect();return}if(c)lst.appendChild(c);n++;done++}
   busy=false;btnMore.disabled=false;
@@ -266,6 +267,7 @@ async function mount(R,slug,full,title,mode){if(!R)return;R.__mode=mode||"";
   try{await preTy()}catch(e){console.error(e)}
   R.textContent="";
   if(full){R.appendChild(el("h2","ax-t",title||"সাতটি অক্ষ"));}
+  if(full&&DATA.axes.length>1){const sec=el("section","ax-g ax-all zs"),h=el("h3","ax-h3"),hb=el("button","ax-hb ax-hball",DATA.axes.map(x=>x.name).join(" · ")+" — একসাথে সব আয়াত");hb.type="button";hb.dataset.g="all";hb.setAttribute("aria-label",DATA.axes.map(x=>x.name).join(", ")+" — সব আয়াত একসাথে লিখিত দেখান");h.appendChild(hb);sec.appendChild(h);R.appendChild(sec)}
   DATA.axes.forEach((g,gi)=>R.appendChild(buildGroup(gi,g)));
   R.addEventListener("click",e=>{const ab=e.target.closest&&e.target.closest(".ax-au,.ax-pd");if(ab){const sec=ab.closest(".ax-g");if(ab.classList.contains("ax-au"))playSeq(R,ab.dataset.s,sec,ab);else openPdf(R,ab.dataset.s,sec);return}
    const hb=e.target.closest&&e.target.closest(".ax-hb");if(hb){if(hb.classList.contains("on")){closePanel(R);return}

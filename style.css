@@ -1320,3 +1320,11 @@ body.is-home .drq-support.drq-hero::before,.drq-support.drq-hero::before{content
   .drq-hero-act a{background:#1c332b!important;border-color:#2f5246}
   .drq-hero-act .drq-call{background:#1E7F58!important}
 }
+
+/* বদনজর · জাদু · জিন: ভাগগুলোর মাঝে ফাঁকা ও হালকা বিভাজক; ওপরে "একসাথে সব আয়াত" বাটন (মালিকের নির্দেশ ২০২৬-১২-১০) */
+#drAxes .ax-root .ax-g+.ax-g:not([hidden]){margin-top:34px!important;padding-top:22px!important;border-top:1px dashed color-mix(in srgb,var(--primary) 40%,transparent)!important}
+#drAxes .ax-root .ax-g.ax-all+.ax-g:not([hidden]){margin-top:26px!important}
+#drAxes .ax-root .ax-all .ax-h3{display:block;padding:0 10px}
+#drAxes .ax-root .ax-h3 .ax-hb.ax-hball{width:100%!important;height:auto!important;min-height:52px!important;padding:8px 12px;font-size:16px;border-width:2px;background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(20,60,45,.18)}
+#drAxes .ax-root .ax-h3 .ax-hb.ax-hball.on{background:var(--primary-light);color:var(--primary)}
+.ax-sh.ax-sh-big{margin-top:18px;font-size:1.08em;font-weight:800;color:var(--primary);border-bottom:2px solid color-mix(in srgb,var(--primary) 45%,transparent);padding-bottom:4px}
