@@ -1,0 +1,82 @@
+name: Site vs App OCR flow test (imagetotext.my)
+# একই PDF-পৃষ্ঠা (ডিফল্ট ১৭) সাইটের ব্রাউজার-প্রবাহে আর অ্যাপের মতো API-প্রবাহে পাঠিয়ে ফল মেলায়; সাথে একসাথে-অনেক-পাঠানো বনাম একটা-একটা পরীক্ষা। ফল: cmp-res ব্রাঞ্চের out/।
+on:
+  workflow_dispatch:
+    inputs:
+      page: { description: 'পৃষ্ঠা নম্বর', required: false, default: '17' }
+permissions: { contents: write }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Tools + PDF
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          pip install -q --break-system-packages -U gdown requests pillow
+          npm i --no-save playwright && npx playwright install --with-deps chromium
+          python3 - <<'PY'
+          import gdown
+          fs = gdown.download_folder(url='https://drive.google.com/drive/folders/1yLgI5-pWfWFpVj9KfQoWqd4436zP0W0L', skip_download=True, quiet=True, use_cookies=False) or []
+          f = [x for x in fs if 'কবিরাজি বিদ্যা ১ম' in x.path][0]
+          gdown.download(id=f.id, output='book.pdf', quiet=True)
+          PY
+          pdfinfo book.pdf | head -20
+      - name: Make variants of one page
+        env: { PG: '${{ github.event.inputs.page }}' }
+        run: |
+          PG=${PG:-17}
+          mkdir -p var burst
+          pdfinfo -f $PG -l $PG book.pdf | grep "Page.*size"
+          # ১) আসল স্ক্যান-ছবি (PDF-এর ভেতরের বাইট), ২) PDF-এর একক পৃষ্ঠা
+          pdfimages -f $PG -l $PG -all book.pdf nat; ls -l nat* || true
+          best=$(ls -S nat* 2>/dev/null | head -1); [ -n "$best" ] && cp "$best" "var/v1_native.${best##*.}"
+          pdfseparate -f $PG -l $PG book.pdf p%d.pdf && cp p$PG.pdf var/v4_singlepage.pdf
+          python3 - <<'PY'
+          import subprocess, re, os
+          from PIL import Image
+          PG = os.environ.get('PG') or '17'
+          def appsize(pg):
+              o = subprocess.run(['pdfinfo','-f',pg,'-l',pg,'book.pdf'],capture_output=True,text=True).stdout
+              m = re.search(r'Page\s+%s size:\s+([\d.]+) x ([\d.]+)' % pg, o); w = float(m.group(1))
+              sc = max(1, min(2.5, 1500 / w)); return round(w * sc)   # pdfocr.js renderCanvas এর হিসাব
+          def render(pg, wpx, name, q):
+              subprocess.run(['pdftoppm','-f',pg,'-l',pg,'-scale-to-x',str(wpx),'-scale-to-y','-1','-png','book.pdf','tmp'],check=True)
+              src = [f for f in os.listdir('.') if f.startswith('tmp') and f.endswith('.png')][0]
+              Image.open(src).convert('RGB').save(name, 'JPEG', quality=q); os.remove(src)
+          render(PG, appsize(PG), 'var/v2_app_like_jpeg85.jpg', 85)
+          render(PG, 2200, 'var/v3_2200_jpeg92.jpg', 92)
+          for pg in range(10, 30): render(str(pg), appsize(str(pg)), 'burst/b%02d.jpg' % pg, 85)
+          PY
+          ls -l var burst | head -40
+      - name: API flow (app-like) — variants
+        run: python3 tools/site-src/cmp.py var api.json | tee api.txt
+      - name: Browser flow (site) — variants
+        run: node tools/site-src/cmp.js var browser.json | tee browser.txt
+      - name: Burst test — parallel vs sequential (app-like API flow)
+        run: |
+          python3 tools/site-src/cmp.py burst burst_par.json parallel | tee burst_par.txt
+          python3 tools/site-src/cmp.py burst burst_seq.json | tee burst_seq.txt
+      - name: Summary + push
+        run: |
+          python3 - <<'PY' | tee summary.txt
+          import json, re
+          a = json.load(open('api.json', encoding='utf8')); b = json.load(open('browser.json', encoding='utf8'))
+          def c(t): return 'latin %d arabic %d bengali %d' % (len(re.findall(r'[A-Za-z]', t)), len(re.findall(r'[؀-ۿ]', t)), len(re.findall(r'[ঀ-৿]', t)))
+          for k in sorted(set(a) | set(b)):
+              ta = (a.get(k) or {}).get('text', ''); tb = (b.get(k) or {}).get('text', '')
+              print('==', k); print(' API    :', c(ta), '| mode', (a.get(k) or {}).get('mode')); print(' BROWSER:', c(tb))
+              print(' API first   :', ta[:160].replace('\n', ' / ')); print(' BROWSER first:', tb[:160].replace('\n', ' / '))
+          for n in ('burst_par', 'burst_seq'):
+              d = json.load(open(n + '.json', encoding='utf8')); tot = [0, 0, 0, 0]
+              for v in d.values():
+                  t = v['text']; tot[0] += len(re.findall(r'[A-Za-z]', t)); tot[1] += len(re.findall(r'[؀-ۿ]', t)); tot[2] += len(re.findall(r'[ঀ-৿]', t)); tot[3] += (not t)
+              print('##', n, 'pages', len(d), 'latin', tot[0], 'arabic', tot[1], 'bengali', tot[2], 'empty', tot[3], 'modes', sorted(set(str(v['mode']) for v in d.values())))
+          PY
+          mkdir -p out && cp summary.txt api.json browser.json burst_par.json burst_seq.json out/
+          git config user.name cmp; git config user.email cmp@users.noreply.github.com
+          git checkout --orphan cmp-res && git rm -rf -q . || true
+          git add -f out && git commit -qm "site vs app test" && git push -f origin HEAD:cmp-res
