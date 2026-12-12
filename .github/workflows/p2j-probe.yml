@@ -34,12 +34,14 @@ jobs:
           echo "--- app-like (pdfocr.js: ≤1500px→scale≤2.5, JPEG 85)"; pdftoppm -f $PG -l $PG -scale-to-x 1488 -scale-to-y -1 -jpeg -jpegopt quality=85 book.pdf res/applike; identify res/applike* | tee -a res/identify.txt
           echo "--- scale hits in site code"; grep -n -o -E ".{80}(getViewport|toBlob|toDataURL|quality)[^;]{0,80}" res/src/* | head -40 | tee res/code-hits.txt
       - name: OCR the site's JPG
+        if: always()
         run: |
           mkdir -p ocr; cp res/jpg/*.jp*g ocr/ 2>/dev/null || true; python3 tools/site-src/cmp.py ocr res/ocr.json | tee res/ocr.txt
           python3 -c "import json;d=json.load(open('res/ocr.json',encoding='utf8'));[print(k,'\n',v['text'][:700]) for k,v in d.items()]" | tee -a res/ocr.txt
       - name: Push
+        if: always()
         run: |
           git config user.name p2j; git config user.email p2j@users.noreply.github.com
-          mkdir -p out && cp -r res/src res/*.txt res/ocr.json out/ && cp -r res/jpg out/jpg
+          mkdir -p out && cp -r res/src out/ ; cp res/*.txt res/*.json res/*.png out/ 2>/dev/null; cp -r res/jpg out/jpg 2>/dev/null; true
           git checkout --orphan p2j-res && git rm -rf -q . || true
           git add -f out && git commit -qm "p2j probe" && git push -f origin HEAD:p2j-res
