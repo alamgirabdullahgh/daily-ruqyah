@@ -107,7 +107,7 @@
     }
     function flush() { while (res[nextSave] !== undefined) { text += "\n\n— পৃষ্ঠা " + bn(nextSave) + " —\n" + res[nextSave]; delete res[nextSave]; nextSave++; } }
     var nW = 0, det = null, autoDone = langs !== "auto" || !!online;
-    if (online) nW = 4; else if (autoDone) nW = await mk(langs.split("+"));
+    if (online) nW = 9; else if (autoDone) nW = await mk(langs.split("+"));
     /* অনলাইন ব্যর্থ হলে ফোনের OCR (আরবি+বাংলা+ইংরেজি একসাথে) */
     function localFb(cv) {
       if (!fbW) fbW = (async function () { status("অনলাইন OCR ব্যর্থ — ফোনের OCR-এ ফিরছি…"); if (!T) { await loadScript(TESS); T = window.Tesseract; } return T.createWorker(["ara", "ben", "eng"]); })();
