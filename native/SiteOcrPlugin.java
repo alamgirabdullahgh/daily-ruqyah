@@ -80,7 +80,7 @@ public class SiteOcrPlugin extends Plugin {
         return j;
     }
 
-    private static void warmCookies() {
+    private static synchronized void warmCookies() {
         try {
             if (CM.getCookieStore().getCookies().isEmpty()) {
                 HttpURLConnection c = open(BASE + "/", "GET");
@@ -123,8 +123,10 @@ public class SiteOcrPlugin extends Plugin {
                     String fid = task.optString("file_id", key);
                     String qs = "/api/ocr.php?op=status&action=check_task_status&file_id=" + URLEncoder.encode(fid, "UTF-8") + "&filename=" + URLEncoder.encode(key, "UTF-8");
                     long t0 = System.currentTimeMillis();
+                    int tick = 0;
                     while (System.currentTimeMillis() - t0 < 5 * 60 * 1000) {
-                        Thread.sleep(2000);
+                        // দ্রুত পোল: প্রথমে ৩৫০ মিলিসেকেন্ড, তারপর ৫০০–৭০০ (আগে প্রতিবার ২ সেকেন্ড বসে থাকত)
+                        Thread.sleep(tick++ == 0 ? 350 : 500 + (long) (Math.random() * 200));
                         HttpURLConnection g = open(BASE + qs, "GET");
                         String t = read(g);
                         JSONObject j;

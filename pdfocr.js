@@ -103,7 +103,7 @@
     function rl(fn) { /* ছবি বানানো একসাথে সর্বোচ্চ ৩টা (মেমরি বাঁচাতে); পাঠানো ১০০টা একসাথে (পরীক্ষা) */
       return new Promise(function (ok, no) {
         function go() { rq++; fn().then(ok, no).then(function () { rq--; if (rw.length) rw.shift()(); }); }
-        if (rq < 4) go(); else rw.push(go);
+        if (rq < 6) go(); else rw.push(go);
       });
     }
     /* ব্যর্থ হলে ৩ বার চেষ্টা, তারপর ত্রুটি (অন্য কোনো দুর্বল ইঞ্জিনে নামা হয় না)। সাইট ৩ বারই ফাঁকা দিলে পৃষ্ঠা ফাঁকা ধরা হয় */
@@ -177,7 +177,7 @@
         res[n] = t; doneCnt++; flush();
         var el = (Date.now() - t0) / 1000, left = Math.round(el / doneCnt * (total - o.from + 1 - doneCnt));
         barUp();
-        status("পৃষ্ঠা " + bn(doneCnt + o.from - 1) + " / " + bn(total) + " সম্পন্ন · বাকি আনুমানিক " + bn(Math.floor(left / 60)) + " মি " + bn(left % 60) + " সে" + " · পথ: সাইট-কোড " + bn(pathCnt.site) + ", PDF " + bn(pathCnt.pdf) + ", আঁকা " + bn(pathCnt.canvas) + (p2jErr ? " · সাইট-কোড ত্রুটি: " + p2jErr : ""));
+        status("পৃষ্ঠা " + bn(doneCnt + o.from - 1) + " / " + bn(total) + " সম্পন্ন · বাকি আনুমানিক " + bn(Math.floor(left / 60)) + " মি " + bn(left % 60) + " সে" + " · ছবি তৈরি " + bn(rendCnt) + " · পথ: সাইট-কোড " + bn(pathCnt.site) + ", PDF " + bn(pathCnt.pdf) + ", আঁকা " + bn(pathCnt.canvas) + (p2jErr ? " · সাইট-কোড ত্রুটি: " + p2jErr : ""));
         inflight.delete(p);
         if (nextSave - lastSaved >= 3) { lastSaved = nextSave; return save(nextSave); }
       });
