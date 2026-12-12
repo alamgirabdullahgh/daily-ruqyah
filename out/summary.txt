@@ -1,0 +1,12 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/495 [00:00<?, ?it/s]Loading weights: 100%|██████████| 495/495 [00:00<00:00, 7080.96it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+page p-100 ref 61 out 66 secs 153
+page p-101 ref 5 out 67 secs 230
+RESULT page আরবি-ত্রুটি 189.4% রেফ-অক্ষর 66 আউটপুট-অক্ষর 133 230 s
+line p-100 ref 61 out 231 secs 73
+line p-101 ref 5 out 225 secs 150
+RESULT line আরবি-ত্রুটি 593.9% রেফ-অক্ষর 66 আউটপুট-অক্ষর 456 150 s
