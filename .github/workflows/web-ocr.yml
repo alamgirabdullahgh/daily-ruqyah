@@ -1,24 +1,75 @@
 name: Web OCR (pdf2jpg.online -> imagetotext.my)
 
-# PDF -> pdf2jpg.online -> JPG -> পৃষ্ঠার ক্রমে imagetotext.my -> output/<বইয়ের নাম>.txt
-# ফলাফল ফোনে নামিয়ে অ্যাপের Daily Note › Import text files দিয়ে ঢোকান (ফাইলের নামই নোটের শিরোনাম)।
+# Drive ফোল্ডারের প্রতিটি PDF -> pdf2jpg.online (JPG) -> পৃষ্ঠার ক্রমে imagetotext.my -> output/<বইয়ের নাম>.txt
+# লিংক আগে থেকেই বসানো; শুধু Run workflow চাপুন। যে বইয়ের output/<নাম>.txt আছে সেটা বাদ যায়।
+# ফলাফল অ্যাপে আনতে: Daily Note › ⋮ › Import text files (ফাইলের নামই নোটের শিরোনাম)।
 on:
   workflow_dispatch:
     inputs:
-      pdf_url:
-        description: 'PDF-এর লিংক (Google Drive বা সরাসরি লিংক)'
-        required: true
-      name:
-        description: 'বইয়ের নাম (নোটের শিরোনাম হবে)'
-        required: true
+      folder_url:
+        description: 'Drive ফোল্ডারের লিংক'
+        required: false
+        default: 'https://drive.google.com/drive/folders/1yLgI5-pWfWFpVj9KfQoWqd4436zP0W0L'
+      only_names:
+        description: 'শুধু এই নামের অংশ মিললে (কমা দিয়ে, ঐচ্ছিক)'
+        required: false
+      skip_names:
+        description: 'বাদ দেওয়ার নামের অংশ (কমা দিয়ে, ঐচ্ছিক)'
+        required: false
+      list_only:
+        description: 'শুধু তালিকা দেখাও (true/false)'
+        required: false
 
 permissions:
   contents: write
 
 jobs:
-  run:
+  list-folder:
+    runs-on: ubuntu-latest
+    outputs:
+      books: ${{ steps.l.outputs.books }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: List PDFs in Drive folder
+        id: l
+        env:
+          FOLDER_URL: ${{ github.event.inputs.folder_url }}
+          ONLY_NAMES: ${{ github.event.inputs.only_names }}
+          SKIP_NAMES: ${{ github.event.inputs.skip_names }}
+          LIST_ONLY: ${{ github.event.inputs.list_only }}
+        run: |
+          pip install -q --break-system-packages -U gdown
+          python3 - <<'PY'
+          import gdown, json, os, re
+          url = os.environ.get('FOLDER_URL') or 'https://drive.google.com/drive/folders/1yLgI5-pWfWFpVj9KfQoWqd4436zP0W0L'
+          fs = gdown.download_folder(url=url, skip_download=True, quiet=True, use_cookies=False) or []
+          on = [k.strip() for k in os.environ.get('ONLY_NAMES','').split(',') if k.strip()]
+          sk = [k.strip() for k in os.environ.get('SKIP_NAMES','').split(',') if k.strip()]
+          books = []
+          for f in fs:
+              p = f.path
+              if not p.lower().endswith('.pdf'): continue
+              name = re.sub(r'[\\/:*?"<>|]+', '_', os.path.splitext(os.path.basename(p))[0]).strip()
+              if on and not any(k in p for k in on): print('skip (শুধু-তালিকা)', p); continue
+              if any(k in p for k in sk): print('skip (বাদ)', p); continue
+              if os.path.exists(f'output/{name}.txt'): print('skip (আগেই আছে)', p); continue
+              books.append({'id': f.id, 'name': name})
+          if os.environ.get('LIST_ONLY') == 'true': books = []
+          print('PDF:', len(books))
+          for b in books: print(' -', b['name'])
+          open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8').write('books=' + json.dumps(books, ensure_ascii=False) + '\n')
+          PY
+
+  book:
+    needs: list-folder
+    if: ${{ needs.list-folder.outputs.books != '[]' && needs.list-folder.outputs.books != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 2          # ওই সাইট দুটোর ওপর চাপ কম রাখতে
+      matrix:
+        book: ${{ fromJson(needs.list-folder.outputs.books) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,30 +79,27 @@ jobs:
           pip install -q --break-system-packages -U gdown
           npm i --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Get PDF
-        env: { PDF_URL: '${{ github.event.inputs.pdf_url }}' }
+      - name: Download PDF from Drive
+        env: { FID: '${{ matrix.book.id }}' }
         run: |
           mkdir -p work-pdf
-          if echo "$PDF_URL" | grep -q "drive.google.com"; then
-            FID=$(echo "$PDF_URL" | sed -n 's|.*/d/\([^/?]*\).*|\1|p')
-            [ -z "$FID" ] && FID=$(echo "$PDF_URL" | sed -n 's|.*[?&]id=\([^&]*\).*|\1|p')
-            gdown --id "$FID" -O work-pdf/book.pdf
-          else
-            curl -fL --retry 3 -o work-pdf/book.pdf "$PDF_URL"
-          fi
+          gdown --id "$FID" -O work-pdf/book.pdf
           ls -l work-pdf
       - name: Run
-        env: { NAME: '${{ github.event.inputs.name }}' }
+        env: { NAME: '${{ matrix.book.name }}' }
         run: node tools/web-ocr/run.js work-pdf/book.pdf "$NAME"
       - name: Upload debug (স্ক্রিনশট, লগ)
         if: always()
         uses: actions/upload-artifact@v4
-        with: { name: web-ocr-debug, path: work-web/, if-no-files-found: ignore }
+        with:
+          name: web-ocr-debug-${{ strategy.job-index }}
+          path: work-web/
+          if-no-files-found: ignore
       - name: Commit result
         if: success()
+        env: { NAME: '${{ matrix.book.name }}' }
         run: |
           git config user.name "web-ocr"; git config user.email "web-ocr@users.noreply.github.com"
           git add output/*.txt
-          git commit -m "web-ocr: ${{ github.event.inputs.name }}" || exit 0
-          git pull --rebase -q || true
-          git push
+          git commit -m "web-ocr: $NAME" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break || sleep $((RANDOM % 10 + 3)); done
