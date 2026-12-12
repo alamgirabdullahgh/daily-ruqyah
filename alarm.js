@@ -571,33 +571,6 @@
     return { root: root, start: function () { loc(); start(); }, stop: stop };
   }
 
-  /* ===== আজান (অটোমেটিক এলার্ম কার্ডের তৃতীয় ট্যাব): ফজরের আজান অনলাইন থেকে চলে; সাধারণ আজান অ্যাপের ভেতরের ফাইল (dua/adhan.mp3, অফলাইনে বাজে); ফজরের আজানে "আস-সালাতু খাইরুম মিনান নাউম" থাকে ===== */
-  var AZ = [
-    { k: "fajr", n: "ফজরের আজান", s: "", u: "https://raw.githubusercontent.com/AalianKhan/adhans/master/adhan_fajr.mp3" },
-    { k: "norm", n: "সাধারণ আজান", s: "", u: "dua/adhan.mp3" }
-  ];
-  function adhanPane() {
-    var root = el("div", "dsy-az"), au = new Audio(), cur = null, rows = {};
-    au.preload = "none";
-    AZ.forEach(function (x) {
-      var r = el("div", "dsy-azr"), t = el("div", "dsy-azt"), b = el("button", "dsy-azb"); b.type = "button";
-      var st = el("b", "", x.n); t.appendChild(st);
-      b.innerHTML = ICON_PLAY; b.setAttribute("aria-label", x.n + " চালান");
-      r.appendChild(t); r.appendChild(b); root.appendChild(r); rows[x.k] = { r: r, b: b, st: st, s0: x.n };
-      b.onclick = function () {
-        if (cur === x.k) { stop(); return; }
-        stop(); cur = x.k; rows[x.k].r.classList.add("on"); rows[x.k].b.innerHTML = ICON_STOP; rows[x.k].st.textContent = "লোড…";
-        au.src = x.u; var p = au.play(); if (p && p.catch) p.catch(function () { if (cur === x.k) { rows[x.k].st.textContent = "চালানো যায়নি"; reset(true); setTimeout(function () { rows[x.k].st.textContent = rows[x.k].s0; }, 2500); } });
-      };
-    });
-    function reset(keepMsg) { if (cur && rows[cur]) { var o = rows[cur]; o.r.classList.remove("on"); o.b.innerHTML = ICON_PLAY; if (!keepMsg) o.st.textContent = o.s0; } cur = null; }
-    function stop() { try { au.pause(); } catch (e) { } try { au.removeAttribute("src"); au.load(); } catch (e) { } reset(false); }
-    au.addEventListener("playing", function () { if (cur && rows[cur]) rows[cur].st.textContent = "চলছে…"; });
-    au.addEventListener("ended", function () { reset(false); });
-    au.addEventListener("error", function () { if (cur && rows[cur] && au.getAttribute("src")) { var kk = cur; rows[kk].st.textContent = "লোড হয়নি"; reset(true); setTimeout(function () { rows[kk].st.textContent = rows[kk].s0; }, 2500); } });
-    window.addEventListener("hashchange", function () { var h = location.hash; if (h && h !== "#" && h !== "#home" && h !== "#/home") stop(); });
-    return { root: root, stop: stop };
-  }
   /* হোম পাতার নিচের কার্ড: নিচের কার্ডের পরে, নেভিগেশন বারের উপরে */
   window.__drSysCard = function (H) {
     try {
@@ -607,17 +580,16 @@
       var sec = el("section", "drq-card drq-sys drq-tabcard");
       /* ট্যাব: অটোমেটিক এলার্ম | কিবলা | আজান — বদনজর·জাদু·জিন কার্ডের মতোই (ট্যাব বদলানোর কাজ home.js-এর সাধারণ হ্যান্ডলারে) */
       var tabs = el("h3", "drq-tabs dsy-tabs"); tabs.setAttribute("role", "tablist");
-      ["অটোমেটিক এলার্ম", "কিবলা", "আজান"].forEach(function (n, i) { var tb = el("button", "drq-tab" + (i ? "" : " on"), n); tb.type = "button"; tb.setAttribute("role", "tab"); tb.setAttribute("data-t", String(i)); tb.setAttribute("aria-selected", i ? "false" : "true"); tabs.appendChild(tb); });
+      ["অটোমেটিক এলার্ম", "কিবলা"].forEach(function (n, i) { var tb = el("button", "drq-tab" + (i ? "" : " on"), n); tb.type = "button"; tb.setAttribute("role", "tab"); tb.setAttribute("data-t", String(i)); tb.setAttribute("aria-selected", i ? "false" : "true"); tabs.appendChild(tb); });
       sec.appendChild(tabs);
       var p0 = el("div", "dsy-pane"); p0.setAttribute("data-pane", "0"); sec.appendChild(p0);
       var two = el("div", "dsy-two"); p0.appendChild(two);
       var edHost = el("div", "dsy-edit"); edHost.hidden = true; p0.appendChild(edHost);
-      var kb = kiblaPane(), az = adhanPane();
+      var kb = kiblaPane();
       kb.root.setAttribute("data-pane", "1"); kb.root.hidden = true; sec.appendChild(kb.root);
-      az.root.setAttribute("data-pane", "2"); az.root.hidden = true; sec.appendChild(az.root);
       tabs.addEventListener("click", function (e) {
         var tb = e.target.closest && e.target.closest(".drq-tab"); if (!tb) return;
-        var k = tb.getAttribute("data-t"); if (k !== "2") az.stop(); if (k === "1") kb.start(); else kb.stop();
+        var k = tb.getAttribute("data-t"); if (k === "1") kb.start(); else kb.stop();
       });
       [["baq", "সূরা বাকারা"], ["jadu", "জাদু রিনিউ বন্ধ"]].forEach(function (x) {
         var row = el("div", "dsy-row"); row.setAttribute("data-g", x[0]);

@@ -98,12 +98,13 @@
       return window.DRNOTE.put({ id: noteId || undefined, title: title, text: text, ocr: { total: total, next: next, lang: "ara+ben+eng", done: !!done } }).then(function (id) { noteId = id; });
     }
     function flush() { while (res[nextSave] !== undefined) { text += "\n\n" + res[nextSave]; delete res[nextSave]; nextSave++; } }
-    var parallel = 99;
+    var parallel = 99, tConv = 0;
+    status("পৃষ্ঠা ০ / " + bn(total) + " — শুরু হয়েছে…");
     var rq = 0, rw = [];
-    function rl(fn) { /* ছবি বানানো একসাথে সর্বোচ্চ ৩টা (মেমরি বাঁচাতে); পাঠানো ১০০টা একসাথে (পরীক্ষা) */
+    function rl(fn) { /* ছবি বানানো একসাথে সর্বোচ্চ ৩টা (v1061-এ ৫৭ সেকেন্ডের নীতি); OCR-এ পাঠানো সীমাহীন */
       return new Promise(function (ok, no) {
         function go() { rq++; fn().then(ok, no).then(function () { rq--; if (rw.length) rw.shift()(); }); }
-        if (rq < 6) go(); else rw.push(go);
+        if (rq < 3) go(); else rw.push(go);
       });
     }
     /* ব্যর্থ হলে ৩ বার চেষ্টা, তারপর ত্রুটি (অন্য কোনো দুর্বল ইঞ্জিনে নামা হয় না)। সাইট ৩ বারই ফাঁকা দিলে পৃষ্ঠা ফাঁকা ধরা হয় */
@@ -136,24 +137,20 @@
     }
     /* pdf2jpg.online-এর হুবহু রূপান্তর-কোড (data/p2j): পৃষ্ঠা → JPG (150 DPI, মান ০.৮), তারপর সাইটের মতোই OCR-এ */
     var rawFile = null, p2j = null, siteName = {}; var pathCnt = { site: 0, pdf: 0, canvas: 0 }, p2jErr = "";
-    var BATCH = 6, batches = {};
-    function batchOf(n) { return Math.floor((n - o.from) / BATCH); }
     async function siteJpg(n) {
       if (!o.raw) return "";
       if (!p2j) p2j = import(new URL("data/p2j/pdf.js", document.baseURI).href);
       var m = await p2j; if (!rawFile) rawFile = new File([o.raw], "book.pdf", { type: "application/pdf" });
-      var b = batchOf(n), a0 = o.from + b * BATCH, a1 = Math.min(total, a0 + BATCH - 1);
-      if (!batches[b]) batches[b] = rl(function () { return m.convertPdf(rawFile, { dpi: 150, quality: 0.8, range: a0 + "-" + a1 }); });
-      var pages = await batches[b], pg = pages && pages[n - a0];
-      if (!pg) return "";
-      siteName[n] = pg.name;
+      var pages = await m.convertPdf(rawFile, { dpi: 150, quality: 0.8, range: String(n) });
+      if (!pages || !pages[0]) return "";
+      var pg = pages[0]; siteName[n] = pg.name;
       return await new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result)); }; fr.onerror = no; fr.readAsDataURL(pg.blob); });
     }
     async function one(n) {
       try {
         var pg = await pdf.getPage(n), t = useLayer ? await textLayer(pg) : "";
         if (!t) {
-          try { var sj = await siteJpg(n); if (sj) { rendCnt++; barUp(); pathCnt.site++; t = await onl(sj, n); } } catch (e) { if (run.stop) throw e; t = ""; p2jErr = p2jErr || String(e && e.message || e).slice(0, 90); }
+          try { var sj = await rl(function () { return siteJpg(n); }); if (sj) { rendCnt++; if (rendCnt === total - o.from + 1) tConv = Math.round((Date.now() - t0) / 1000); barUp(); pathCnt.site++; t = await onl(sj, n); } } catch (e) { if (run.stop) throw e; t = ""; p2jErr = p2jErr || String(e && e.message || e).slice(0, 90); }
         }
         if (!t) {
           try { var pb = await rl(function () { return pagePdf(n); }); if (pb) { pathCnt.pdf++; t = await onl(pb, n, "pdf"); } } catch (e) { if (run.stop) throw e; t = ""; }
@@ -190,7 +187,7 @@
     await Promise.all(Array.from(inflight)); flush();
     var fin = nextSave > total;
     if (noteId || nextSave > o.from) await save(nextSave, fin);
-    return { err: failMsg, noteId: noteId, fin: fin, next: nextSave, total: total, title: title, secs: Math.round((Date.now() - t0) / 1000) };
+    return { err: failMsg, noteId: noteId, fin: fin, next: nextSave, total: total, title: title, conv: tConv, secs: Math.round((Date.now() - t0) / 1000) };
   }
 
   function pickedFiles() {
@@ -246,7 +243,7 @@
       });
     }).then(function (j) { return ocrJob(j); }).then(function (r) {
       var m = Math.floor(r.secs / 60), sc = r.secs % 60;
-      if (r.fin) { $(".po-bar i").style.width = "100%"; status("✅ শেষ — “" + r.title + "” নামে নোটে সেভ হয়েছে (" + bn(r.total) + " পৃষ্ঠা, " + bn(m) + " মি " + bn(sc) + " সে)"); }
+      if (r.fin) { $(".po-bar i").style.width = "100%"; status("✅ শেষ — “" + r.title + "” নামে নোটে সেভ হয়েছে (" + bn(r.total) + " পৃষ্ঠা, " + bn(m) + " মি " + bn(sc) + " সে" + (r.conv ? "; ছবি তৈরি শেষ " + bn(r.conv) + " সে-তে" : "") + ")"); }
       else if (r.err) status("⚠ থেমে গেছে — " + r.err + "। পৃষ্ঠা " + bn(r.next - 1) + " পর্যন্ত হয়েছে; একটু পরে আবার শুরু করুন।", true);
       else status("থামানো হয়েছে — পৃষ্ঠা " + bn(r.next - 1) + " পর্যন্ত নোটে সেভ আছে। একই নাম ও লিংক দিয়ে আবার শুরু করলে বাকি থেকে চলবে।");
       $(".po-open").hidden = !r.noteId; $(".po-open").onclick = function () { location.hash = "#note/" + r.noteId; };

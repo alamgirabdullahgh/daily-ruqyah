@@ -16,12 +16,11 @@ async function loadRoots(){if(R)return R;const j=await rsFetch(BASE+"quran-roots
 let XR=[];for(const fn of["organ-extra.json","topic-extra.json"])try{XR=XR.concat((await rsFetch(BASE+fn+"?v="+DV)).roots||[])}catch(e){console.error(e)}j.roots=j.roots.concat(EXTRA,XR);
 R=j.roots.map(([r,fs])=>{const forms=fs.map(([t,l,refs,m,p])=>({t,l,m:m||"",p:p||"",refs:refs.split(","),k1:nz(t,1),k2:nz(t),k3:lk(t),kl:nz(l)}));return{r,rn:nz(r),r3:lk(r),forms,syn:/^ملحق(?:اعضاء|موضوع)/.test(r),n:forms.reduce((a,f)=>a+f.refs.length,0)}});return R}
 const jf=n=>fetch(BASE+n+"?v="+DV).then(r=>r.json());
-const CH={a:{},b:{},w:{},m:{},u:{},e:{}};
+const CH={a:{},b:{},w:{},m:{}};
 let actN=0;const qN=[],qL=[];const lim=(f,low)=>new Promise((ok,no)=>{const run=()=>{actN++;f().then(ok,no).finally(()=>{actN--;const n=qN.shift()||qL.shift();n&&n()})};if(actN<5&&(!low||!qN.length))run();else(low?qL:qN).push(run)});
 const TR="b";
-const chunk0=(k,s,low)=>CH[k][s]||(CH[k][s]=lim(async()=>{for(let i=0;;i++){try{return await rsFetch(BASE+"quran-chunks/"+k+"/"+s+".json?v="+DV)}catch(e){if(i>=3)throw e;await new Promise(z=>setTimeout(z,500*(i+1)))}}},low).catch(e=>{delete CH[k][s];throw e}));const ENC={};const chunk=(k,s,low)=>k==="w"?chunk0("w",s,low).then(async w=>{if(!ENC[s]){try{ENC[s]=await chunk0("e",s,low)}catch(e){}}if(!window.__PRN){try{window.__PRN=await rsFetch(BASE+"pron.json?v="+DV)}catch(e){}}return w}):chunk0(k,s,low);
-const enAt=(s,a,i)=>{const e=ENC[s],t=e&&(e[a-1]||"").split("|")[i];return t||""};const pronOf=en=>{const P=window.__PRN,t=String(en||"").toLowerCase().match(/[a-z']+/g);if(!P||!t)return"";return t.map(x=>P[x.replace(/^'+|'+$/g,"")]).filter(Boolean).join(" ")};
-const enEl=(s,a,i)=>{const t=enAt(s,a,i);if(!t)return[];const o=[el("div","rs-we",t)],p=pronOf(t);if(p)o.push(el("div","rs-wp","উচ্চারণ: "+p));return o};window.__drChunk=chunk;
+const chunk0=(k,s,low)=>CH[k][s]||(CH[k][s]=lim(async()=>{for(let i=0;;i++){try{return await rsFetch(BASE+"quran-chunks/"+k+"/"+s+".json?v="+DV)}catch(e){if(i>=3)throw e;await new Promise(z=>setTimeout(z,500*(i+1)))}}},low).catch(e=>{delete CH[k][s];throw e}));const ENC={};const chunk=(k,s,low)=>chunk0(k,s,low);
+const enAt=()=>"",pronOf=()=>"",enEl=()=>[];window.__drChunk=chunk;
 function search(q){const out=[];for(const r of R){if(r.syn&&r.rn!==q)continue;let sc=0,mf=null;
  if(r.rn===q)sc=100;
  else{const ex=r.forms.filter(f=>f.k1===q||f.k2===q||lessAl(f.k1)===q||lessAl(f.k2)===q);
@@ -99,7 +98,7 @@ function markQ(box,text,q){q=String(q||"").trim();if(!q||!/[\u0980-\u09FF]/.test
 const LV=/^(কর|করছ|করছো|করেছ|করেছো|করবে|করবো|করো|করুন|করে|করেন|করল|করলো|করত|করতে|করি|করব|করা|হও|হই|হয়|হবে|হলো|হল|দাও|দেয়|দেন|নিন|নাও)$/;
 function markBn(box,text,gloss){box.textContent="";const toks=bnw(String(gloss||"").replace(/[()]/g," ")).split(/\s+/).map(bnw).filter(x=>x.length>1&&!BSTOP.has(x)&&!LV.test(x));for(const g of BSYN)if(toks.some(k=>bnHit(g[0],[k])||g.some(x=>fb(x)===fb(k))))for(const x of g)toks.push(x);
  const ws=String(text||"").split(" "),hit=ws.map(w=>!!(toks.length&&bnHit(w,toks)));paintBn(box,ws,hit)}
-async function vtext(s,a){const t=((await chunk("u",s))||[])[a-1],b=((await chunk(TR,s))||[])[a-1];return t==null?"":"সূরা "+SN[s-1]+" — "+s+":"+a+"\n"+t+"\n"+(b||"")}
+async function vtext(s,a){const t=((await chunk("a",s))||[])[a-1],b=((await chunk(TR,s))||[])[a-1];return t==null?"":"সূরা "+SN[s-1]+" — "+s+":"+a+"\n"+t+"\n"+(b||"")}
 async function copyTxt(x){try{await navigator.clipboard.writeText(x);return true}catch(e){try{const t=document.createElement("textarea");t.value=x;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();return ok}catch(e2){return false}}}
 function copyBtn(label,get,sh){const b=el("button","rs-wb",label);b.type="button";b.onclick=async()=>{b.disabled=true;const o=b.textContent;b.textContent=sh?"⏳":"কপি হচ্ছে…";let ok=false;try{ok=await copyTxt(await get())}catch(e){}b.textContent=sh?(ok?"✅":"⚠️"):(ok?"✅ কপি হয়েছে":"কপি করা যায়নি");setTimeout(()=>{b.textContent=o;b.disabled=false},1500)};return b}
 function legend(info){}
