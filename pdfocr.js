@@ -259,6 +259,58 @@
     return { img: true, err: failMsg, n: saved, got: keys.length, cnt: cnt, out: base, secs: secs, stopped: run.stop };
   }
 
+  function scopeVal() { var r = box.querySelector('input[name="poScope"]:checked'); return r ? r.value : "all"; }
+  /* ---------- পৃষ্ঠার প্রিভিউ: একটি পৃষ্ঠা/পৃষ্ঠা-সীমায় বইয়ের ওই পৃষ্ঠা উপরে দেখায় ---------- */
+  var pv = { doc: null, key: "", cur: 0, tok: 0, busy: null };
+  function pvReset() { pv.doc = null; pv.key = ""; pv.cur = 0; pv.busy = null; }
+  function pvDoc() {
+    var f = pickedFiles(), isI = f.length && /^image\//.test(f[0].type || ""), url = $(".po-url").value.trim();
+    if (f.length > 1 && !isI) return Promise.resolve(null);
+    if (isI) { var k0 = "i:" + f.map(function (x) { return x.name + x.size; }).join("|"); if (pv.key !== k0) { pv.key = k0; pv.doc = imgDoc(f); pv.busy = null; } return Promise.resolve(pv.doc); }
+    var key = f[0] ? "f:" + f[0].name + f[0].size + f[0].lastModified : url ? "u:" + url : "";
+    if (!key) return Promise.resolve(null);
+    if (pv.key === key && pv.busy) return pv.busy;
+    pv.key = key; pv.doc = null;
+    pv.busy = getBytes({ url: f[0] ? "" : url, file: f[0] || null }).then(function (src) {
+      return lib().then(function () { pdf3.GlobalWorkerOptions.workerSrc = PDFW; return pdf3.getDocument({ data: src.buf }).promise; });
+    }).then(function (d) { pv.doc = d; return d; }, function (e) { pv.key = ""; pv.busy = null; throw e; });
+    return pv.busy;
+  }
+  function pvMsg(t) { $(".po-pc").textContent = t; }
+  function pvShow(n, tail) {
+    var tok = ++pv.tok, bx = $(".po-prev"); bx.hidden = false;
+    pvMsg("পৃষ্ঠা " + bn(n) + " লোড হচ্ছে…");
+    pvDoc().then(function (d) {
+      if (tok !== pv.tok) return;
+      if (!d) { bx.hidden = true; return; }
+      if (n > d.numPages) { pvMsg("এই বইয়ে মোট " + bn(d.numPages) + " পৃষ্ঠা; " + bn(n) + " নম্বর নেই"); return; }
+      return d.getPage(n).then(function (pg) {
+        var v0 = pg.getViewport({ scale: 1 }), sc = Math.min(2, 720 / v0.width), vp = pg.getViewport({ scale: sc }), cv = $(".po-prev canvas");
+        var c2 = document.createElement("canvas"); c2.width = Math.round(vp.width); c2.height = Math.round(vp.height);
+        return pg.render({ canvasContext: c2.getContext("2d"), viewport: vp }).promise.then(function () {
+          if (tok !== pv.tok) return;
+          cv.width = c2.width; cv.height = c2.height; cv.getContext("2d").drawImage(c2, 0, 0);
+          pvMsg("পৃষ্ঠা " + bn(n) + " / " + bn(d.numPages) + (tail || "")); try { pg.cleanup(); } catch (e) {}
+        });
+      });
+    }).catch(function (e) { if (tok === pv.tok) pvMsg("⚠ প্রিভিউ হয়নি: " + (e && e.message || e)); });
+  }
+  /* কোন বাক্স/ধরন বাছা, সে অনুযায়ী উপরের প্রিভিউ */
+  function pvUpdate(which) {
+    var sc = scopeVal(), bx = $(".po-prev"), f = pickedFiles();
+    if (sc === "all" || (!f.length && !$(".po-url").value.trim()) || (f.length > 1 && !/^image\//.test(f[0].type || ""))) { pv.tok++; bx.hidden = true; return; }
+    if (sc === "one") { var o = parseInt($(".po-s1").value, 10); pvShow(o >= 1 ? o : 1); return; }
+    var a = parseInt($(".po-r1").value, 10), b = parseInt($(".po-r2").value, 10);
+    if (which === "r2" && b >= 1) { pv.cur = b; pvShow(b, a >= 1 ? " (" + bn(a) + " থেকে " + bn(b) + ")" : ""); return; }
+    var n = a >= 1 ? a : 1; pv.cur = n; pvShow(n, b >= 1 && a >= 1 ? " (" + bn(a) + " থেকে " + bn(b) + ")" : "");
+  }
+  /* মাঝের তীর: শুরু ও শেষ পৃষ্ঠার মাঝের পৃষ্ঠাগুলো এক এক করে দেখা */
+  function pvStep(d) {
+    var a = parseInt($(".po-r1").value, 10), b = parseInt($(".po-r2").value, 10);
+    if (!(a >= 1 && b >= a)) { $(".po-prev").hidden = false; pvMsg("তীর দিয়ে দেখতে দুই বাক্সেই পৃষ্ঠার নম্বর দিন (শেষ ≥ শুরু)"); return; }
+    var c = pv.cur >= a && pv.cur <= b ? pv.cur : a; c = Math.min(b, Math.max(a, c + d)); pv.cur = c;
+    pvShow(c, " (" + bn(a) + " থেকে " + bn(b) + ")");
+  }
   var sel = [];
   function methVal() { var r = box.querySelector('input[name="poMeth"]:checked'); return r ? r.value : "jpg"; }
   function isPdf(x) { return /^application\/pdf/.test(x.type || "") || /\.pdf$/i.test(x.name || ""); }
@@ -286,7 +338,7 @@
     var url = $(".po-url").value.trim(), files = pickedFiles(), file = files[0] || null, isImg = !!(file && /^image\//.test(file.type || ""));
     if (!url && !file) { status("লিংক দিন অথবা PDF/ছবি বাছুন", true); return; }
     var batch = !isImg && files.length > 1;
-    var scope = batch ? "all" : $(".po-scope").value, meth = methVal(), q1 = parseInt($(".po-p1").value, 10), q2 = parseInt($(".po-p2").value, 10);
+    var scope = batch ? "all" : scopeVal(), meth = methVal(), q1 = parseInt(scope === "rng" ? $(".po-r1").value : $(".po-s1").value, 10), q2 = parseInt($(".po-r2").value, 10);
     if (scope !== "all" && !(q1 >= 1)) { status("পৃষ্ঠার নম্বর দিন", true); return; }
     if (scope === "rng" && !(q2 >= q1)) { status("শেষ পৃষ্ঠা শুরুর পৃষ্ঠার সমান বা বড় হতে হবে", true); return; }
     if (scope === "one") q2 = q1;
@@ -386,8 +438,12 @@
     box = document.getElementById("drPdfOcr"); if (!box) return;
     box.innerHTML = '<div class="po-card">' +
       '<div class="po-row"><input class="po-url" type="url" inputmode="url" placeholder="লিংক দিন" autocomplete="off"><input class="po-file" type="file" accept="application/pdf,.pdf,image/*" multiple hidden><button type="button" class="po-pick">📄 PDF বা ছবি বাছুন</button></div><div class="po-fn"></div>' +
-      '<div class="po-opt"><label>কোন পৃষ্ঠা</label><select class="po-scope"><option value="all">পুরো বই</option><option value="one">একটি পৃষ্ঠা</option><option value="rng">পৃষ্ঠা থেকে পৃষ্ঠা</option></select>' +
-      '<div class="po-pg" hidden><input class="po-p1" type="number" inputmode="numeric" min="1" placeholder="যে পৃষ্ঠা"><span class="po-to">থেকে</span><input class="po-p2" type="number" inputmode="numeric" min="1" placeholder="শেষ পৃষ্ঠা"></div>' +
+      '<div class="po-prev" hidden><canvas></canvas><div class="po-pc"></div></div>' +
+      '<div class="po-opt"><label>কোন পৃষ্ঠা</label><div class="po-sc">' +
+      '<div class="po-rd po-rdall"><label><input type="radio" name="poScope" value="all" checked> পুরো বই</label></div>' +
+      '<div class="po-rd po-rdone"><label><input type="radio" name="poScope" value="one"> একটি পৃষ্ঠা</label><input class="po-num po-s1" type="number" inputmode="numeric" min="1" placeholder="নং"></div>' +
+      '<div class="po-rd po-rdrng"><label><input type="radio" name="poScope" value="rng"> পৃষ্ঠা</label><input class="po-num po-r1" type="number" inputmode="numeric" min="1" placeholder="শুরু"><span class="po-arw"><button type="button" class="po-ar po-arl" aria-label="আগের পৃষ্ঠা">‹</button><button type="button" class="po-ar po-arr" aria-label="পরের পৃষ্ঠা">›</button></span><input class="po-num po-r2" type="number" inputmode="numeric" min="1" placeholder="শেষ"></div>' +
+      '</div>' +
       '<label>পদ্ধতি</label><div class="po-meth"><label class="po-rd"><input type="radio" name="poMeth" value="img"> PDF to JPG</label><label class="po-rd"><input type="radio" name="poMeth" value="jpg" checked> PDF/JPG to TEXT</label></div></div>' +
       '<div class="po-bar"><i></i></div><div class="po-st"></div>' +
       '<button type="button" class="po-go">▶ শুরু করুন</button><button type="button" class="po-stop" hidden>⏹ থামান ও এ পর্যন্ত সেভ করুন</button>' +
@@ -398,17 +454,24 @@
       sel = Array.prototype.slice.call(inp.files || []);
       var f = pickedFiles(), isI = f.length && /^image\//.test(f[0].type || "");
       $(".po-fn").textContent = !f.length ? (sel.length ? "এখানে কোনো PDF/ছবি নেই" : "") : isI && f.length > 1 ? bn(f.length) + "টি ছবি (নামের ক্রমে পৃষ্ঠা)" : f.length > 1 ? bn(f.length) + "টি PDF — প্রতিটি আলাদা বই, নিজের নামে আলাদা নোটে, একটার পর একটা" : f[0].name;
-      $(".po-pg").style.opacity = f.length > 1 && !isI ? ".4" : "";
+      $(".po-sc").style.opacity = f.length > 1 && !isI ? ".4" : ""; pvReset(); pvUpdate();
     }
     $(".po-file").onchange = function () { picked(this); };
     try { localStorage.removeItem("drPoGk"); localStorage.removeItem("drPoEng"); } catch (e) {}
-    function scopeUi() { var v = $(".po-scope").value; $(".po-pg").hidden = v === "all"; $(".po-p2").hidden = $(".po-to").hidden = v !== "rng"; $(".po-p1").placeholder = v === "rng" ? "শুরুর পৃষ্ঠা" : "যে পৃষ্ঠা"; }
-    $(".po-scope").onchange = scopeUi; scopeUi();
+    function rdSel(v) { var r = box.querySelector('input[name="poScope"][value="' + v + '"]'); if (r && !r.checked) r.checked = true; }
+    Array.prototype.forEach.call(box.querySelectorAll('input[name="poScope"]'), function (r) { r.onchange = function () { pvUpdate(); }; });
+    $(".po-s1").onfocus = $(".po-s1").oninput = function () { rdSel("one"); pvUpdate(); };
+    $(".po-r1").onfocus = $(".po-r1").oninput = function () { rdSel("rng"); pv.cur = 0; pvUpdate("r1"); };
+    $(".po-r2").onfocus = $(".po-r2").oninput = function () { rdSel("rng"); pv.cur = 0; pvUpdate("r2"); };
+    $(".po-arl").onclick = function () { rdSel("rng"); pvStep(-1); };
+    $(".po-arr").onclick = function () { rdSel("rng"); pvStep(1); };
+    Array.prototype.forEach.call(box.querySelectorAll(".po-rd"), function (d) { d.onclick = function (e) { var t = e.target; if (t.tagName === "INPUT" || t.tagName === "BUTTON" || t.tagName === "LABEL") return; var r = d.querySelector('input[type=radio]'); if (r) { r.checked = true; pvUpdate(); } }; });
+    pvUpdate();
     /* রিসেট: লিংক, বাছাই-করা ফাইল, অগ্রগতি, ফল সব সাফ; চলার সময় নয় */
     $(".po-reset").onclick = function () {
       if (run) return;
       $(".po-url").value = ""; $(".po-file").value = ""; sel = []; $(".po-fn").textContent = ""; $(".po-bar i").style.width = "0%";
-      status(""); $(".po-open").hidden = true; $(".po-zip").hidden = true; lastImgs = null; $(".po-scope").value = "all"; $(".po-p1").value = $(".po-p2").value = ""; var rr = box.querySelector('input[name="poMeth"][value="jpg"]'); if (rr) rr.checked = true; scopeUi();
+      status(""); $(".po-open").hidden = true; $(".po-zip").hidden = true; lastImgs = null; var ra = box.querySelector('input[name="poScope"][value="all"]'); if (ra) ra.checked = true; $(".po-s1").value = $(".po-r1").value = $(".po-r2").value = ""; pvReset(); var rr = box.querySelector('input[name="poMeth"][value="jpg"]'); if (rr) rr.checked = true; pvUpdate();
     };
     $(".po-zip").onclick = async function () {
       if (!lastImgs || !lastImgs.length || run) return; var b = this; b.disabled = true; status("ZIP বানানো হচ্ছে…");
