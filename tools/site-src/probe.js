@@ -32,6 +32,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   p.on('request', r => reqs.push(r.method() + ' ' + r.url()));
   p.on('response', async r => { try {
     const u = r.url(), ct = r.headers()['content-type'] || '';
+    if (/ocr\.php/.test(u)) { try { reqs.push('  API ' + r.status() + ' ' + u.slice(0,160) + ' => ' + (await r.text()).slice(0,600)); } catch(e){} return; }
     if (/traineddata|\.wasm/.test(u)) { reqs.push('  size ' + (r.headers()['content-length'] || '?') + ' ' + u.slice(0, 120)); return; }
     if (/javascript|html|css|json/.test(ct) || /\.js(\?|$)/.test(u)) {
       const body = await r.body(); const n = u.replace(/^https?:\/\//, '').replace(/[^\w.\-]+/g, '_').slice(0, 120);
@@ -43,7 +44,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   if (img) {
     await p.setInputFiles('input[type=file]', img);
     await sleep(2000);
-    const l = p.locator('button,a,[role=button],input[type=submit]').filter({ hasText: /convert|extract|submit|get text|start/i }).first();
+    const l = p.locator('button,a,[role=button],input[type=submit]').filter({ hasText: /run ocr|convert|extract/i }).first();
     await l.click({ timeout: 8000 }).catch(e => console.log('click', e.message));
     let txt = '';
     for (let i = 0; i < 90 && !txt; i++) { await sleep(2000);
