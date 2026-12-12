@@ -1,8 +1,8 @@
 (()=>{"use strict";
-const BASE=new URL("data/",location.href).href,DV="5",$=i=>document.getElementById(i);
+const BASE=new URL("data/",location.href).href,DV="6",$=i=>document.getElementById(i);
 const SN="الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه,الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم,لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر,فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق,الذاريات,الطور,النجم,القمر,الرحمن,الواقعة,الحديد,المجادلة,الحشر,الممتحنة,الصف,الجمعة,المنافقون,التغابن,الطلاق,التحريم,الملك,القلم,الحاقة,المعارج,نوح,الجن,المزمل,المدثر,القيامة,الإنسان,المرسلات,النبأ,النازعات,عبس,التكوير,الانفطار,المطففين,الانشقاق,البروج,الطارق,الأعلى,الغاشية,الفجر,البلد,الشمس,الليل,الضحى,الشرح,التين,العلق,القدر,البينة,الزلزلة,العاديات,القارعة,التكاثر,العصر,الهمزة,الفيل,قريش,الماعون,الكوثر,الكافرون,النصر,المسد,الإخلاص,الفلق,الناس".split(",");
 const MARKS=/[\u0610-\u061A\u064B-\u065F\u06D6-\u06ED\u0640]/g;
-const nz=(s,dag)=>String(s||"").replace(/\u0670/g,dag?"ا":"").replace(MARKS,"").replace(/[أإآٱ]/g,"ا").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\u0621-\u064A]/g,"");
+const nz=(s,dag)=>String(s||"").replace(/\u0670/g,dag?"ا":"").replace(MARKS,"").replace(/[أإآٱ]/g,"ا").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[ىی]/g,"ي").replace(/ة/g,"ه").replace(/[^\u0621-\u064A]/g,"");
 const lk=s=>nz(s).replace(/[اويء]/g,"");
 const lessAl=s=>s.length>3&&s.startsWith("ال")?s.slice(2):s;
 let R=null,AY=null,ayP=null,BN=null,WB=null;
@@ -16,7 +16,7 @@ async function loadRoots(){if(R)return R;const j=await rsFetch(BASE+"quran-roots
 let XR=[];for(const fn of["organ-extra.json","topic-extra.json"])try{XR=XR.concat((await rsFetch(BASE+fn+"?v="+DV)).roots||[])}catch(e){console.error(e)}j.roots=j.roots.concat(EXTRA,XR);
 R=j.roots.map(([r,fs])=>{const forms=fs.map(([t,l,refs,m,p])=>({t,l,m:m||"",p:p||"",refs:refs.split(","),k1:nz(t,1),k2:nz(t),k3:lk(t),kl:nz(l)}));return{r,rn:nz(r),r3:lk(r),forms,syn:/^ملحق(?:اعضاء|موضوع)/.test(r),n:forms.reduce((a,f)=>a+f.refs.length,0)}});return R}
 const jf=n=>fetch(BASE+n+"?v="+DV).then(r=>r.json());
-const CH={a:{},b:{},w:{},m:{}};
+const CH={a:{},b:{},w:{},m:{},u:{}};
 let actN=0;const qN=[],qL=[];const lim=(f,low)=>new Promise((ok,no)=>{const run=()=>{actN++;f().then(ok,no).finally(()=>{actN--;const n=qN.shift()||qL.shift();n&&n()})};if(actN<5&&(!low||!qN.length))run();else(low?qL:qN).push(run)});
 const TR="b";
 const chunk=(k,s,low)=>CH[k][s]||(CH[k][s]=lim(async()=>{for(let i=0;;i++){try{return await rsFetch(BASE+"quran-chunks/"+k+"/"+s+".json?v="+DV)}catch(e){if(i>=3)throw e;await new Promise(z=>setTimeout(z,500*(i+1)))}}},low).catch(e=>{delete CH[k][s];throw e}));window.__drChunk=chunk;
@@ -97,7 +97,7 @@ function markQ(box,text,q){q=String(q||"").trim();if(!q||!/[\u0980-\u09FF]/.test
 const LV=/^(কর|করছ|করছো|করেছ|করেছো|করবে|করবো|করো|করুন|করে|করেন|করল|করলো|করত|করতে|করি|করব|করা|হও|হই|হয়|হবে|হলো|হল|দাও|দেয়|দেন|নিন|নাও)$/;
 function markBn(box,text,gloss){box.textContent="";const toks=bnw(String(gloss||"").replace(/[()]/g," ")).split(/\s+/).map(bnw).filter(x=>x.length>1&&!BSTOP.has(x)&&!LV.test(x));for(const g of BSYN)if(toks.some(k=>bnHit(g[0],[k])||g.some(x=>fb(x)===fb(k))))for(const x of g)toks.push(x);
  const ws=String(text||"").split(" "),hit=ws.map(w=>!!(toks.length&&bnHit(w,toks)));paintBn(box,ws,hit)}
-async function vtext(s,a){const t=((await chunk("a",s))||[])[a-1],b=((await chunk(TR,s))||[])[a-1];return t==null?"":"সূরা "+SN[s-1]+" — "+s+":"+a+"\n"+t+"\n"+(b||"")}
+async function vtext(s,a){const t=((await chunk("u",s))||[])[a-1],b=((await chunk(TR,s))||[])[a-1];return t==null?"":"সূরা "+SN[s-1]+" — "+s+":"+a+"\n"+t+"\n"+(b||"")}
 async function copyTxt(x){try{await navigator.clipboard.writeText(x);return true}catch(e){try{const t=document.createElement("textarea");t.value=x;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();return ok}catch(e2){return false}}}
 function copyBtn(label,get,sh){const b=el("button","rs-wb",label);b.type="button";b.onclick=async()=>{b.disabled=true;const o=b.textContent;b.textContent=sh?"⏳":"কপি হচ্ছে…";let ok=false;try{ok=await copyTxt(await get())}catch(e){}b.textContent=sh?(ok?"✅":"⚠️"):(ok?"✅ কপি হয়েছে":"কপি করা যায়নি");setTimeout(()=>{b.textContent=o;b.disabled=false},1500)};return b}
 function legend(info){}
@@ -272,7 +272,7 @@ const WQL={"ۖ":"صلى","ۗ":"قلى","ۘ":"م","ۙ":"لا","ۚ":"ج","ۛ":"∴
 const arFill=(box,s,a,t,hl,pr)=>{const m=wqMarks(s,a);let seg=null;t.split(" ").forEach((x,i)=>{const inP=!!(pr&&i+1>=pr[0]&&i+1<=pr[1]);if(i)(inP&&seg?seg:box).appendChild(document.createTextNode(" "));if(inP&&!seg){seg=el("span","rs-gold");box.appendChild(seg)}else if(!inP)seg=null;const h=seg||box;
  if(i===hl-1)h.appendChild(el("mark",null,x));else h.appendChild(document.createTextNode(x));const k=m[i+1];if(k){h.appendChild(document.createTextNode(" "));h.appendChild(el("span","rs-wq",[...k].map(c=>WQL[c]||"").filter(Boolean).join(" ")))}})};
 /* সংশ্লিষ্ট অংশ (আরবি শব্দ-সীমা, ১-ভিত্তিক): অডিও কাটার নিয়মেরই হুবহু একই — ওয়াক্ফ-চিহ্নের মধ্যবর্তী বাক্যাংশ; অর্থ-অনুযায়ী কাটার তালিকায় (quran-meaning-cuts.json, tr) থাকলে সেটাই */
-const AR_DIA=/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,arNz=x=>x.replace(AR_DIA,"").replace(/[ٱأإآ]/g,"ا").replace(/ى/g,"ي");
+const AR_DIA=/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,arNz=x=>x.replace(AR_DIA,"").replace(/[ٱأإآ]/g,"ا").replace(/[ىی]/g,"ي");
 /* বাক্য শুরু করে এমন শব্দ (ফামা, ইয, লাকাদ, ছুম্মা, কুল, কালূ…): মিলে যাওয়া শব্দের বাক্যাংশ এখান থেকে শুরু/এখানে শেষ ধরা হয় */
 const AR_ST=new Set("فما فلما فاذا فان فمن فهل فكيف فقد ولقد لقد ولما لما واذ اذ واذا اذا حتي ثم بل لكن ولكن انما وانما كيف هل ام الم افلم افلا اولم انه انهم انا اننا وانه وانا قل قال وقال فقال قالوا وقالوا فقالوا يا لو ولو لولا ومن فلا".split(" "));
 const arPortion=(s,a,w,N,t)=>{if(!w||!N)return null;const al=wqAll(s,a),st=[];(t?t.split(" "):[]).forEach((x,i)=>{if(AR_ST.has(arNz(x)))st.push(i+1)});

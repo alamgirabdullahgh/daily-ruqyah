@@ -2,7 +2,7 @@
    শুধু চার্ট থাকে; কোনো ঘরে (যেমন বদনজর → ধরন → মুগ্ধতা) চাপলে নিচে ওই ঘরের মৌলিক আয়াত আসে — মৌলিক অংশ সোনালি রঙে মার্ক করা — আর তার নিচে বাকি সব আয়াত।
    ডেটা: data/axis-ayat.json (tools/build-axis-ayat.py দিয়ে তৈরি) */
 (function(){"use strict";
-const BASE=new URL("data/",location.href).href,DV="4",STEP=10;
+const BASE=new URL("data/",location.href).href,DV="5",STEP=10;
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const bn2=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
