@@ -65,3 +65,36 @@
 .po-act{display:flex;gap:8px;margin-top:16px}
 .po-card .po-act button{flex:1 1 0;width:auto;min-width:0;margin-top:0;white-space:nowrap}
 .po-card .po-act button[hidden]{display:none}
+
+/* ===== নতুন বিন্যাস: ওপরে লিংক (এক লাইন) · মাঝে দেখার জায়গা · নিচে বাকি সব অপশন, শুরু/রিসেট নেভিগেশন বারের ঠিক ওপরে ===== */
+html:has(#drPdfOcr:not([hidden])) body{overflow:hidden}
+#drPdfOcr.rs-box{padding-bottom:0!important;box-sizing:border-box;overflow:hidden}
+#drPdfOcr .po-card{height:100%;display:flex;flex-direction:column;box-sizing:border-box;padding:10px;margin:0}
+#drPdfOcr .po-card>.po-url{flex:0 0 auto;margin:0}
+.po-vwrap{position:relative;flex:1 1 auto;min-height:160px;margin:8px 0}
+.po-view{position:absolute;inset:0;overflow:auto;border:1px solid var(--border-light);border-radius:var(--radius-md);background:var(--bg);-webkit-overflow-scrolling:touch}
+.po-ph{display:flex;align-items:center;justify-content:center;text-align:center;min-height:100%;box-sizing:border-box;padding:20px;color:var(--text-muted);font-size:14px;line-height:1.9;border:2px dashed var(--border);border-radius:var(--radius-md)}
+.po-col1{padding:6px}
+.po-col1 .po-pgbox{position:relative;margin:0 0 8px;background:#fff;border:1px solid var(--border);border-radius:6px;overflow:hidden;width:100%;box-sizing:border-box}
+.po-col1 .po-pgbox canvas{display:block;width:100%;height:100%}
+.po-pgbox.sel{outline:3px solid var(--primary);outline-offset:-3px}
+.po-pn{position:absolute;top:4px;left:6px;z-index:1;font-size:11px;line-height:16px;background:rgba(0,0,0,.45);color:#fff;border-radius:8px;padding:0 7px;pointer-events:none}
+.po-strip{display:flex;gap:8px;padding:6px;align-items:stretch;overflow-x:auto;overflow-y:hidden}
+.po-strip .po-pgbox{position:relative;flex:0 0 auto;height:100%;background:#fff;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.po-strip .po-pgbox img{display:block;height:100%;width:auto;max-width:none}
+.po-strip.one{justify-content:center}.po-strip.one .po-pgbox{max-width:100%}.po-strip.one .po-pgbox img{max-width:100%;object-fit:contain}.po-strip.one .po-pn{display:none}
+.po-strip .po-th{width:150px;height:auto;align-self:flex-start;padding:0 0 6px}
+.po-th .po-cv canvas{display:block;width:100%;height:auto}
+.po-th .po-tn{display:block;font-size:12px;line-height:1.5;color:var(--text-main);padding:5px 6px 0;word-break:break-word}
+.po-pc{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);max-width:92%;z-index:2;background:rgba(0,0,0,.68);color:#fff;font-size:12.5px;line-height:1.5;padding:3px 11px;border-radius:14px;text-align:center;pointer-events:none}
+.po-pc[hidden]{display:none}
+.po-dock{flex:0 0 auto}
+.po-dock label{margin:8px 0 4px;font-size:12.5px}
+.po-dock .po-opt{margin-top:0}
+.po-dock .po-opt label:first-child{margin-top:8px}
+.po-card .po-dock .po-row button.po-pick{width:100%;flex:1 1 auto;margin:0;padding:10px 8px}
+.po-dock .po-fn{margin:3px 0 0}
+.po-dock .po-bar{margin-top:8px}
+.po-dock .po-st{margin-top:4px;font-size:13px;line-height:1.5;max-height:6.2em;overflow:auto}
+.po-dock .po-act{margin-top:10px}
+.po-dock .po-act button{padding:11px 6px}

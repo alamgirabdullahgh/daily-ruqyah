@@ -264,56 +264,124 @@
     Array.prototype.forEach.call(box.querySelectorAll(".po-rd"), function (d) { var i = d.querySelector('input[type=radio]'); d.classList.toggle("on", !!(i && i.checked)); });
     return r ? r.value : "all";
   }
-  /* ---------- পৃষ্ঠার প্রিভিউ: একটি পৃষ্ঠা/পৃষ্ঠা-সীমায় বইয়ের ওই পৃষ্ঠা উপরে দেখায় ---------- */
-  var pv = { doc: null, key: "", cur: 0, tok: 0, busy: null };
-  function pvReset() { pv.doc = null; pv.key = ""; pv.cur = 0; pv.busy = null; }
-  function pvDoc() {
-    var f = pickedFiles(), isI = f.length && /^image\//.test(f[0].type || ""), url = $(".po-url").value.trim();
-    if (f.length > 1 && !isI) return Promise.resolve(null);
-    if (isI) { var k0 = "i:" + f.map(function (x) { return x.name + x.size; }).join("|"); if (pv.key !== k0) { pv.key = k0; pv.doc = imgDoc(f); pv.busy = null; } return Promise.resolve(pv.doc); }
-    var key = f[0] ? "f:" + f[0].name + f[0].size + f[0].lastModified : url ? "u:" + url : "";
-    if (!key) return Promise.resolve(null);
-    if (pv.key === key && pv.busy) return pv.busy;
-    pv.key = key; pv.doc = null;
-    pv.busy = getBytes({ url: f[0] ? "" : url, file: f[0] || null }).then(function (src) {
-      return lib().then(function () { pdf3.GlobalWorkerOptions.workerSrc = PDFW; return pdf3.getDocument({ data: src.buf }).promise; });
-    }).then(function (d) { pv.doc = d; return d; }, function (e) { pv.key = ""; pv.busy = null; throw e; });
-    return pv.busy;
+  /* ---------- দেখার জায়গা: বাছা ছবি/PDF এখানে দেখা যায় ----------
+     ছবি: একটা হলে একটা, একাধিক হলে পাশাপাশি। একটি PDF: পৃষ্ঠাগুলো ওপর-নিচে (দরকারমতো আঁকা)। একাধিক PDF: একটার পাশে আরেকটার প্রথম পৃষ্ঠা। */
+  var vw = { tok: 0, kind: "", doc: null, total: 0, obs: null, q: [], busy: false, urls: [] }, pv = { cur: 0 };
+  function vwMsg(t) { var e = $(".po-pc"); if (e) { e.textContent = t || ""; e.hidden = !t; } }
+  function vwClear() {
+    vw.tok++; vw.kind = ""; vw.total = 0; vw.q = []; vw.busy = false; pv.cur = 0;
+    if (vw.obs) { vw.obs.disconnect(); vw.obs = null; }
+    if (vw.doc) { try { vw.doc.destroy && vw.doc.destroy(); } catch (e) {} vw.doc = null; }
+    vw.urls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} }); vw.urls = [];
+    var v = $(".po-view"); if (v) { v.innerHTML = ""; v.className = "po-view"; v.scrollTop = 0; v.scrollLeft = 0; } vwMsg("");
   }
-  function pvMsg(t) { $(".po-pc").textContent = t; }
-  function pvShow(n, tail) {
-    var tok = ++pv.tok, bx = $(".po-prev"); bx.hidden = false;
-    pvMsg("পৃষ্ঠা " + bn(n) + " লোড হচ্ছে…");
-    pvDoc().then(function (d) {
-      if (tok !== pv.tok) return;
-      if (!d) { bx.hidden = true; return; }
-      if (n > d.numPages) { pvMsg("এই বইয়ে মোট " + bn(d.numPages) + " পৃষ্ঠা; " + bn(n) + " নম্বর নেই"); return; }
-      return d.getPage(n).then(function (pg) {
-        var v0 = pg.getViewport({ scale: 1 }), sc = Math.min(2, 720 / v0.width), vp = pg.getViewport({ scale: sc }), cv = $(".po-prev canvas");
-        var c2 = document.createElement("canvas"); c2.width = Math.round(vp.width); c2.height = Math.round(vp.height);
-        return pg.render({ canvasContext: c2.getContext("2d"), viewport: vp }).promise.then(function () {
-          if (tok !== pv.tok) return;
-          cv.width = c2.width; cv.height = c2.height; cv.getContext("2d").drawImage(c2, 0, 0);
-          pvMsg("পৃষ্ঠা " + bn(n) + " / " + bn(d.numPages) + (tail || "")); try { pg.cleanup(); } catch (e) {}
-        });
-      });
-    }).catch(function (e) { if (tok === pv.tok) pvMsg("⚠ প্রিভিউ হয়নি: " + (e && e.message || e)); });
+  function vwDrop(bx) { if (!bx.dataset.r) return; var c = bx.querySelector("canvas"); if (c) { c.width = c.height = 0; c.remove(); } bx.dataset.r = ""; }
+  function vwQueue(n, tok) {
+    if (tok !== vw.tok) return; var bx = $(".po-view").children[n - 1]; if (!bx || bx.dataset.r) return;
+    bx.dataset.r = "q"; vw.q.push(n); vwPump(tok);
   }
-  /* কোন বাক্স/ধরন বাছা, সে অনুযায়ী উপরের প্রিভিউ */
+  async function vwPump(tok) {
+    if (vw.busy) return; vw.busy = true;
+    while (vw.q.length && tok === vw.tok) {
+      var n = vw.q.shift(), v = $(".po-view"), bx = v.children[n - 1];
+      if (!bx || bx.dataset.r !== "q") continue;
+      try {
+        var pg = await vw.doc.getPage(n), v0 = pg.getViewport({ scale: 1 }), cw = (v.clientWidth || 320) * Math.min(2, window.devicePixelRatio || 1), vp = pg.getViewport({ scale: Math.min(2.5, cw / v0.width) });
+        var cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+        await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+        try { pg.cleanup(); } catch (e) {}
+        if (tok !== vw.tok || bx.dataset.r !== "q") continue;
+        bx.style.aspectRatio = v0.width + " / " + v0.height; bx.insertBefore(cv, bx.firstChild); bx.dataset.r = "d";
+      } catch (e) { bx.dataset.r = ""; }
+    }
+    if (tok === vw.tok) vw.busy = false;
+  }
+  async function vwPdf(src, tok) {
+    var v = $(".po-view"); vw.kind = "pdf"; v.className = "po-view po-col1";
+    v.innerHTML = '<div class="po-ph">লোড হচ্ছে…</div>';
+    try {
+      var b = await getBytes(src); await lib(); pdf3.GlobalWorkerOptions.workerSrc = PDFW;
+      var d = await pdf3.getDocument({ data: b.buf }).promise;
+      if (tok !== vw.tok) { try { d.destroy && d.destroy(); } catch (e) {} return; }
+      var p1 = await d.getPage(1), v0 = p1.getViewport({ scale: 1 }); try { p1.cleanup(); } catch (e) {}
+      if (tok !== vw.tok) return;
+      vw.doc = d; vw.total = d.numPages; v.innerHTML = "";
+      for (var n = 1; n <= d.numPages; n++) { var bx = document.createElement("div"); bx.className = "po-pgbox"; bx.setAttribute("data-p", n); bx.style.aspectRatio = v0.width + " / " + v0.height; bx.innerHTML = '<span class="po-pn">' + bn(n) + "</span>"; v.appendChild(bx); }
+      vw.obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) vwQueue(+e.target.getAttribute("data-p"), tok); else vwDrop(e.target); }); }, { root: v, rootMargin: "500px 0px" });
+      Array.prototype.forEach.call(v.children, function (c) { vw.obs.observe(c); });
+      pvUpdate();
+    } catch (e) { if (tok === vw.tok) { vw.kind = ""; v.innerHTML = '<div class="po-ph">⚠ দেখানো যায়নি: ' + esc(e && e.message || e) + "</div>"; } }
+  }
+  async function vwThumbs(f, tok) {
+    var v = $(".po-view"); vw.kind = "multi"; v.className = "po-view po-strip";
+    f.forEach(function (x, i) { var d = document.createElement("div"); d.className = "po-pgbox po-th"; d.innerHTML = '<div class="po-cv"></div><span class="po-tn"></span>'; d.lastChild.textContent = bn(i + 1) + ". " + cleanName(x.name); v.appendChild(d); });
+    vwMsg(bn(f.length) + "টি PDF — একটার পাশে আরেকটা (প্রতিটির প্রথম পৃষ্ঠা)");
+    try { await lib(); } catch (e) { vwMsg("⚠ " + (e && e.message || e)); return; }
+    pdf3.GlobalWorkerOptions.workerSrc = PDFW;
+    for (var i = 0; i < f.length; i++) {
+      if (tok !== vw.tok) return;
+      var card = v.children[i];
+      try {
+        var d = await pdf3.getDocument({ data: await f[i].arrayBuffer() }).promise, pg = await d.getPage(1);
+        var v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: Math.min(1.6, 320 / v0.width) }), cv = document.createElement("canvas");
+        cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+        await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+        var np = d.numPages; try { d.destroy && d.destroy(); } catch (e) {}
+        if (tok !== vw.tok) return;
+        card.firstChild.appendChild(cv); card.lastChild.textContent = bn(i + 1) + ". " + cleanName(f[i].name) + " · " + bn(np) + " পৃষ্ঠা";
+      } catch (e) { if (card) card.lastChild.textContent = bn(i + 1) + ". " + cleanName(f[i].name) + " (দেখা যায়নি)"; }
+    }
+  }
+  function vwRefresh() {
+    var v = $(".po-view"); if (!v) return; vwClear();
+    var f = pickedFiles(), url = $(".po-url").value.trim(), tok = vw.tok, isI = f.length && /^image\//.test(f[0].type || "");
+    if (!f.length && !url) { v.innerHTML = '<div class="po-ph">নিচের “PDF বা ছবি বাছুন” চেপে ফাইল বাছুন, অথবা উপরে লিংক দিন।<br>বাছা ফাইল এখানে দেখা যাবে</div>'; return; }
+    if (isI) {
+      vw.kind = "img"; vw.total = f.length; v.className = "po-view po-strip" + (f.length > 1 ? "" : " one");
+      f.forEach(function (x, i) { var u = URL.createObjectURL(x), d = document.createElement("div"); vw.urls.push(u); d.className = "po-pgbox"; d.setAttribute("data-p", i + 1); d.innerHTML = '<img decoding="async" alt=""><span class="po-pn">' + bn(i + 1) + "</span>"; d.firstChild.src = u; v.appendChild(d); });
+      pvUpdate(); return;
+    }
+    if (f.length > 1) { vwThumbs(f, tok); return; }
+    vwPdf(f[0] ? { file: f[0] } : { url: url }, tok);
+  }
+  function pvReset() { vwRefresh(); }
+  function vwMark(a, b) {
+    var v = $(".po-view"); Array.prototype.forEach.call(v.querySelectorAll(".sel"), function (e) { e.classList.remove("sel"); });
+    if (!(a >= 1)) return; b = Math.min(b, vw.total);
+    for (var n = a; n <= b; n++) { var e = v.children[n - 1]; if (e) e.classList.add("sel"); }
+  }
+  function vwFocus(n, tail) {
+    if (!vw.total) return;
+    if (n > vw.total) { vwMsg("এই বইয়ে মোট " + bn(vw.total) + " পৃষ্ঠা; " + bn(n) + " নম্বর নেই"); return; }
+    var v = $(".po-view"), bx = v.children[n - 1];
+    if (bx) { if (vw.kind === "img") v.scrollLeft = bx.offsetLeft - 8; else v.scrollTop = Math.max(0, bx.offsetTop - 4); }
+    vwMsg("পৃষ্ঠা " + bn(n) + " / " + bn(vw.total) + (tail || ""));
+  }
+  /* কোন ধরন/বাক্স বাছা, সে অনুযায়ী দেখার জায়গায় ওই পৃষ্ঠায় যাওয়া ও বাছা অংশ চিহ্নিত করা */
   function pvUpdate(which) {
-    var sc = scopeVal(), bx = $(".po-prev"), f = pickedFiles();
-    if (sc === "all" || (!f.length && !$(".po-url").value.trim()) || (f.length > 1 && !/^image\//.test(f[0].type || ""))) { pv.tok++; bx.hidden = true; return; }
-    if (sc === "one") { var o = parseInt($(".po-s1").value, 10); pvShow(o >= 1 ? o : 1); return; }
-    var a = parseInt($(".po-r1").value, 10), b = parseInt($(".po-r2").value, 10);
-    if (which === "r2" && b >= 1) { pv.cur = b; pvShow(b, a >= 1 ? " (" + bn(a) + " থেকে " + bn(b) + ")" : ""); return; }
-    var n = a >= 1 ? a : 1; pv.cur = n; pvShow(n, b >= 1 && a >= 1 ? " (" + bn(a) + " থেকে " + bn(b) + ")" : "");
+    if (!box || !$(".po-view")) return;
+    var sc = scopeVal();
+    if (vw.kind !== "pdf" && vw.kind !== "img") return;
+    if (sc === "all") { vwMark(0, 0); vwMsg("মোট " + bn(vw.total) + " পৃষ্ঠা"); return; }
+    if (sc === "one") { var o = parseInt($(".po-s1").value, 10), n = o >= 1 ? o : 1; vwMark(n, n); vwFocus(n); return; }
+    var a = parseInt($(".po-r1").value, 10), b = parseInt($(".po-r2").value, 10), ok = a >= 1 && b >= a, tail = ok ? " (" + bn(a) + " থেকে " + bn(b) + ")" : "";
+    var n2 = which === "r2" && b >= 1 ? b : a >= 1 ? a : 1; pv.cur = n2;
+    if (ok) vwMark(a, b); else vwMark(n2, n2);
+    vwFocus(n2, tail);
   }
   /* মাঝের তীর: শুরু ও শেষ পৃষ্ঠার মাঝের পৃষ্ঠাগুলো এক এক করে দেখা */
   function pvStep(d) {
     var a = parseInt($(".po-r1").value, 10), b = parseInt($(".po-r2").value, 10);
-    if (!(a >= 1 && b >= a)) { $(".po-prev").hidden = false; pvMsg("তীর দিয়ে দেখতে দুই বাক্সেই পৃষ্ঠার নম্বর দিন (শেষ ≥ শুরু)"); return; }
+    if (!(a >= 1 && b >= a)) { vwMsg("তীর দিয়ে দেখতে দুই বাক্সেই পৃষ্ঠার নম্বর দিন (শেষ ≥ শুরু)"); return; }
     var c = pv.cur >= a && pv.cur <= b ? pv.cur : a; c = Math.min(b, Math.max(a, c + d)); pv.cur = c;
-    pvShow(c, " (" + bn(a) + " থেকে " + bn(b) + ")");
+    vwMark(a, b); vwFocus(c, " (" + bn(a) + " থেকে " + bn(b) + ")");
+  }
+  /* পাতার উচ্চতা: ওপরের লিংক-ঘর থেকে নিচের নেভিগেশন বার পর্যন্ত; মাঝে দেখার জায়গা বাড়ে-কমে, বাকি অপশন নিচে আটকে থাকে */
+  function fit() {
+    if (!box || box.hidden) return;
+    var nav = document.querySelector(".dr-bnav"), nh = nav && nav.offsetParent !== null ? nav.offsetHeight : 0;
+    var top = box.getBoundingClientRect().top + (window.pageYOffset || 0), h = (window.innerHeight || document.documentElement.clientHeight) - top - nh - 6;
+    if (h >= 220) box.style.height = Math.round(h) + "px";
   }
   var sel = [];
   function methVal() { var r = box.querySelector('input[name="poMeth"]:checked'); return r ? r.value : "jpg"; }
@@ -436,13 +504,14 @@
   }
   var warmed = false;
   function warm() { if (warmed) return; warmed = true; lib().then(function () { return import(new URL("data/p2j/pdf.js", document.baseURI).href); }).catch(function () {}); }
-  function show() { build(); warm(); }
+  function show() { build(); warm(); fit(); requestAnimationFrame(fit); setTimeout(fit, 250); setTimeout(fit, 800); }
   function build() {
     if (box) return;
     box = document.getElementById("drPdfOcr"); if (!box) return;
     box.innerHTML = '<div class="po-card">' +
-      '<div class="po-row"><input class="po-url" type="url" inputmode="url" placeholder="লিংক দিন" autocomplete="off"><input class="po-file" type="file" accept="application/pdf,.pdf,image/*" multiple hidden><button type="button" class="po-pick">📄 PDF বা ছবি বাছুন</button></div><div class="po-fn"></div>' +
-      '<div class="po-prev" hidden><canvas></canvas><div class="po-pc"></div></div>' +
+      '<input class="po-url" type="url" inputmode="url" placeholder="লিংক দিন" autocomplete="off">' +
+      '<div class="po-vwrap"><div class="po-view"></div><div class="po-pc" hidden></div></div>' +
+      '<div class="po-dock"><div class="po-row"><input class="po-file" type="file" accept="application/pdf,.pdf,image/*" multiple hidden><button type="button" class="po-pick">📄 PDF বা ছবি বাছুন</button></div><div class="po-fn"></div>' +
       '<div class="po-opt"><label>কোন পৃষ্ঠা</label><div class="po-sc">' +
       '<div class="po-rd po-rdall"><label><input type="radio" name="poScope" value="all" checked> পুরো বই</label></div>' +
       '<div class="po-rd po-rdone"><label><input type="radio" name="poScope" value="one"> একটি পৃষ্ঠা</label><input class="po-num po-s1" type="number" inputmode="numeric" min="1" placeholder="নং"></div>' +
@@ -452,8 +521,12 @@
       '<div class="po-bar"><i></i></div><div class="po-st"></div>' +
       '<div class="po-act"><button type="button" class="po-go">▶ শুরু করুন</button><button type="button" class="po-stop" hidden>⏹ থামান ও এ পর্যন্ত সেভ করুন</button><button type="button" class="po-reset">🔄 রিসেট</button></div>' +
       '<button type="button" class="po-open" hidden>📝 নোটটি খুলুন</button><button type="button" class="po-zip" hidden>🗜 ZIP বানিয়েও সেভ করুন</button>' +
-      '</div>';
+      '</div></div>';
     $(".po-pick").onclick = function () { $(".po-file").click(); };
+    $(".po-url").onchange = function () { vwRefresh(); pvUpdate(); };
+    $(".po-url").onkeydown = function (e) { if (e.key === "Enter") this.blur(); };
+    window.addEventListener("resize", fit); try { window.visualViewport && window.visualViewport.addEventListener("resize", fit); } catch (e) {}
+    vwRefresh();
     function picked(inp) {
       sel = Array.prototype.slice.call(inp.files || []);
       var f = pickedFiles(), isI = f.length && /^image\//.test(f[0].type || "");
