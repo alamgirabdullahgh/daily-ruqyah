@@ -33,6 +33,16 @@ jobs:
           identify -format '%f quality=%Q\n' res/jpg/* | tee -a res/identify.txt
           echo "--- app-like (pdfocr.js: ≤1500px→scale≤2.5, JPEG 85)"; pdftoppm -f $PG -l $PG -scale-to-x 1488 -scale-to-y -1 -jpeg -jpegopt quality=85 book.pdf res/applike; identify res/applike* | tee -a res/identify.txt
           echo "--- scale hits in site code"; grep -n -o -E ".{80}(getViewport|toBlob|toDataURL|quality)[^;]{0,80}" res/src/* | head -40 | tee res/code-hits.txt
+      - name: App's own pdf.js (3.11.174) render variants
+        if: always()
+        env: { PG: '${{ github.event.inputs.page }}' }
+        run: |
+          mkdir -p res; node tools/site-src/r.js book.pdf ${PG:-26} appjs; for f in appjs/*; do identify "$f"; done | tee res/appjs-identify.txt
+          python3 tools/site-src/cmp.py appjs res/appjs-ocr.json | tee res/appjs-ocr.txt
+          python3 - <<'PY2' | tee -a res/appjs-ocr.txt
+          import json
+          for k, v in json.load(open('res/appjs-ocr.json', encoding='utf8')).items(): print('==', k); print(v['text'][:600].replace('\n', ' / '))
+          PY2
       - name: OCR the site's JPG
         if: always()
         run: |
@@ -42,6 +52,6 @@ jobs:
         if: always()
         run: |
           git config user.name p2j; git config user.email p2j@users.noreply.github.com
-          mkdir -p out && cp -r res/src out/ ; cp res/*.txt res/*.json res/*.png out/ 2>/dev/null; cp -r res/jpg out/jpg 2>/dev/null; true
+          mkdir -p out && cp -r res/src out/ ; cp res/*.txt res/*.json res/*.png out/ 2>/dev/null; cp -r appjs out/appjs 2>/dev/null; cp -r res/jpg out/jpg 2>/dev/null; true
           git checkout --orphan p2j-res && git rm -rf -q . || true
           git add -f out && git commit -qm "p2j probe" && git push -f origin HEAD:p2j-res
