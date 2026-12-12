@@ -128,7 +128,7 @@
       return await d.saveAsBase64();
     }
     /* pdf2jpg.online-এর হুবহু রূপান্তর-কোড (data/p2j): পৃষ্ঠা → JPG (150 DPI, মান ০.৮), তারপর সাইটের মতোই OCR-এ */
-    var rawFile = null, p2j = null, siteName = {};
+    var rawFile = null, p2j = null, siteName = {}; var pathCnt = { site: 0, pdf: 0, canvas: 0 }, p2jErr = "";
     async function siteJpg(n) {
       if (!o.raw) return "";
       if (!p2j) p2j = import(new URL("data/p2j/pdf.js", document.baseURI).href);
@@ -142,14 +142,14 @@
       try {
         var pg = await pdf.getPage(n), t = useLayer ? await textLayer(pg) : "";
         if (!t) {
-          try { var sj = await rl(function () { return siteJpg(n); }); if (sj) { rendCnt++; barUp(); t = await onl(sj, n); } } catch (e) { if (run.stop) throw e; t = ""; }
+          try { var sj = await rl(function () { return siteJpg(n); }); if (sj) { rendCnt++; barUp(); pathCnt.site++; t = await onl(sj, n); } } catch (e) { if (run.stop) throw e; t = ""; p2jErr = p2jErr || String(e && e.message || e).slice(0, 90); }
         }
         if (!t) {
-          try { var pb = await rl(function () { return pagePdf(n); }); if (pb) t = await onl(pb, n, "pdf"); } catch (e) { if (run.stop) throw e; t = ""; }
+          try { var pb = await rl(function () { return pagePdf(n); }); if (pb) { pathCnt.pdf++; t = await onl(pb, n, "pdf"); } } catch (e) { if (run.stop) throw e; t = ""; }
         }
         if (!t) {
           var du = await rl(async function () { var c0 = await renderCanvas(pg); var u = c0.toDataURL("image/jpeg", 0.85); c0.width = c0.height = 0; return u; });
-          rendCnt++; barUp(); t = await onl(du, n);
+          rendCnt++; pathCnt.canvas++; barUp(); t = await onl(du, n);
         }
         pg.cleanup(); return t;
       } catch (e) { if (e && e.fatal) throw e; failMsg = failMsg || "পৃষ্ঠা " + bn(n) + ": " + (e && e.message || e); return null; }
@@ -166,7 +166,7 @@
         res[n] = t; doneCnt++; flush();
         var el = (Date.now() - t0) / 1000, left = Math.round(el / doneCnt * (total - o.from + 1 - doneCnt));
         barUp();
-        status("পৃষ্ঠা " + bn(doneCnt + o.from - 1) + " / " + bn(total) + " সম্পন্ন · বাকি আনুমানিক " + bn(Math.floor(left / 60)) + " মি " + bn(left % 60) + " সে");
+        status("পৃষ্ঠা " + bn(doneCnt + o.from - 1) + " / " + bn(total) + " সম্পন্ন · বাকি আনুমানিক " + bn(Math.floor(left / 60)) + " মি " + bn(left % 60) + " সে" + " · পথ: সাইট-কোড " + bn(pathCnt.site) + ", PDF " + bn(pathCnt.pdf) + ", আঁকা " + bn(pathCnt.canvas) + (p2jErr ? " · সাইট-কোড ত্রুটি: " + p2jErr : ""));
         inflight.delete(p);
         if (nextSave - lastSaved >= 3) { lastSaved = nextSave; return save(nextSave); }
       });
