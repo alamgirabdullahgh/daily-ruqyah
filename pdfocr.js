@@ -107,14 +107,14 @@
     }
     function flush() { while (res[nextSave] !== undefined) { text += "\n\n— পৃষ্ঠা " + bn(nextSave) + " —\n" + res[nextSave]; delete res[nextSave]; nextSave++; } }
     var nW = 0, det = null, autoDone = langs !== "auto" || !!online;
-    if (online) nW = 29; else if (autoDone) nW = await mk(langs.split("+"));
+    if (online) nW = 99; else if (autoDone) nW = await mk(langs.split("+"));
     /* অনলাইন ব্যর্থ হলে ফোনের OCR (আরবি+বাংলা+ইংরেজি একসাথে) */
     function localFb(cv) {
       if (!fbW) fbW = (async function () { status("অনলাইন OCR ব্যর্থ — ফোনের OCR-এ ফিরছি…"); if (!T) { await loadScript(TESS); T = window.Tesseract; } return T.createWorker(["ara", "ben", "eng"]); })();
       return fbW.then(function (w) { return w.recognize(cv); }).then(function (r) { return String(r.data.text || "").trim(); });
     }
     var rq = 0, rw = [];
-    function rl(fn) { /* ছবি বানানো একসাথে সর্বোচ্চ ৩টা (মেমরি বাঁচাতে); পাঠানো ৩০টা একসাথে */
+    function rl(fn) { /* ছবি বানানো একসাথে সর্বোচ্চ ৩টা (মেমরি বাঁচাতে); পাঠানো ১০০টা একসাথে (পরীক্ষা) */
       return new Promise(function (ok, no) {
         function go() { rq++; fn().then(ok, no).then(function () { rq--; if (rw.length) rw.shift()(); }); }
         if (rq < 3) go(); else rw.push(go);
