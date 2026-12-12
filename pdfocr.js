@@ -1,12 +1,11 @@
 /* Daily Ruqyah — PDF থেকে নোট (OCR)। সাইডবার › "PDF থেকে নোট (OCR)"।
-   লিংক (Google Drive বা যেকোনো ওয়েবসাইট) বা ফোনের PDF → পৃষ্ঠা ধরে ছবি → tesseract.js OCR → বইয়ের নামে নোট (Daily Note)।
-   লাইব্রেরি প্রথমবার ব্যবহারে নেট থেকে আসে (pdf.js 3.11.174, tesseract.js 5.1.1)। লিংক নামানো অ্যাপে নেটিভ PdfFetch প্লাগিন দিয়ে (CORS বাধা এড়াতে)। */
+   লিংক (Google Drive বা যেকোনো ওয়েবসাইট) বা ফোনের PDF → পৃষ্ঠা ধরে ছবি → অনলাইন OCR (imagetotext.my বা Gemini) → বইয়ের নামে নোট (Daily Note)।
+   লাইব্রেরি প্রথমবার ব্যবহারে নেট থেকে আসে (pdf.js 3.11.174)। লিংক নামানো অ্যাপে নেটিভ PdfFetch প্লাগিন দিয়ে (CORS বাধা এড়াতে)। */
 (function () {
   "use strict";
   var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
   var PDFW = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  var TESS = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
-    var box = null, run = null;
+  var box = null, run = null;
 
   function $(s) { return box.querySelector(s); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -91,27 +90,14 @@
   }
 
   async function ocrJob(o) {
-    var pdf = o.pdf, total = pdf.numPages, T = window.Tesseract, sched = null, text = o.text, title = o.title, noteId = o.noteId, langs = o.lang;
-    var online = o.engine === "online" && plug("SiteOcr"), gem = o.engine === "gemini" ? o.gkey : "", fbW = null, onFail = 0, rendCnt = 0;
+    var pdf = o.pdf, total = pdf.numPages, text = o.text, title = o.title, noteId = o.noteId, failMsg = "";
+    var online = o.engine === "online" && plug("SiteOcr"), gem = o.engine === "gemini" ? o.gkey : "", rendCnt = 0;
     var useLayer = $(".po-layer").checked, res = {}, nextSave = o.from, doneCnt = 0, lastSaved = o.from, t0 = Date.now();
-    async function mk(list) {
-      if (sched) await sched.terminate();
-      sched = T.createScheduler();
-      var n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1));
-      for (var i = 0; i < n; i++) { status("OCR ইঞ্জিন তৈরি হচ্ছে (" + bn(i + 1) + "/" + bn(n) + ")… প্রথমবার ভাষার ফাইল নামবে"); sched.addWorker(await T.createWorker(list)); }
-      return n;
-    }
     function save(next, done) {
-      return window.DRNOTE.put({ id: noteId || undefined, title: title, text: text, ocr: { total: total, next: next, lang: (langs === "auto" || online || gem) ? "ara+ben+eng" : langs, done: !!done } }).then(function (id) { noteId = id; });
+      return window.DRNOTE.put({ id: noteId || undefined, title: title, text: text, ocr: { total: total, next: next, lang: "ara+ben+eng", done: !!done } }).then(function (id) { noteId = id; });
     }
     function flush() { while (res[nextSave] !== undefined) { text += "\n\n— পৃষ্ঠা " + bn(nextSave) + " —\n" + res[nextSave]; delete res[nextSave]; nextSave++; } }
-    var nW = 0, det = null, autoDone = langs !== "auto" || !!online || !!gem;
-    if (online) nW = 99; else if (gem) nW = 4; else if (autoDone) nW = await mk(langs.split("+"));
-    /* অনলাইন ব্যর্থ হলে ফোনের OCR (আরবি+বাংলা+ইংরেজি একসাথে) */
-    function localFb(cv) {
-      if (!fbW) fbW = (async function () { status("অনলাইন OCR ব্যর্থ — ফোনের OCR-এ ফিরছি…"); if (!T) { await loadScript(TESS); T = window.Tesseract; } return T.createWorker(["ara", "ben", "eng"]); })();
-      return fbW.then(function (w) { return w.recognize(cv); }).then(function (r) { return String(r.data.text || "").trim(); });
-    }
+    var parallel = gem ? 4 : 99;
     var rq = 0, rw = [];
     function rl(fn) { /* ছবি বানানো একসাথে সর্বোচ্চ ৩টা (মেমরি বাঁচাতে); পাঠানো ১০০টা একসাথে (পরীক্ষা) */
       return new Promise(function (ok, no) {
@@ -142,45 +128,32 @@
           if (r.status === 429) status("Gemini-র ফ্রি সীমা ছুঁয়েছে — একটু থেমে আবার চলবে…");
         } catch (e) { if (e && e.fatal) throw e; gmUntil = Date.now() + 3000 * (k + 1); }
       }
-      return plug("SiteOcr") ? onl(du, n) : localFb(du);
+      if (plug("SiteOcr")) return onl(du, n);
+      throw new Error("Gemini থেকে লেখা পাওয়া যায়নি");
     }
+    /* ব্যর্থ হলে ৩ বার চেষ্টা, তারপর ত্রুটি (অন্য কোনো দুর্বল ইঞ্জিনে নামা হয় না)। সাইট ৩ বারই ফাঁকা দিলে পৃষ্ঠা ফাঁকা ধরা হয় */
     async function onl(du, n) {
-      var b64 = du.split(",")[1];
-      if (onFail < 6) for (var k = 0; k < 3; k++) {
-        try { var r = await plug("SiteOcr").ocr({ b64: b64, name: "page-" + n + ".jpg" }); var t = String(r && r.text || "").trim(); if (t) { onFail = 0; return t; } }
-        catch (e) { }
+      var b64 = du.split(",")[1], err = null;
+      for (var k = 0; k < 3 && !run.stop; k++) {
+        try { var r = await plug("SiteOcr").ocr({ b64: b64, name: "page-" + n + ".jpg" }); var t = String(r && r.text || "").trim(); if (t) return t; err = null; }
+        catch (e) { err = e; }
         await new Promise(function (z) { setTimeout(z, 2000 * (k + 1)); });
       }
-      onFail++; return localFb(du);
+      if (err || run.stop) throw err || new Error("থামানো হয়েছে");
+      return "";
     }
     async function one(n) {
       try {
         var pg = await pdf.getPage(n), t = useLayer ? await textLayer(pg) : "";
         if (!t) {
           if (gem) { var gu = await rl(async function () { var c1 = await renderCanvas(pg); var u1 = c1.toDataURL("image/jpeg", 0.85); c1.width = c1.height = 0; return u1; }); t = await gm(gu, n); pg.cleanup(); return t; }
-          if (online) { var du = await rl(async function () { var c0 = await renderCanvas(pg); var u = c0.toDataURL("image/jpeg", 0.85); c0.width = c0.height = 0; return u; }); rendCnt++; barUp(); t = await onl(du, n); pg.cleanup(); return t; }
-          var cv = await renderCanvas(pg);
-          if (!sched && !det) { /* স্বয়ংক্রিয় ভাষা: প্রথম OCR-পৃষ্ঠা তিন ভাষায় পড়ে ভাষা ঠিক করা */
-            det = (async function () {
-              status("ভাষা চেনা হচ্ছে…");
-              var RX = { ara: /[\u0600-\u06FF]/g, ben: /[\u0980-\u09FF]/g, eng: /[A-Za-z]/g }, sc = {}, best = "", bt = "", tot = 0;
-              for (var L in RX) {
-                var w0 = await T.createWorker([L]), r0 = await w0.recognize(cv); await w0.terminate();
-                var tx = String(r0.data.text || ""); sc[L] = ((tx.match(RX[L]) || []).length) * Math.pow(Math.max(r0.data.confidence || 0, 1) / 100, 3); tot += sc[L];
-                if (!best || sc[L] > sc[best]) { best = L; bt = tx.trim(); }
-              }
-              var pick = Object.keys(sc).filter(function (k) { return sc[best] > 0 && sc[k] >= sc[best] * 0.8; });
-              langs = (pick.length ? pick : [best]).join("+"); status("ভাষা: " + langs + " — OCR ইঞ্জিন তৈরি হচ্ছে…");
-              nW = await mk(langs.split("+")); { var r1 = await sched.addJob("recognize", cv); return String(r1.data.text || bt).trim(); }
-            })();
-            t = await det;
-          } else { if (det) await det; var r = await sched.addJob("recognize", cv); t = String(r.data.text || "").trim(); }
-          cv.width = cv.height = 0;
+          var du = await rl(async function () { var c0 = await renderCanvas(pg); var u = c0.toDataURL("image/jpeg", 0.85); c0.width = c0.height = 0; return u; });
+          rendCnt++; barUp(); t = await onl(du, n);
         }
         pg.cleanup(); return t;
-      } catch (e) { if (e && e.fatal) throw e; return "[OCR হয়নি: " + (e && e.message || e) + "]"; }
+      } catch (e) { if (e && e.fatal) throw e; failMsg = failMsg || "পৃষ্ঠা " + bn(n) + ": " + (e && e.message || e); return null; }
     }
-    /* প্রথম OCR-পৃষ্ঠা আগে একা চলে (স্বয়ংক্রিয় ভাষার জন্য), বাকি একসাথে কয়েকটা */
+    /* একসাথে কয়েকটা পৃষ্ঠা; কোনো পৃষ্ঠা না পড়া গেলে সেখানেই থামে, যেন পরে সেখান থেকে চালানো যায় */
     var inflight = new Set(), n = o.from;
     function barUp() { /* অগ্রগতি = শেষ হওয়া পৃষ্ঠার সংখ্যা (ক্রম নির্বিশেষে); অনলাইনে ছবি বানানোও কিছুটা ধরা হয় */
       var all = Math.max(1, total - o.from + 1), pc = online ? (rendCnt * 0.2 + doneCnt * 0.8) / all : doneCnt / all;
@@ -188,6 +161,7 @@
     }
     function launch(n) {
       var p = one(n).then(function (t) {
+        if (t === null) { run.stop = true; inflight.delete(p); return; }
         res[n] = t; doneCnt++; flush();
         var el = (Date.now() - t0) / 1000, left = Math.round(el / doneCnt * (total - o.from + 1 - doneCnt));
         barUp();
@@ -197,17 +171,14 @@
       });
       inflight.add(p); return p;
     }
-    if (!autoDone && n <= total) { await launch(n); n++; }
     while (n <= total && !run.stop) {
-      while (inflight.size >= Math.max(2, nW + 1)) await Promise.race(Array.from(inflight));
+      while (inflight.size >= parallel + 1) await Promise.race(Array.from(inflight));
       launch(n); n++;
     }
     await Promise.all(Array.from(inflight)); flush();
-    try { sched && await sched.terminate(); } catch (e) {}
-    try { fbW && await (await fbW).terminate(); } catch (e) {}
     var fin = nextSave > total;
-    await save(nextSave, fin);
-    return { noteId: noteId, fin: fin, next: nextSave, total: total, title: title, secs: Math.round((Date.now() - t0) / 1000) };
+    if (noteId || nextSave > o.from) await save(nextSave, fin);
+    return { err: failMsg, noteId: noteId, fin: fin, next: nextSave, total: total, title: title, secs: Math.round((Date.now() - t0) / 1000) };
   }
 
   function pickedFiles() {
@@ -229,8 +200,8 @@
   }
   function start() {
     if (run) return;
-    var url = $(".po-url").value.trim(), files = pickedFiles(), file = files[0] || null, lang = "auto", engine = $(".po-eng").value, gkey = ($(".po-gk").value || "").trim(), isImg = !!(file && /^image\//.test(file.type || ""));
-    if (engine === "online" && !plug("SiteOcr")) { engine = "local"; status("অনলাইন OCR শুধু অ্যাপে (APK) চলে; এখন ফোনের OCR দিয়ে চলছে…"); }
+    var url = $(".po-url").value.trim(), files = pickedFiles(), file = files[0] || null, engine = $(".po-eng").value, gkey = ($(".po-gk").value || "").trim(), isImg = !!(file && /^image\//.test(file.type || ""));
+    if (engine === "online" && !plug("SiteOcr")) { status("অনলাইন OCR শুধু অ্যাপে (APK) চলে। অ্যাপ থেকে চালান, অথবা Gemini বাছুন।", true); return; }
     if (!url && !file) { status("লিংক দিন অথবা PDF/ছবি বাছুন", true); return; }
     if (engine === "gemini") { if (!gkey) { status("Gemini API কী বসান (aistudio.google.com থেকে বিনামূল্যে পাওয়া যায়)", true); return; } try { localStorage.setItem("drPoGk", gkey); } catch (e) {} }
     run = { stop: false };
@@ -244,7 +215,7 @@
     status("প্রস্তুত হচ্ছে…");
     (isImg ? Promise.resolve({ name: cleanName(file.name.replace(/\.[a-z0-9]+$/i, "")) }) : getBytes({ url: url, file: file })).then(function (src) {
       status("লাইব্রেরি আনা হচ্ছে…");
-      return Promise.all([window.pdfjsLib || isImg ? 0 : loadScript(PDFJS), window.Tesseract ? 0 : loadScript(TESS)]).then(function () {
+      return Promise.all([window.pdfjsLib || isImg ? 0 : loadScript(PDFJS)]).then(function () {
         if (isImg) return imgDoc(files);
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFW;
         return window.pdfjsLib.getDocument({ data: src.buf }).promise;
@@ -253,9 +224,9 @@
           var title = $(".po-title").value.trim() || sane(md && md.info && md.info.Title) || sane(src.name) || ("PDF " + new Date().toLocaleDateString());
           $(".po-title").value = title;
           return window.DRNOTE.findOcr(title).then(function (old) {
-            var j = { pdf: pdf, from: 1, text: title + "\n", lang: lang, title: title, noteId: "", engine: engine, gkey: gkey };
+            var j = { pdf: pdf, from: 1, text: title + "\n", title: title, noteId: "", engine: engine, gkey: gkey };
             if (old && old.ocr && old.ocr.total === pdf.numPages && old.ocr.next > 1 && old.ocr.next <= pdf.numPages && confirm("“" + title + "” আগে পৃষ্ঠা " + bn(old.ocr.next - 1) + " পর্যন্ত হয়েছিল। সেখান থেকে চালিয়ে যাবেন? (না চাপলে নতুন করে শুরু)")) {
-              j.noteId = old.id; j.from = old.ocr.next; j.lang = old.ocr.lang || lang;
+              j.noteId = old.id; j.from = old.ocr.next;
               return window.DRNOTE.getText(old.id).then(function (t) { j.text = t || j.text; return j; });
             }
             return j;
@@ -265,8 +236,9 @@
     }).then(function (j) { return ocrJob(j); }).then(function (r) {
       var m = Math.floor(r.secs / 60), sc = r.secs % 60;
       if (r.fin) { $(".po-bar i").style.width = "100%"; status("✅ শেষ — “" + r.title + "” নামে নোটে সেভ হয়েছে (" + bn(r.total) + " পৃষ্ঠা, " + bn(m) + " মি " + bn(sc) + " সে)"); }
+      else if (r.err) status("⚠ থেমে গেছে — " + r.err + "। পৃষ্ঠা " + bn(r.next - 1) + " পর্যন্ত হয়েছে; একটু পরে আবার শুরু করুন।", true);
       else status("থামানো হয়েছে — পৃষ্ঠা " + bn(r.next - 1) + " পর্যন্ত নোটে সেভ আছে। একই নাম ও লিংক দিয়ে আবার শুরু করলে বাকি থেকে চলবে।");
-      $(".po-open").hidden = false; $(".po-open").onclick = function () { location.hash = "#note/" + r.noteId; };
+      $(".po-open").hidden = !r.noteId; $(".po-open").onclick = function () { location.hash = "#note/" + r.noteId; };
     }).catch(function (e) { status("⚠ " + (e && e.message || e), true); }).then(finish);
   }
 
@@ -277,7 +249,7 @@
     box.innerHTML = '<div class="po-card">' +
       '<div class="po-row"><input class="po-url" type="url" inputmode="url" placeholder="লিংক দিন (Google Drive বা অন্য সাইট)" autocomplete="off"><input class="po-file" type="file" accept="application/pdf,.pdf,image/*" multiple hidden><button type="button" class="po-pick">📄 PDF বা ছবি বাছুন</button></div><div class="po-fn"></div>' +
       '<div class="po-bar"><i></i></div><div class="po-st"></div>' +
-      '<label>OCR ইঞ্জিন</label><select class="po-eng"><option value="local">ফোনে (Tesseract) — কিছু বাইরে যায় না</option><option value="online">অনলাইন (imagetotext.my) — আরবি+বাংলা মেশানো ভালো পড়ে</option><option value="gemini">Gemini — আরবি হরকতসহ সবচেয়ে নিখুঁত (নিজের API কী লাগে)</option></select><input class="po-gk" type="password" placeholder="Gemini API কী (aistudio.google.com — ফ্রি)" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>' +
+      '<label>OCR ইঞ্জিন</label><select class="po-eng"><option value="online">অনলাইন (imagetotext.my) — আরবি+বাংলা মেশানো ভালো পড়ে</option><option value="gemini">Gemini — আরবি হরকতসহ পড়ে, তবে কখনো লেখা বদলে দেয় (API কী লাগে)</option></select><input class="po-gk" type="password" placeholder="Gemini API কী (aistudio.google.com — ফ্রি)" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>' +
       '<label class="po-ck"><input type="checkbox" class="po-layer" checked> PDF-এ নিজস্ব লেখা থাকলে সেটাই নাও (সবচেয়ে দ্রুত ও নির্ভুল)</label>' +
       '<label>নোটের নাম (খালি রাখলে বইয়ের নাম নিজে থেকে বসবে)</label><input class="po-title" type="text" placeholder="স্বয়ংক্রিয়">' +
       '<button type="button" class="po-go">▶ শুরু করুন</button><button type="button" class="po-stop" hidden>⏹ থামান ও এ পর্যন্ত সেভ করুন</button>' +
@@ -285,7 +257,7 @@
       '</div>';
     $(".po-pick").onclick = function () { $(".po-file").click(); };
     $(".po-file").onchange = function () { var f = pickedFiles(); $(".po-fn").textContent = f.length > 1 ? bn(f.length) + "টি ছবি (নামের ক্রমে পৃষ্ঠা)" : (f[0] ? f[0].name : ""); if (f[0] && !$(".po-title").value) $(".po-title").value = sane(f[0].name.replace(/\.[a-z0-9]+$/i, "")); };
-    try { $(".po-eng").value = localStorage.getItem("drPoEng") || "local"; } catch (e) {}
+    try { $(".po-eng").value = localStorage.getItem("drPoEng") === "gemini" ? "gemini" : "online"; } catch (e) {}
     function gkShow() { $(".po-gk").hidden = $(".po-eng").value !== "gemini"; }
     try { $(".po-gk").value = localStorage.getItem("drPoGk") || ""; } catch (e) {}
     $(".po-eng").onchange = function () { try { localStorage.setItem("drPoEng", this.value); } catch (e) {} gkShow(); };

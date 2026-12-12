@@ -23,7 +23,7 @@ import java.util.Map;
 
 // ঐচ্ছিক অনলাইন OCR: imagetotext.my-র নিজের ওয়েব-ধাপগুলো নেটিভে চালায় (ওয়েবভিউয়ের CORS এড়াতে)।
 // ধাপ: ?op=upload (প্রি-সাইনড লিংক) → ক্লাউড স্টোরেজে PUT → ?op=create-task → ?op=status পোল।
-// ⚠ ওটা ওদের ভেতরের ব্যবস্থা, বদলালে বন্ধ হতে পারে; তখন JS নিজে ফোনের OCR-এ ফিরে যায়। পৃষ্ঠার ছবি ওদের সার্ভারে যায়।
+// ⚠ ওটা ওদের ভেতরের ব্যবস্থা, বদলালে বন্ধ হতে পারে; তখন অ্যাপ ত্রুটি দেখিয়ে থামে। পৃষ্ঠার ছবি ওদের সার্ভারে যায়।
 @CapacitorPlugin(name = "SiteOcr")
 public class SiteOcrPlugin extends Plugin {
     private static final String BASE = "https://imagetotext.my";
