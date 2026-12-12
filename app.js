@@ -16,10 +16,11 @@ async function loadRoots(){if(R)return R;const j=await rsFetch(BASE+"quran-roots
 let XR=[];for(const fn of["organ-extra.json","topic-extra.json"])try{XR=XR.concat((await rsFetch(BASE+fn+"?v="+DV)).roots||[])}catch(e){console.error(e)}j.roots=j.roots.concat(EXTRA,XR);
 R=j.roots.map(([r,fs])=>{const forms=fs.map(([t,l,refs,m,p])=>({t,l,m:m||"",p:p||"",refs:refs.split(","),k1:nz(t,1),k2:nz(t),k3:lk(t),kl:nz(l)}));return{r,rn:nz(r),r3:lk(r),forms,syn:/^ملحق(?:اعضاء|موضوع)/.test(r),n:forms.reduce((a,f)=>a+f.refs.length,0)}});return R}
 const jf=n=>fetch(BASE+n+"?v="+DV).then(r=>r.json());
-const CH={a:{},b:{},w:{},m:{},u:{}};
+const CH={a:{},b:{},w:{},m:{},u:{},e:{}};
 let actN=0;const qN=[],qL=[];const lim=(f,low)=>new Promise((ok,no)=>{const run=()=>{actN++;f().then(ok,no).finally(()=>{actN--;const n=qN.shift()||qL.shift();n&&n()})};if(actN<5&&(!low||!qN.length))run();else(low?qL:qN).push(run)});
 const TR="b";
-const chunk=(k,s,low)=>CH[k][s]||(CH[k][s]=lim(async()=>{for(let i=0;;i++){try{return await rsFetch(BASE+"quran-chunks/"+k+"/"+s+".json?v="+DV)}catch(e){if(i>=3)throw e;await new Promise(z=>setTimeout(z,500*(i+1)))}}},low).catch(e=>{delete CH[k][s];throw e}));window.__drChunk=chunk;
+const chunk0=(k,s,low)=>CH[k][s]||(CH[k][s]=lim(async()=>{for(let i=0;;i++){try{return await rsFetch(BASE+"quran-chunks/"+k+"/"+s+".json?v="+DV)}catch(e){if(i>=3)throw e;await new Promise(z=>setTimeout(z,500*(i+1)))}}},low).catch(e=>{delete CH[k][s];throw e}));const ENC={};const chunk=(k,s,low)=>k==="w"?chunk0("w",s,low).then(async w=>{if(!ENC[s]){try{ENC[s]=await chunk0("e",s,low)}catch(e){}}return w}):chunk0(k,s,low);
+const enAt=(s,a,i)=>{const e=ENC[s],t=e&&(e[a-1]||"").split("|")[i];return t||""};const enEl=(s,a,i)=>{const t=enAt(s,a,i);return t?[el("div","rs-we",t)]:[]};window.__drChunk=chunk;
 function search(q){const out=[];for(const r of R){if(r.syn&&r.rn!==q)continue;let sc=0,mf=null;
  if(r.rn===q)sc=100;
  else{const ex=r.forms.filter(f=>f.k1===q||f.k2===q||lessAl(f.k1)===q||lessAl(f.k2)===q);
@@ -666,7 +667,7 @@ function verses(host,refs,fgl,off){let shown=0,fail=[];const step=15,g=GEN;
    arFill(tx,s,a,t,w,PR);
    if(PR){const nb=(bn[a-1]||"").split(" ").length;const ceb=MC&&Array.isArray(MC[s+":"+a])?MC[s+":"+a].find(c=>c.w&&c.w.includes(w)&&Array.isArray(c.bn)&&c.bn.length===2&&c.bn[0]>=1&&c.bn[1]>=c.bn[0]):null;if(MK&&MK.bn)setBnPort(tb,[MK.bn[0]-1,Math.min(MK.bn[1],nb)-1]);else if(ceb)setBnPort(tb,[ceb.bn[0]-1,Math.min(ceb.bn[1],nb)-1]);else if(PR[0]<=1&&PR[1]>=NW)setBnPort(tb,[0,nb-1]);else chunk("m",s,1).then(M=>{const r=bnPortion((M||[])[a-1],PR,NW,nb);if(r)setBnPort(tb,r)}).catch(()=>{})}
    let wl=false;wb.onclick=async()=>{wh.classList.toggle("on");if(wl)return;wl=true;wh.textContent="লোড হচ্ছে…";
-    try{const m=((await chunk("w",s))||[])[a-1].split("|");wh.textContent="";t.split(" ").forEach((x,i)=>{const c=el("div","rs-wc"+(i===w-1?" hl":"")),ar=el("div","rs-wa rs-ar",x),b=el("div","rs-wm",m[i]||"");c.append(ar,b);wh.appendChild(c)})}catch(e){wh.textContent="লোড করা যায়নি — আবার চাপুন";wl=false}};
+    try{const m=((await chunk("w",s))||[])[a-1].split("|");wh.textContent="";t.split(" ").forEach((x,i)=>{const c=el("div","rs-wc"+(i===w-1?" hl":"")),ar=el("div","rs-wa rs-ar",x),b=el("div","rs-wm",m[i]||"");c.append(ar,b,...enEl(s,a,i));wh.appendChild(c)})}catch(e){wh.textContent="লোড করা যায়নি — আবার চাপুন";wl=false}};
    const ft=el("div","rs-vf"),va=el("div","rs-va");ft.append(rf,el("span","rs-vw rs-ar",t.split(" ")[w-1]||""),el("span","rs-vm",fgl||""));va.append(wb,copyBtn("📋 কপি",()=>vtext(s,a)),playBtn(s,a),selBox(s,a,{h:"সার্চের ফল",ctx:"sr",f:PR?PR[0]:0,t:PR?PR[1]:0}),xmBtn("sr",s,a,{f:PR?PR[0]:0,t:PR?PR[1]:0,cn:"সার্চের আয়াত",after:()=>{one([s,a,w]).then(nb=>nb&&box.replaceWith(nb))}}));if(!PR&&MK&&MK.bn)setBnPort(tb,[MK.bn[0]-1,Math.min(MK.bn[1],(bn[a-1]||"").split(" ").length)-1]);box.append(tx,tb,ft,va,wh);return box};
  let busy=false,vis=false,io=null;
  const add=async()=>{if(busy)return;busy=true;more.disabled=true;more.style.display="";more.textContent="আয়াত লোড হচ্ছে…";
@@ -712,7 +713,7 @@ async function refView(s,a,e){GEN++;CURT=null;const out=$("rsOut"),info=$("rsInf
  for(let i=a;i<=e;i++){const box=el("div","rs-vi"),rf=el("div","rs-vr");rf.append("সূরা ",el("span","rs-ar",SN[s-1])," — "+bn2(s)+":"+bn2(i));
   const tx=el("div","rs-vt rs-ar"),tb=el("div","rs-vb",B[i-1]||""),va=el("div","rs-va"),wb=el("button","rs-wb","শব্দে শব্দে অর্থ"),wh=el("div","rs-ww");wb.type="button";const MKm=xmGet("rd",s,i);arFill(tx,s,i,A[i-1],0,MKm&&MKm.f?[MKm.f,Math.min(MKm.t,A[i-1].split(" ").length)]:null);if(MKm&&MKm.bn)xmBnPaint(tb,B[i-1],MKm.bn);
   let wl=false;wb.onclick=async()=>{wh.classList.toggle("on");if(wl)return;wl=true;wh.textContent="লোড হচ্ছে…";
-   try{const m=((await chunk("w",s))||[])[i-1].split("|");wh.textContent="";A[i-1].split(" ").forEach((x,k)=>{const c=el("div","rs-wc"),ar=el("div","rs-wa rs-ar",x),bm=el("div","rs-wm",m[k]||"");c.append(ar,bm);wh.appendChild(c)})}catch(e){wh.textContent="লোড করা যায়নি — আবার চাপুন";wl=false}};
+   try{const m=((await chunk("w",s))||[])[i-1].split("|");wh.textContent="";A[i-1].split(" ").forEach((x,k)=>{const c=el("div","rs-wc"),ar=el("div","rs-wa rs-ar",x),bm=el("div","rs-wm",m[k]||"");c.append(ar,bm,...enEl(s,i,k));wh.appendChild(c)})}catch(e){wh.textContent="লোড করা যায়নি — আবার চাপুন";wl=false}};
   va.append(wb,copyBtn("📋 কপি",()=>vtext(s,i)),playBtn(s,i),selBox(s,i,{h:"সূরা "+SN[s-1],ctx:"rd"}),xmBtn("rd",s,i,{cn:"সূরা "+SN[s-1],after:()=>refView(s,a,e)}));box.append(rf,tx,tb,va,wh);out.appendChild(box)}}
 // অঙ্গ-প্রত্যঙ্গ/বদনজর ইত্যাদির আয়াত: কুরআনে সরাসরি নেই এমন বিষয়, যেমন বদনজর — সংশ্লিষ্ট শব্দগুলোর আয়াত আলাদা ভাগে দেখায়।
 // নতুন বিষয় যোগ করতে TOPICS-এ একটা অংশ বাড়ান: {name:"বিষয়", desc:"তালিকায় ছোট বিবরণ", intro:"ফল দেখানোর আগের ব্যাখ্যা", terms:[["ভাগের শিরোনাম","সার্চের শব্দ (বাংলা অর্থ বা আরবি)"], ...]}
@@ -1272,11 +1273,11 @@ async function dgTreatPage(onlyId){const gen=++DGGEN;GEN++;CURT=null;rs.classLis
      const v=el("div","rs-vi"),rf=el("div","rs-vr"),ar=el("div","rs-vt rs-ar"),bn=el("div","rs-vb"),va=el("div","rs-va"),wh=el("div","rs-ww"),wb=el("button","rs-wb","শব্দে শব্দে অর্থ");wb.type="button";
      rf.append("সূরা ",el("span","rs-ar",SN[k.s-1])," — "+bn2(k.s)+":"+bn2(k.a));
      let WW=null;
-     wb.onclick=()=>{wh.classList.toggle("on");if(wh.firstChild||!WW)return;WW.forEach(([x,m])=>{const cl=el("div","rs-wc"),a2=el("div","rs-wa rs-ar",x),b2=el("div","rs-wm",m||"");cl.append(a2,b2);wh.appendChild(cl)})};
+     wb.onclick=()=>{wh.classList.toggle("on");if(wh.firstChild||!WW)return;WW.forEach(([x,m,en])=>{const cl=el("div","rs-wc"),a2=el("div","rs-wa rs-ar",x),b2=el("div","rs-wm",m||"");cl.append(a2,b2);if(en)cl.append(el("div","rs-we",en));wh.appendChild(cl)})};
      const cpb=copyBtn("📋",()=>"সূরা "+SN[k.s-1]+" — "+k.s+":"+k.a+"\n"+ar.textContent+"\n"+bn.textContent,1);cpb.title="কপি";const sbx=selBoxG(k.s,k.a,{h:c.show||c.name,ctx:"dg|"+c._id,f:(k.from>1||k.to<999)?k.from:0,t:(k.from>1||k.to<999)?k.to:0}),MKC="dg|"+c._id,MK=xmGet(MKC,k.s,k.a),kf=MK&&MK.f?MK.f:k.from,kt=MK&&MK.f?MK.t:k.to,pt0=k.from>1||k.to<999,ebn=xmBtn(MKC,k.s,k.a,{f:pt0?k.from:0,t:pt0?k.to:0,cn:c.show||c.name,after:redraw});va.append(wb,cpb,sbx,ebn);KV={va,wb,cpb,sbx,ebn};
      if(CF.pick)va.append(CF.pick(c,k,g));v.append(rf,ar,bn,va,wh,dgDelBtn(c._id,"k",k.s+":"+k.a,redraw));box.appendChild(v);
      Promise.all([chunk("a",k.s),chunk(TR,k.s),chunk("w",k.s).catch(()=>null),wqLoad()]).then(([A,B,W])=>{const t=((A||[])[k.a-1]||"").split(" "),mk=wqMarks(k.s,k.a),sl=t.slice(kf-1,kt);sl.forEach((x,i)=>{if(i)ar.appendChild(document.createTextNode(" "));ar.appendChild(document.createTextNode(x));const q=mk[kf+i];if(q){ar.appendChild(document.createTextNode(" "));ar.appendChild(el("span","rs-wq",[...q].map(c=>WQL[c]||"").filter(Boolean).join(" ")))}});
-      const ms=((W||[])[k.a-1]||"").split("|").slice(kf-1,kt);WW=sl.map((x,i)=>[x,ms[i]]);
+      const ms=((W||[])[k.a-1]||"").split("|").slice(kf-1,kt);WW=sl.map((x,i)=>[x,ms[i],enAt(k.s,k.a,kf-1+i)]);
       const part=!(kf<=1&&kt>=t.length);let x=(B||[])[k.a-1]||"";if(MK&&MK.bn)x=x.split(" ").slice(MK.bn[0]-1,MK.bn[1]).join(" ");else if(k.bn)x=k.bn;else if(part){/* আয়াতের শুধু দেখানো অংশের অর্থ: bn না থাকলে শব্দার্থ — পুরো আয়াতের অনুবাদ নয় */const m=ms.join(" ").replace(/["“”]/g,"").trim();x=m?"শব্দার্থ: "+m:""}bn.textContent=x}).catch(()=>{ar.textContent="লোড করা যায়নি"})}
     const bt=els("div","display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"),gt=o=>{if(CF.host){location.hash="#search";setTimeout(()=>goTopic(o),90)}else goTopic(o)};
     let tb=null;if(c.treat)bt.appendChild(tb=mkBtn("📚 চিকিৎসা",()=>{if(/quran-diagnosis/.test(CF.file||"")){const go=()=>dgTreatPage(c._id);if(CF.host){location.hash="#search";setTimeout(go,90)}else go();return}const terms=resolve(c.treat);if(!terms.length)return alert("এই রোগের জন্য আয়াতের তালিকা পাওয়া যায়নি");gt({name:c.name,fname:cnm,terms,intro:"“"+c.name+"” — সংশ্লিষ্ট সব আয়াত",ordered:false});window.scrollTo({top:0,behavior:"smooth"})}));
@@ -1576,7 +1577,7 @@ async function surahView(body,mode,s,g){
   const MKr=xmGet("rd",s,a),tx=el("div","rs-vt rs-ar");arFill(tx,s,a,t,0,MKr&&MKr.f?[MKr.f,Math.min(MKr.t,t.split(" ").length)]:null);
   const tr=el("div","rs-vb");if(MKr&&MKr.bn)xmBnPaint(tr,tb,MKr.bn);else tr.textContent=tb;
   const wh=el("div","rs-ww"),va=el("div","rs-va");
-  let filled=false;const fill=()=>{if(filled)return true;if(!W)return false;filled=true;const m=(W[a-1]||"").split("|");t.split(" ").forEach((x,i)=>{const c=el("div","rs-wc"),a2=el("div","rs-wa rs-ar",x),b2=el("div","rs-wm",m[i]||"");c.append(a2,b2);wh.appendChild(c)});return true};
+  let filled=false;const fill=()=>{if(filled)return true;if(!W)return false;filled=true;const m=(W[a-1]||"").split("|");t.split(" ").forEach((x,i)=>{const c=el("div","rs-wc"),a2=el("div","rs-wa rs-ar",x),b2=el("div","rs-wm",m[i]||"");c.append(a2,b2,...enEl(s,a,i));wh.appendChild(c)});return true};
   box.append(hd);
   if(mode==="ar"||mode==="arbn")box.append(tx);
   if(mode==="word"){fill();if(!filled){wh.textContent="শব্দার্থ লোড করা যায়নি";}wh.classList.add("on");box.append(wh,tr)}

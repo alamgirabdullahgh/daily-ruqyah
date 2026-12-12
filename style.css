@@ -1331,3 +1331,8 @@ body.is-home .drq-support.drq-hero::before,.drq-support.drq-hero::before{content
 
 /* ওপরের ব্যাক বাটন সরানো: ফিরতে ফোনের নিজের ব্যাক বাটন (মালিকের নির্দেশ ২০২৬-১২-১০) */
 #drBackRow,.dr-backrow{display:none!important}
+
+/* শব্দে শব্দে: বাংলা অর্থের নিচে ইংরেজি */
+.rs-we{font-size:11px;direction:ltr;opacity:.72;font-style:italic;line-height:1.35;margin-top:1px}
+.dr-ay.wordm .rs-we{font-size:11.5px;max-width:110px}
+.rs-wc.hl .rs-we{opacity:.9}
