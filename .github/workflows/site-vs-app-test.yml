@@ -56,10 +56,19 @@ jobs:
         run: python3 tools/site-src/cmp.py var api.json | tee api.txt
       - name: Browser flow (site) — variants
         run: node tools/site-src/cmp.js var browser.json | tee browser.txt
-      - name: Burst test — parallel vs sequential (app-like API flow)
+      - name: Text layer check
         run: |
-          python3 tools/site-src/cmp.py burst burst_par.json parallel | tee burst_par.txt
-          python3 tools/site-src/cmp.py burst burst_seq.json | tee burst_seq.txt
+          for p in 10 17 18 19; do echo "== পৃষ্ঠা $p: pdftotext অক্ষর সংখ্যা"; pdftotext -f $p -l $p -layout book.pdf - | tr -d '[:space:]' | wc -c; done
+          echo "-- পৃষ্ঠা ১৭ লুকানো লেখা (প্রথম ২৫০ অক্ষর):"; pdftotext -f 17 -l 17 book.pdf - | head -c 600
+          pdffonts -f 17 -l 17 book.pdf | head -8
+      - name: Burst sequential (ground truth)
+        run: python3 tools/site-src/cmp.py burst burst_seq.json seq | tee burst_seq.txt
+      - name: Burst — separate sessions, all parallel
+        run: python3 tools/site-src/cmp.py burst burst_par.json parallel | tee burst_par.txt
+      - name: Burst — ONE shared session, all parallel (অ্যাপের মতো)
+        run: python3 tools/site-src/cmp.py burst burst_shared.json shared | tee burst_shared.txt
+      - name: Burst — ONE shared session, 5 at a time (সাইটের মতো)
+        run: python3 tools/site-src/cmp.py burst burst_shared5.json shared5 | tee burst_shared5.txt
       - name: Summary + push
         run: |
           python3 - <<'PY' | tee summary.txt
@@ -70,13 +79,19 @@ jobs:
               ta = (a.get(k) or {}).get('text', ''); tb = (b.get(k) or {}).get('text', '')
               print('==', k); print(' API    :', c(ta), '| mode', (a.get(k) or {}).get('mode')); print(' BROWSER:', c(tb))
               print(' API first   :', ta[:160].replace('\n', ' / ')); print(' BROWSER first:', tb[:160].replace('\n', ' / '))
-          for n in ('burst_par', 'burst_seq'):
-              d = json.load(open(n + '.json', encoding='utf8')); tot = [0, 0, 0, 0]
-              for v in d.values():
-                  t = v['text']; tot[0] += len(re.findall(r'[A-Za-z]', t)); tot[1] += len(re.findall(r'[؀-ۿ]', t)); tot[2] += len(re.findall(r'[ঀ-৿]', t)); tot[3] += (not t)
-              print('##', n, 'pages', len(d), 'latin', tot[0], 'arabic', tot[1], 'bengali', tot[2], 'empty', tot[3], 'modes', sorted(set(str(v['mode']) for v in d.values())))
+          import difflib
+          seq = json.load(open('burst_seq.json', encoding='utf8'))
+          for n in ('burst_seq', 'burst_par', 'burst_shared', 'burst_shared5'):
+              d = json.load(open(n + '.json', encoding='utf8')); same = diff = empty = 0; bad = []
+              for k, v in d.items():
+                  t = v['text']; g = seq[k]['text']
+                  if not t: empty += 1
+                  r = difflib.SequenceMatcher(None, t, g, autojunk=False).ratio() if t and g else 0
+                  if r > 0.97: same += 1
+                  else: diff += 1; bad.append('%s=%.2f' % (k, r))
+              print('##', n, 'পৃষ্ঠা', len(d), '| সিকোয়েন্সের সাথে মেলে', same, '| মেলে না', diff, '| ফাঁকা', empty, '|', ' '.join(bad[:10]))
           PY
-          mkdir -p out && cp summary.txt api.json browser.json burst_par.json burst_seq.json out/
+          mkdir -p out && cp summary.txt api.json browser.json burst_*.json out/
           git config user.name cmp; git config user.email cmp@users.noreply.github.com
           git checkout --orphan cmp-res && git rm -rf -q . || true
           git add -f out && git commit -qm "site vs app test" && git push -f origin HEAD:cmp-res

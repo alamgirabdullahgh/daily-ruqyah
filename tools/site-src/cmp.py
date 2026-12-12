@@ -5,9 +5,12 @@ B = 'https://imagetotext.my'
 UA = 'Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36'
 CT = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.pdf': 'application/pdf'}
 
-def ocr(path):
+SH = None
+def newsess():
     s = requests.Session(); s.headers.update({'User-Agent': UA, 'Origin': B, 'Referer': B + '/', 'Accept': 'application/json, text/plain, */*'})
-    s.get(B + '/', timeout=30)
+    s.get(B + '/', timeout=30); return s
+def ocr(path):
+    s = SH or newsess()
     for attempt in range(3):
         try:
             r = s.post(B + '/api/ocr.php?op=upload', data={'file_name': os.path.basename(path)}, timeout=30).json()
@@ -32,10 +35,11 @@ def ocr(path):
 
 if __name__ == '__main__':
     files = sorted(glob.glob(sys.argv[1] + '/*.*'))
-    par = len(sys.argv) > 3 and sys.argv[3] == 'parallel'
+    mode = sys.argv[3] if len(sys.argv) > 3 else 'seq'   # seq | parallel (আলাদা সেশন) | shared (এক সেশন, সব একসাথে) | shared5 (এক সেশন, ৫টা)
+    if mode.startswith('shared'): SH = newsess()
     out = {}
-    if par:
-        with cf.ThreadPoolExecutor(len(files)) as ex:
+    if mode != 'seq':
+        with cf.ThreadPoolExecutor(5 if mode == 'shared5' else len(files)) as ex:
             for f, t in zip(files, ex.map(ocr, files)): out[os.path.basename(f)] = t
     else:
         for f in files: out[os.path.basename(f)] = ocr(f)
