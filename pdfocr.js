@@ -379,7 +379,7 @@
   /* পাতার উচ্চতা: ওপরের লিংক-ঘর থেকে নিচের নেভিগেশন বার পর্যন্ত; মাঝে দেখার জায়গা বাড়ে-কমে, বাকি অপশন নিচে আটকে থাকে */
   function fit() {
     if (!box || box.hidden) return;
-    var nav = document.querySelector(".dr-bnav"), nh = nav && nav.offsetParent !== null ? nav.offsetHeight : 0;
+    var nav = document.querySelector(".dr-bnav"), nh = nav && getComputedStyle(nav).display !== "none" ? Math.round(nav.getBoundingClientRect().height) : 0;
     var top = box.getBoundingClientRect().top + (window.pageYOffset || 0), h = (window.innerHeight || document.documentElement.clientHeight) - top - nh - 6;
     if (h >= 220) box.style.height = Math.round(h) + "px";
   }
@@ -504,7 +504,7 @@
   }
   var warmed = false;
   function warm() { if (warmed) return; warmed = true; lib().then(function () { return import(new URL("data/p2j/pdf.js", document.baseURI).href); }).catch(function () {}); }
-  function show() { build(); warm(); fit(); requestAnimationFrame(fit); setTimeout(fit, 250); setTimeout(fit, 800); }
+  function show() { build(); warm(); fit(); requestAnimationFrame(fit); setTimeout(fit, 250); setTimeout(fit, 800); setTimeout(fit, 1800); }
   function build() {
     if (box) return;
     box = document.getElementById("drPdfOcr"); if (!box) return;
