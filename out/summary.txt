@@ -1,0 +1,11 @@
+MODELS ['gemini-2.5-flash-preview-tts', 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash-image', 'gemini-3-flash-preview', 'gemini-3.1-flash-lite-preview', 'gemini-3.1-flash-lite', 'gemini-3.1-flash-image-preview', 'gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-omni-flash-preview', 'gemini-omni-1.1-flash', 'gemini-omni-1.2-flash', 'gemini-3.6-flash', 'gemini-3.7-flash', 'gemini-3.8-flash', 'gemini-3.1-flash-tts-preview', 'gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts']
+PICK ['gemini-3.1-flash-lite', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.7-flash', 'gemini-3.8-flash']
+gemini-3.1-flash-lite p-100.jpg 4.4 s 722 chars latin 0 arabic 109
+gemini-3.1-flash-lite p-101.jpg 4.3 s 797 chars latin 0 arabic 5
+gemini-3.1-flash-lite p-102.jpg 2.0 s 1056 chars latin 0 arabic 0
+gemini-3.5-flash p-100.jpg 14.2 s 732 chars latin 12 arabic 109
+gemini-3.5-flash p-101.jpg 62.0 s 794 chars latin 0 arabic 5
+gemini-3.5-flash p-102.jpg 8.0 s 1059 chars latin 0 arabic 0
+gemini-3.5-flash-lite p-100.jpg 1.7 s 738 chars latin 12 arabic 109
+gemini-3.5-flash-lite p-101.jpg 1.7 s 809 chars latin 12 arabic 5
+gemini-3.5-flash-lite p-102.jpg 1.7 s 1057 chars latin 0 arabic 0
