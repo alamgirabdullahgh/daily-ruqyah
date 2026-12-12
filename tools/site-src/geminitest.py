@@ -4,7 +4,11 @@ KEY = os.environ['GEMINI_API_KEY']
 PROMPT = ('এই পৃষ্ঠার ছবির সব লেখা হুবহু লেখায় তোলো (OCR)। আরবি অংশ হরকতসহ আরবি হরফেই লেখো, বাংলা বাংলায়, ইংরেজি ইংরেজিতে; '
           'কোনো ব্যাখ্যা, অনুবাদ বা সংশোধন যোগ কোরো না; পৃষ্ঠার ক্রম ও লাইন যেমন, তেমন রাখো।')
 out = {}
-for model in ['gemini-2.5-flash-lite', 'gemini-2.5-flash']:
+ms = [m['name'].split('/')[-1] for m in requests.get('https://generativelanguage.googleapis.com/v1beta/models', params={'key': KEY, 'pageSize': 200}, timeout=60).json().get('models', []) if 'generateContent' in m.get('supportedGenerationMethods', [])]
+print('MODELS', [m for m in ms if 'flash' in m or 'lite' in m][:40])
+pick = [m for m in ms if re.match(r'gemini-3(\.\d+)?-flash(-lite)?$', m)] or [m for m in ms if 'flash' in m and 'preview' not in m][:2]
+print('PICK', pick)
+for model in pick[:3]:
     for f in sorted(glob.glob(sys.argv[1] + '/*.jpg')):
         b = base64.b64encode(open(f, 'rb').read()).decode()
         body = {'contents': [{'parts': [{'inline_data': {'mime_type': 'image/jpeg', 'data': b}}, {'text': PROMPT}]}],
