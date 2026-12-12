@@ -21,17 +21,20 @@ def ocr(path):
                 d = j.get('data') or j
                 st = str(d.get('status', '')).lower()
                 if st == 'completed':
+                    RAW[os.path.basename(path)] = j
                     rr = d.get('result') if isinstance(d.get('result'), dict) else d
                     return rr.get('ocr_text') or rr.get('text') or ''
                 if 'fail' in st or 'error' in st: break
         except Exception as e:
             time.sleep(3)
     return ''
+RAW = {}
 files = sorted(glob.glob(sys.argv[1] + '/*.*'))
 out = {}
 with cf.ThreadPoolExecutor(10) as ex:
     for f, t in zip(files, ex.map(ocr, files)): out[os.path.basename(f)] = t
 json.dump(out, open(sys.argv[2], 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+json.dump(RAW, open(sys.argv[2].replace('.json','_raw.json'), 'w', encoding='utf8'), ensure_ascii=False)
 def cnt(t, rx): return len(re.findall(rx, t))
 rows = {}
 for k, t in out.items():

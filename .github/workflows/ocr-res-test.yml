@@ -17,13 +17,14 @@ jobs:
           gdown.download(id=f.id, output='book.pdf', quiet=True)
           PY
           mkdir -p img && cd img
-          pdftoppm -f 100 -l 105 -scale-to-x 1500 -scale-to-y -1 -jpeg -jpegopt quality=90 ../book.pdf w1500_p
-          ls | head -50; cd ..
+          for w in 1000 2200 3200; do pdftoppm -f 100 -l 105 -scale-to-x $w -scale-to-y -1 -jpeg -jpegopt quality=92 ../book.pdf w${w}_p; done
+          pdftoppm -f 100 -l 105 -scale-to-x 2200 -scale-to-y -1 -png ../book.pdf png2200_p
+          pdfimages -list -f 100 -l 100 ../book.pdf | head -5 > ../imginfo.txt; cat ../imginfo.txt
+          cd ..
           python3 tools/site-src/restest.py img res0.json | tee summary.txt
-          EXTRA='{"lang":"ara","language":"ar","languages":"ara+ben+eng","ocr_lang":"ara","lang_code":"ar"}' TAGSUF=_extra python3 tools/site-src/restest.py img res1.json | tee -a summary.txt
       - name: Push
         run: |
-          mkdir -p out && cp res0.json res1.json summary.txt out/
+          mkdir -p out && cp res0.json res0_raw.json summary.txt imginfo.txt out/
           git config user.name rt; git config user.email rt@users.noreply.github.com
           git checkout --orphan ocr-res && git rm -rf -q . || true
           git add -f out && git commit -qm "res test" && git push -f origin HEAD:ocr-res
