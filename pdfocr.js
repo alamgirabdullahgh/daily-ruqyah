@@ -97,7 +97,7 @@
     async function mk(list) {
       if (sched) await sched.terminate();
       sched = T.createScheduler();
-      var n = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 1));
+      var n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1));
       for (var i = 0; i < n; i++) { status("OCR ইঞ্জিন তৈরি হচ্ছে (" + bn(i + 1) + "/" + bn(n) + ")… প্রথমবার ভাষার ফাইল নামবে"); sched.addWorker(await T.createWorker(list)); }
       return n;
     }
