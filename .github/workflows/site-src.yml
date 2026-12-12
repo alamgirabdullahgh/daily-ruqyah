@@ -1,0 +1,34 @@
+name: Site source probe (imagetotext.my)
+# imagetotext.my-র কোড ও OCR সেটিং নামিয়ে site-src ব্রাঞ্চে রাখে (শুধু দেখার জন্য)।
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Test image (Arabic + Bengali + English + digits)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core python3-pil
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import glob
+          def f(pat, s):
+              g = glob.glob('/usr/share/fonts/**/'+pat, recursive=True); return ImageFont.truetype(g[0], s)
+          im = Image.new('RGB',(1000,520),'white'); d = ImageDraw.Draw(im)
+          d.text((40,30),'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',font=f('NotoNaskhArabic-Regular.ttf',48),fill='black')
+          d.text((40,140),'এটি একটি বাংলা বাক্য। রুকইয়াহ ও দোয়া ১২৩',font=f('NotoSansBengali-Regular.ttf',44),fill='black')
+          d.text((40,260),'This is an English line 2026 page 45',font=f('NotoSans-Regular.ttf',44),fill='black')
+          d.text((40,370),'ইমাম বলেন: ﴿ إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ ﴾ (সূরা কাওসার ১)',font=f('NotoSansBengali-Regular.ttf',40),fill='black')
+          im.save('test.png')
+          PY
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - run: node tools/site-src/probe.js test.png
+      - name: Push to site-src branch
+        run: |
+          cp test.png site-src-out/ || true
+          git config user.name site-src; git config user.email site-src@users.noreply.github.com
+          git checkout --orphan site-src && git rm -rf -q . || true
+          git add -f site-src-out && git commit -qm "imagetotext.my probe" && git push -f origin HEAD:site-src
