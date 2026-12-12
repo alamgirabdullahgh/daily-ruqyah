@@ -6,7 +6,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   process.on('unhandledRejection', e => { console.log('::error title=p2j::UNHANDLED ' + String(e && e.message || e).slice(0, 500)); process.exit(1); });
   const b = await chromium.launch(); const p = await b.newPage(); const logs = [];
   p.on('console', m => logs.push(m.text())); p.on('pageerror', e => logs.push('PAGEERR ' + e.message));
-  await p.goto('http://localhost:8099/t.pdf'); await p.goto('http://localhost:8099/data/p2j/README.md');
+  await p.goto('http://localhost:8099/data/p2j/README.md');
   const res = await p.evaluate(async () => {
     try {
       const m = await import(new URL('/data/p2j/pdf.js', location.href).href);
