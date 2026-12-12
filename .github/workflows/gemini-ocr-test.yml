@@ -1,0 +1,28 @@
+name: Gemini OCR test
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          pip install -q --break-system-packages -U gdown requests
+          python3 - <<'PY'
+          import gdown
+          fs = gdown.download_folder(url='https://drive.google.com/drive/folders/1yLgI5-pWfWFpVj9KfQoWqd4436zP0W0L', skip_download=True, quiet=True, use_cookies=False) or []
+          f = [x for x in fs if 'কবিরাজি বিদ্যা ১ম' in x.path][0]
+          gdown.download(id=f.id, output='book.pdf', quiet=True)
+          PY
+          mkdir img && pdftoppm -f 100 -l 102 -scale-to-x 1500 -scale-to-y -1 -jpeg -jpegopt quality=85 book.pdf img/p
+          python3 tools/site-src/geminitest.py img gem.json | tee summary.txt
+      - name: Push
+        run: |
+          mkdir -p out && cp gem.json summary.txt out/
+          git config user.name rt; git config user.email rt@users.noreply.github.com
+          git checkout --orphan gemini-res && git rm -rf -q . || true
+          git add -f out && git commit -qm "gemini test" && git push -f origin HEAD:gemini-res
