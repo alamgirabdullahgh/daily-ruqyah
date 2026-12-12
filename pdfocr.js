@@ -195,6 +195,7 @@
 
 
   /* ---------- শুধু PDF → JPG: লেখা বের করা নয়; ছবিগুলো ফোনে সেভ (একটা হলে JPG, বেশি হলে একটি ZIP) ---------- */
+  var lastImgs = null, lastBase = "";
   var CRCT = null;
   function crc32(u8) {
     if (!CRCT) { CRCT = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c0 = n; for (var k = 0; k < 8; k++) c0 = c0 & 1 ? 0xEDB88320 ^ (c0 >>> 1) : c0 >>> 1; CRCT[n] = c0 >>> 0; } }
@@ -219,6 +220,7 @@
     return new Blob(parts.concat(cen, [e.buffer]), { type: "application/zip" });
   }
   function saveOut(blob, name) {
+    if (!blob.type) blob = new Blob([blob], { type: /\.zip$/i.test(name) ? "application/zip" : "image/jpeg" });
     if (typeof window.__drSaveBlob === "function") return window.__drSaveBlob(blob, name);
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); return Promise.resolve();
   }
@@ -241,12 +243,15 @@
     await Promise.all([worker(), worker(), worker()]); clearInterval(tk);
     var keys = Object.keys(got).map(Number).sort(function (a, b) { return a - b; });
     var base = String(o.title).replace(/[^\p{L}\p{N} ._-]+/gu, " ").replace(/\s+/g, " ").trim() || "pdf", out = "", secs = Math.round((Date.now() - t0) / 1000);
-    if (keys.length) {
-      status("ফোনে সেভ হচ্ছে…");
-      if (keys.length === 1) { out = base + ".jpg"; await saveOut(got[keys[0]], out); }
-      else { out = base + ".zip"; await saveOut(await zipBlobs(keys.map(function (k) { return { name: "page-" + ("000" + k).slice(-3) + ".jpg", blob: got[k] }; })), out); }
+    /* এক ক্লিকে সব ছবি আলাদা আলাদা JPG হয়ে ফোনের Downloads/DailyRuqyah-এ; ZIP চাইলে পরে আলাদা বোতাম */
+    lastImgs = keys.map(function (k) { return { name: base + "-" + ("000" + k).slice(-3) + ".jpg", blob: got[k] }; }); lastBase = base;
+    var saved = 0;
+    for (var z = 0; z < lastImgs.length; z++) {
+      status("ফোনে সেভ হচ্ছে… " + bn(z + 1) + " / " + bn(lastImgs.length));
+      try { await saveOut(lastImgs[z].blob, lastImgs[z].name); saved++; } catch (e) { failMsg = failMsg || "সেভ হয়নি: " + (e && e.message || e); break; }
+      await new Promise(function (r) { setTimeout(r, 60); });
     }
-    return { img: true, err: failMsg, n: keys.length, cnt: cnt, out: out, secs: secs, stopped: run.stop };
+    return { img: true, err: failMsg, n: saved, got: keys.length, cnt: cnt, out: base, secs: secs, stopped: run.stop };
   }
 
   function pickedFiles() {
@@ -277,7 +282,7 @@
     if (meth === "img" && file && /^image\//.test(file.type || "")) { status("এটা ছবি-ই; “শুধু PDF → JPG” PDF-এর জন্য", true); return; }
     run = { stop: false };
     $(".po-bar i").style.width = "0%";
-    $(".po-go").hidden = true; $(".po-stop").hidden = false; $(".po-open").hidden = true; $(".po-reset").hidden = true;
+    $(".po-go").hidden = true; $(".po-stop").hidden = false; $(".po-open").hidden = true; $(".po-zip").hidden = true; lastImgs = null; $(".po-reset").hidden = true;
     var keep = plug("OfflineAudio");
     function awake(on, t) { try { keep && keep.prebuild({ on: on, text: t || "PDF থেকে নোট তৈরি হচ্ছে" }); } catch (e) {} }
     var wl = null; try { navigator.wakeLock && navigator.wakeLock.request("screen").then(function (l) { wl = l; }, function () {}); } catch (e) {}
@@ -313,9 +318,10 @@
     }).then(function (j) { return j.meth === "img" ? imgJob(j) : ocrJob(j); }).then(function (r) {
       var m = Math.floor(r.secs / 60), sc = r.secs % 60;
       if (r.img) {
-        if (r.n && r.n === r.cnt) { $(".po-bar i").style.width = "100%"; status("✅ " + bn(r.n) + "টি ছবি সেভ হয়েছে — ফাইল: “" + r.out + "” (" + bn(m) + " মি " + bn(sc) + " সে)। ফোনের Downloads ফোল্ডারে দেখুন"); }
-        else if (r.n) status("⚠ " + bn(r.n) + "/" + bn(r.cnt) + "টি ছবি সেভ হয়েছে — “" + r.out + "”" + (r.err ? "। " + r.err : "। থামানো হয়েছে"), !!r.err);
+        if (r.n && r.n === r.cnt) { $(".po-bar i").style.width = "100%"; status("✅ " + bn(r.n) + "টি ছবি আলাদা আলাদা JPG হয়ে সেভ হয়েছে (" + bn(m) + " মি " + bn(sc) + " সে)। ফোনের Downloads › DailyRuqyah ফোল্ডারে দেখুন"); }
+        else if (r.n) status("⚠ " + bn(r.n) + "/" + bn(r.cnt) + "টি ছবি সেভ হয়েছে" + (r.err ? "। " + r.err : "। থামানো হয়েছে"), !!r.err);
         else status("⚠ " + (r.err || "কোনো ছবি হয়নি"), true);
+        $(".po-zip").hidden = !(lastImgs && lastImgs.length > 1);
         return;
       }
       if (r.fin) { $(".po-bar i").style.width = "100%"; status("✅ শেষ — “" + r.title + "” নামে নোটে সেভ হয়েছে (" + bn(r.cnt) + " পৃষ্ঠা, " + bn(m) + " মি " + bn(sc) + " সে" + (r.conv ? "; ছবি তৈরি শেষ " + bn(r.conv) + " সে-তে" : "") + ")"); }
@@ -345,7 +351,7 @@
       '<label>পদ্ধতি</label><select class="po-meth"><option value="jpg">PDF → JPG → টেক্সট (নোটে)</option><option value="img">শুধু PDF → JPG (ছবি সেভ, টেক্সট নয়)</option></select></div>' +
       '<div class="po-bar"><i></i></div><div class="po-st"></div>' +
       '<button type="button" class="po-go">▶ শুরু করুন</button><button type="button" class="po-stop" hidden>⏹ থামান ও এ পর্যন্ত সেভ করুন</button>' +
-      '<button type="button" class="po-open" hidden>📝 নোটটি খুলুন</button><button type="button" class="po-reset">🔄 রিসেট (নতুন করে শুরু)</button>' +
+      '<button type="button" class="po-open" hidden>📝 নোটটি খুলুন</button><button type="button" class="po-zip" hidden>🗜 ZIP বানিয়েও সেভ করুন</button><button type="button" class="po-reset">🔄 রিসেট (নতুন করে শুরু)</button>' +
       '</div>';
     $(".po-pick").onclick = function () { $(".po-file").click(); };
     $(".po-file").onchange = function () { var f = pickedFiles(); $(".po-fn").textContent = f.length > 1 ? bn(f.length) + "টি ছবি (নামের ক্রমে পৃষ্ঠা)" : (f[0] ? f[0].name : ""); };
@@ -356,7 +362,12 @@
     $(".po-reset").onclick = function () {
       if (run) return;
       $(".po-url").value = ""; $(".po-file").value = ""; $(".po-fn").textContent = ""; $(".po-bar i").style.width = "0%";
-      status(""); $(".po-open").hidden = true; $(".po-scope").value = "all"; $(".po-p1").value = $(".po-p2").value = ""; $(".po-meth").value = "jpg"; scopeUi();
+      status(""); $(".po-open").hidden = true; $(".po-zip").hidden = true; lastImgs = null; $(".po-scope").value = "all"; $(".po-p1").value = $(".po-p2").value = ""; $(".po-meth").value = "jpg"; scopeUi();
+    };
+    $(".po-zip").onclick = async function () {
+      if (!lastImgs || !lastImgs.length || run) return; var b = this; b.disabled = true; status("ZIP বানানো হচ্ছে…");
+      try { var nm = lastBase + ".zip"; await saveOut(await zipBlobs(lastImgs), nm); status("✅ ZIP সেভ হয়েছে — “" + nm + "” (Downloads › DailyRuqyah)"); } catch (e) { status("⚠ ZIP হয়নি: " + (e && e.message || e), true); }
+      b.disabled = false;
     };
     $(".po-go").onclick = start;
     $(".po-stop").onclick = function () { if (run) { run.stop = true; status("থামানো হচ্ছে…"); } };
