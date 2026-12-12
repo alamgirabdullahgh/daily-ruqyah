@@ -1,11 +1,11 @@
 /* Daily Ruqyah — PDF থেকে নোট (OCR)। সাইডবার › "PDF থেকে নোট (OCR)"।
    লিংক (Google Drive বা যেকোনো ওয়েবসাইট) বা ফোনের PDF → পৃষ্ঠা ধরে ছবি → অনলাইন OCR (imagetotext.my) → বইয়ের নামে নোট (Daily Note)।
-   লাইব্রেরি প্রথমবার ব্যবহারে নেট থেকে আসে (pdf.js 3.11.174)। লিংক নামানো অ্যাপে নেটিভ PdfFetch প্লাগিন দিয়ে (CORS বাধা এড়াতে)। */
+   লাইব্রেরি অ্যাপের ভেতরে (data/lib, pdf.js 3.11.174), নেট লাগে না। লিংক নামানো অ্যাপে নেটিভ PdfFetch প্লাগিন দিয়ে (CORS বাধা এড়াতে)। */
 (function () {
   "use strict";
-  var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-  var PDFW = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  var PDFLIB = "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";
+  var PDFJS = new URL("data/lib/pdf.min.js?v=1", document.baseURI).href; /* অ্যাপের ভেতরের কপি (pdf.js 3.11.174), নেট লাগে না */
+  var PDFW = new URL("data/lib/pdf.worker.min.js?v=1", document.baseURI).href;
+  var PDFLIB = new URL("data/lib/pdf-lib.min.js?v=1", document.baseURI).href;
   var box = null, run = null;
 
   function $(s) { return box.querySelector(s); }
@@ -253,7 +253,10 @@
     }).catch(function (e) { status("⚠ " + (e && e.message || e), true); }).then(finish);
   }
 
-  function show() { build(); }
+  /* পাতা খোলার সময়ই পেছনে pdf.js লোড (শুরু চাপার আগে তৈরি); ছবি-রূপান্তরের কোডও আগাম আনা */
+  var warmed = false;
+  function warm() { if (warmed) return; warmed = true; try { if (!window.pdfjsLib) loadScript(PDFJS).catch(function () {}); import(new URL("data/p2j/pdf.js", document.baseURI).href).catch(function () {}); } catch (e) {} }
+  function show() { build(); warm(); }
   function build() {
     if (box) return;
     box = document.getElementById("drPdfOcr"); if (!box) return;
