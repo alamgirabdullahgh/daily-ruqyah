@@ -1,0 +1,57 @@
+name: Web OCR (pdf2jpg.online -> imagetotext.my)
+
+# PDF -> pdf2jpg.online -> JPG -> পৃষ্ঠার ক্রমে imagetotext.my -> output/<বইয়ের নাম>.txt
+# ফলাফল ফোনে নামিয়ে অ্যাপের Daily Note › Import text files দিয়ে ঢোকান (ফাইলের নামই নোটের শিরোনাম)।
+on:
+  workflow_dispatch:
+    inputs:
+      pdf_url:
+        description: 'PDF-এর লিংক (Google Drive বা সরাসরি লিংক)'
+        required: true
+      name:
+        description: 'বইয়ের নাম (নোটের শিরোনাম হবে)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Install
+        run: |
+          pip install -q --break-system-packages -U gdown
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Get PDF
+        env: { PDF_URL: '${{ github.event.inputs.pdf_url }}' }
+        run: |
+          mkdir -p work-pdf
+          if echo "$PDF_URL" | grep -q "drive.google.com"; then
+            FID=$(echo "$PDF_URL" | sed -n 's|.*/d/\([^/?]*\).*|\1|p')
+            [ -z "$FID" ] && FID=$(echo "$PDF_URL" | sed -n 's|.*[?&]id=\([^&]*\).*|\1|p')
+            gdown --id "$FID" -O work-pdf/book.pdf
+          else
+            curl -fL --retry 3 -o work-pdf/book.pdf "$PDF_URL"
+          fi
+          ls -l work-pdf
+      - name: Run
+        env: { NAME: '${{ github.event.inputs.name }}' }
+        run: node tools/web-ocr/run.js work-pdf/book.pdf "$NAME"
+      - name: Upload debug (স্ক্রিনশট, লগ)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: web-ocr-debug, path: work-web/, if-no-files-found: ignore }
+      - name: Commit result
+        if: success()
+        run: |
+          git config user.name "web-ocr"; git config user.email "web-ocr@users.noreply.github.com"
+          git add output/*.txt
+          git commit -m "web-ocr: ${{ github.event.inputs.name }}" || exit 0
+          git pull --rebase -q || true
+          git push
