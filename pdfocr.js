@@ -127,9 +127,22 @@
       var d = await window.PDFLib.PDFDocument.create(), cp = await d.copyPages(srcDoc, [n - 1]); d.addPage(cp[0]);
       return await d.saveAsBase64();
     }
+    /* pdf2jpg.online-এর হুবহু রূপান্তর-কোড (data/p2j): পৃষ্ঠা → JPG (150 DPI, মান ০.৮), তারপর সাইটের মতোই OCR-এ */
+    var rawFile = null, p2j = null;
+    async function siteJpg(n) {
+      if (!o.raw) return "";
+      if (!p2j) p2j = import(new URL("data/p2j/pdf.js", document.baseURI).href);
+      var m = await p2j; if (!rawFile) rawFile = new File([o.raw], "book.pdf", { type: "application/pdf" });
+      var pages = await m.convertPdf(rawFile, { dpi: 150, quality: 0.8, range: String(n) });
+      if (!pages || !pages[0]) return "";
+      return await new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result)); }; fr.onerror = no; fr.readAsDataURL(pages[0].blob); });
+    }
     async function one(n) {
       try {
         var pg = await pdf.getPage(n), t = useLayer ? await textLayer(pg) : "";
+        if (!t) {
+          try { var sj = await rl(function () { return siteJpg(n); }); if (sj) { rendCnt++; barUp(); t = await onl(sj, n); } } catch (e) { if (run.stop) throw e; t = ""; }
+        }
         if (!t) {
           try { var pb = await rl(function () { return pagePdf(n); }); if (pb) t = await onl(pb, n, "pdf"); } catch (e) { if (run.stop) throw e; t = ""; }
         }
