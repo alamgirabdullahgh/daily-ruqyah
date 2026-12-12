@@ -1,0 +1,19 @@
+.po-root{position:fixed;inset:0;z-index:9500;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.po-root[hidden]{display:none}
+.po-top{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--primary);color:#fff;font-size:17px}
+.po-back{border:0;background:transparent;color:#fff;font-size:24px;padding:0 6px;cursor:pointer}
+.po-body{flex:1;overflow:auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom,0px))}
+.po-card{background:var(--card-bg);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:14px;box-shadow:var(--shadow-card)}
+.po-card label{display:block;margin:12px 0 5px;font-size:13.5px;font-weight:700;color:var(--text-sub)}
+.po-card input[type=url],.po-card input[type=text],.po-card select{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg);color:var(--text-main);font:inherit;font-size:15px}
+.po-or{text-align:center;color:var(--text-muted);margin:10px 0 4px;font-size:13px}
+.po-card button{width:100%;margin-top:10px;padding:12px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--primary-light);color:var(--primary);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.po-card button.po-go{background:var(--primary);color:#fff;border-color:var(--primary);margin-top:16px}
+.po-card button.po-stop{background:var(--danger-light);color:var(--danger);border-color:var(--danger)}
+.po-card button[hidden]{display:none}
+.po-fn{font-size:12.5px;color:var(--text-muted);margin-top:4px;word-break:break-all}
+.po-bar{height:8px;border-radius:6px;background:var(--border-light);margin-top:14px;overflow:hidden}
+.po-bar i{display:block;height:100%;width:0;background:var(--primary);transition:width .3s}
+.po-st{margin-top:8px;font-size:14px;color:var(--text-main);line-height:1.6}
+.po-st.err{color:var(--danger)}
+.po-hint{font-size:12.5px;color:var(--text-muted);line-height:1.7;margin:14px 0 0}

@@ -33,6 +33,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AudioAlarmPlugin.class);
         registerPlugin(WidgetPlugin.class);
         registerPlugin(OfflineAudioPlugin.class);
+        registerPlugin(PdfFetchPlugin.class);
         super.onCreate(savedInstanceState);
         try {
             WebView w = getBridge().getWebView();

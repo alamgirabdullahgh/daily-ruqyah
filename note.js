@@ -507,6 +507,19 @@
   document.addEventListener("visibilitychange", function () { if (document.hidden) flush(); });
 
   window.DRNOTE = {
+    /* অন্য ফিচার (PDF OCR) থেকে নোট বানানো/হালনাগাদ: put({id?,title,text,ocr?}) → Promise<id>; findOcr(title) → অসমাপ্ত OCR-নোটের মেটা */
+    put: function (o) {
+      var now = Date.now();
+      return (o.id ? getMeta(o.id) : Promise.resolve(null)).then(function (m) {
+        m = m || { id: o.id || nid(), created: now, sep: 1 };
+        m.updated = now; m.t = o.title || m.t || ""; if (o.ocr) m.ocr = o.ocr;
+        return putNote(m, o.text || "").then(function () { return m.id; });
+      });
+    },
+    getText: function (id) { return getBody(id); },
+    findOcr: function (title) {
+      return rawMeta().then(function (r) { return r.filter(function (m) { return !m.trash && m.ocr && m.t === title; }).sort(function (a, b) { return b.updated - a.updated; })[0] || null; });
+    },
     show: function (id) { if (id) openEditor(id); else showList(); },
     leave: function () { lock(false); return flush(); }
   };
