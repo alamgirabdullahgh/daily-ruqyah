@@ -1,0 +1,8 @@
+OK https://imagetotext.my/styles.css?v=51d8afcb -> imagetotext.my/styles.css
+OK https://imagetotext.my/ -> imagetotext.my/index.html
+OK https://imagetotext.my/script.js?v=291fa158 -> imagetotext.my/script.js
+SKIP blob:https://imagetotext.my/af7d2454-fa39-475f-a1b2-901efb197dc1
+OK https://imagetotext.my/api/ocr.php?op=status&action=check_task_status&file_id=1797091273898976759&filename=1797091273898976759_4414cb6e29ec_t.png -> imagetotext.my/api/ocr.php
+OK https://imagetotext.my/api/ocr.php?op=status&action=check_task_status&file_id=1797091273898976759&filename=1797091273898976759_4414cb6e29ec_t.png -> imagetotext.my/api/ocr.php
+OK https://imagetotext.my/api/ocr.php?op=status&action=check_task_status&file_id=1797091273898976759&filename=1797091273898976759_4414cb6e29ec_t.png -> imagetotext.my/api/ocr.php
+OK https://imagetotext.my/api/ocr.php?op=status&action=check_task_status&file_id=1797091273898976759&filename=1797091273898976759_4414cb6e29ec_t.png -> imagetotext.my/api/ocr.php
