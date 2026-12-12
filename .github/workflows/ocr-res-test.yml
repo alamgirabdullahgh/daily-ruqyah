@@ -16,15 +16,13 @@ jobs:
           f = [x for x in fs if 'কবিরাজি বিদ্যা ১ম' in x.path][0]
           gdown.download(id=f.id, output='book.pdf', quiet=True)
           PY
-          mkdir -p img && cd img
-          for w in 1000 2200 3200; do pdftoppm -f 100 -l 105 -scale-to-x $w -scale-to-y -1 -jpeg -jpegopt quality=92 ../book.pdf w${w}_p; done
-          pdftoppm -f 100 -l 105 -scale-to-x 2200 -scale-to-y -1 -png ../book.pdf png2200_p
-          pdfimages -list -f 100 -l 100 ../book.pdf | head -5 > ../imginfo.txt; cat ../imginfo.txt
-          cd ..
+          mkdir -p full && pdftoppm -f 100 -l 101 -scale-to-x 2200 -scale-to-y -1 -jpeg -jpegopt quality=92 book.pdf full/w2200_p
+          pip install -q --break-system-packages pillow numpy
+          python3 tools/site-src/linesplit.py full img
           python3 tools/site-src/restest.py img res0.json | tee summary.txt
       - name: Push
         run: |
-          mkdir -p out && cp res0.json res0_raw.json summary.txt imginfo.txt out/
+          mkdir -p out && cp res0.json summary.txt out/
           git config user.name rt; git config user.email rt@users.noreply.github.com
           git checkout --orphan ocr-res && git rm -rf -q . || true
           git add -f out && git commit -qm "res test" && git push -f origin HEAD:ocr-res

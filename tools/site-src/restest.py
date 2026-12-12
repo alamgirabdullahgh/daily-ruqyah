@@ -38,6 +38,6 @@ json.dump(RAW, open(sys.argv[2].replace('.json','_raw.json'), 'w', encoding='utf
 def cnt(t, rx): return len(re.findall(rx, t))
 rows = {}
 for k, t in out.items():
-    tag = k.split('_')[0] + os.environ.get('TAGSUF',''); r = rows.setdefault(tag, [0, 0, 0, 0])
+    tag = '_'.join(k.split('_')[:2]).split('_L')[0] + os.environ.get('TAGSUF',''); r = rows.setdefault(tag, [0, 0, 0, 0])
     r[0] += cnt(t, r'[A-Za-z]'); r[1] += cnt(t, r'[\u0600-\u06FF]'); r[2] += cnt(t, r'[\u0980-\u09FF]'); r[3] += 1
 for tag, r in sorted(rows.items()): print(tag, 'pages', r[3], 'latin', r[0], 'arabic', r[1], 'bengali', r[2])
