@@ -3,7 +3,8 @@ name: Site vs App OCR flow test (imagetotext.my)
 on:
   workflow_dispatch:
     inputs:
-      page: { description: 'পৃষ্ঠা নম্বর', required: false, default: '17' }
+      page: { description: 'PDF-এর পৃষ্ঠা নম্বর', required: false, default: '26' }
+      burst: { description: 'একসাথে-পাঠানো পরীক্ষাও (true/false)', required: false, default: 'false' }
 permissions: { contents: write }
 jobs:
   t:
@@ -26,9 +27,9 @@ jobs:
           PY
           pdfinfo book.pdf | head -20
       - name: Make variants of one page
-        env: { PG: '${{ github.event.inputs.page }}' }
+        env: { PG: '${{ github.event.inputs.page }}', BURST: '${{ github.event.inputs.burst }}' }
         run: |
-          PG=${PG:-17}
+          PG=${PG:-26}
           mkdir -p var burst
           pdfinfo -f $PG -l $PG book.pdf | grep "Page.*size"
           # ১) আসল স্ক্যান-ছবি (PDF-এর ভেতরের বাইট), ২) PDF-এর একক পৃষ্ঠা
@@ -49,7 +50,7 @@ jobs:
               Image.open(src).convert('RGB').save(name, 'JPEG', quality=q); os.remove(src)
           render(PG, appsize(PG), 'var/v2_app_like_jpeg85.jpg', 85)
           render(PG, 2200, 'var/v3_2200_jpeg92.jpg', 92)
-          for pg in range(10, 30): render(str(pg), appsize(str(pg)), 'burst/b%02d.jpg' % pg, 85)
+          [render(str(pg), appsize(str(pg)), 'burst/b%02d.jpg' % pg, 85) for pg in range(10, 30)] if os.environ.get('BURST') == 'true' else None
           PY
           ls -l var burst | head -40
       - name: API flow (app-like) — variants
@@ -58,16 +59,19 @@ jobs:
         run: node tools/site-src/cmp.js var browser.json | tee browser.txt
       - name: Text layer check
         run: |
-          for p in 10 17 18 19; do echo "== পৃষ্ঠা $p: pdftotext অক্ষর সংখ্যা"; pdftotext -f $p -l $p -layout book.pdf - | tr -d '[:space:]' | wc -c; done
-          echo "-- পৃষ্ঠা ১৭ লুকানো লেখা (প্রথম ২৫০ অক্ষর):"; pdftotext -f 17 -l 17 book.pdf - | head -c 600
-          pdffonts -f 17 -l 17 book.pdf | head -8
+          for p in 17 26; do echo "== পৃষ্ঠা $p: pdftotext অক্ষর সংখ্যা"; pdftotext -f $p -l $p -layout book.pdf - | tr -d '[:space:]' | wc -c; done
+          echo "-- পৃষ্ঠা ১৭ লুকানো লেখা (প্রথম ২৫০ অক্ষর):"; pdftotext -f 26 -l 26 book.pdf - | head -c 600
       - name: Burst sequential (ground truth)
+        if: ${{ github.event.inputs.burst == 'true' }}
         run: python3 tools/site-src/cmp.py burst burst_seq.json seq | tee burst_seq.txt
       - name: Burst — separate sessions, all parallel
+        if: ${{ github.event.inputs.burst == 'true' }}
         run: python3 tools/site-src/cmp.py burst burst_par.json parallel | tee burst_par.txt
       - name: Burst — ONE shared session, all parallel (অ্যাপের মতো)
+        if: ${{ github.event.inputs.burst == 'true' }}
         run: python3 tools/site-src/cmp.py burst burst_shared.json shared | tee burst_shared.txt
       - name: Burst — ONE shared session, 5 at a time (সাইটের মতো)
+        if: ${{ github.event.inputs.burst == 'true' }}
         run: python3 tools/site-src/cmp.py burst burst_shared5.json shared5 | tee burst_shared5.txt
       - name: Summary + push
         run: |
@@ -78,10 +82,11 @@ jobs:
           for k in sorted(set(a) | set(b)):
               ta = (a.get(k) or {}).get('text', ''); tb = (b.get(k) or {}).get('text', '')
               print('==', k); print(' API    :', c(ta), '| mode', (a.get(k) or {}).get('mode')); print(' BROWSER:', c(tb))
-              print(' API first   :', ta[:160].replace('\n', ' / ')); print(' BROWSER first:', tb[:160].replace('\n', ' / '))
-          import difflib
-          seq = json.load(open('burst_seq.json', encoding='utf8'))
-          for n in ('burst_seq', 'burst_par', 'burst_shared', 'burst_shared5'):
+              print(' API TEXT:', ta[:700].replace('\n', ' / ')); print(' BROWSER TEXT:', tb[:700].replace('\n', ' / '))
+          import difflib, os
+          seq = json.load(open('burst_seq.json', encoding='utf8')) if os.path.exists('burst_seq.json') else {}
+          import os
+          for n in [x for x in ('burst_seq', 'burst_par', 'burst_shared', 'burst_shared5') if os.path.exists(x + '.json')]:
               d = json.load(open(n + '.json', encoding='utf8')); same = diff = empty = 0; bad = []
               for k, v in d.items():
                   t = v['text']; g = seq[k]['text']
@@ -91,7 +96,7 @@ jobs:
                   else: diff += 1; bad.append('%s=%.2f' % (k, r))
               print('##', n, 'পৃষ্ঠা', len(d), '| সিকোয়েন্সের সাথে মেলে', same, '| মেলে না', diff, '| ফাঁকা', empty, '|', ' '.join(bad[:10]))
           PY
-          mkdir -p out && cp summary.txt api.json browser.json burst_*.json out/
+          mkdir -p out && cp summary.txt api.json browser.json out/; cp burst_*.json out/ 2>/dev/null || true
           git config user.name cmp; git config user.email cmp@users.noreply.github.com
           git checkout --orphan cmp-res && git rm -rf -q . || true
           git add -f out && git commit -qm "site vs app test" && git push -f origin HEAD:cmp-res
