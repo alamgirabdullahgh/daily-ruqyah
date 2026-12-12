@@ -1,0 +1,45 @@
+name: pdf2jpg.online probe
+# pdf2jpg.online-এর কোড নামায় ও আসল রূপান্তরের JPG-র মাপ/মান দেখে, সেই JPG imagetotext.my-তে পাঠিয়ে ফল রাখে (ব্রাঞ্চ p2j-res)।
+on:
+  workflow_dispatch:
+    inputs:
+      page: { description: 'PDF-এর পৃষ্ঠা', required: false, default: '26' }
+permissions: { contents: write }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Tools + PDF
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils imagemagick
+          pip install -q --break-system-packages -U gdown requests pillow
+          npm i --no-save playwright && npx playwright install --with-deps chromium
+          python3 - <<'PY'
+          import gdown
+          fs = gdown.download_folder(url='https://drive.google.com/drive/folders/1yLgI5-pWfWFpVj9KfQoWqd4436zP0W0L', skip_download=True, quiet=True, use_cookies=False) or []
+          f = [x for x in fs if 'কবিরাজি বিদ্যা ১ম' in x.path][0]
+          gdown.download(id=f.id, output='book.pdf', quiet=True)
+          PY
+      - name: pdf2jpg.online conversion
+        env: { PG: '${{ github.event.inputs.page }}' }
+        run: |
+          PG=${PG:-26}; pdfseparate -f $PG -l $PG book.pdf one.pdf 2>/dev/null || pdfseparate -f $PG -l $PG book.pdf one%d.pdf; [ -f one.pdf ] || mv one$PG.pdf one.pdf
+          mkdir -p res; node tools/site-src/p2j.js one.pdf res
+          for f in res/jpg/*; do identify "$f"; done | tee res/identify.txt
+          identify -format '%f quality=%Q\n' res/jpg/* | tee -a res/identify.txt
+          echo "--- app-like (pdfocr.js: ≤1500px→scale≤2.5, JPEG 85)"; pdftoppm -f $PG -l $PG -scale-to-x 1488 -scale-to-y -1 -jpeg -jpegopt quality=85 book.pdf res/applike; identify res/applike* | tee -a res/identify.txt
+          echo "--- scale hits in site code"; grep -n -o -E ".{80}(getViewport|toBlob|toDataURL|quality)[^;]{0,80}" res/src/* | head -40 | tee res/code-hits.txt
+      - name: OCR the site's JPG
+        run: |
+          mkdir -p ocr; cp res/jpg/*.jp*g ocr/ 2>/dev/null || true; python3 tools/site-src/cmp.py ocr res/ocr.json | tee res/ocr.txt
+          python3 -c "import json;d=json.load(open('res/ocr.json',encoding='utf8'));[print(k,'\n',v['text'][:700]) for k,v in d.items()]" | tee -a res/ocr.txt
+      - name: Push
+        run: |
+          git config user.name p2j; git config user.email p2j@users.noreply.github.com
+          mkdir -p out && cp -r res/src res/*.txt res/ocr.json out/ && cp -r res/jpg out/jpg
+          git checkout --orphan p2j-res && git rm -rf -q . || true
+          git add -f out && git commit -qm "p2j probe" && git push -f origin HEAD:p2j-res
