@@ -1562,7 +1562,7 @@ window.__drQIdx=function(kind,sub){
   const go=()=>{const v=parseInt(inp.value.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)),10);if(v>=2&&v<=T.TOT+1)goTo(0,v-1);else inp.focus()};b.onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};
   g.append(i,t,inp,b);W.appendChild(g)}
  H.appendChild(W)}
-const RMODES=[["ar","আরবি"],["bn","বাংলা"],["arbn","আরবি + বাংলা"],["word","শব্দে শব্দে"]];
+const RMODES=[["ar","আরবি"],["arbn","আরবি + বাংলা"]]; /* "শুধু বাংলা" ও "শব্দে শব্দে" মোড বাদ (মালিকের নির্দেশ, ২০২৬-১২-১২); পুরনো #read/bn, #read/word লিংক আরবি + বাংলায় যায় */
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function setFs(n){n=Math.max(20,Math.min(44,n));document.documentElement.style.setProperty("--ar-size",n+"px");lsSet("drFs",String(n));return n}
@@ -1678,7 +1678,7 @@ function drShell(){
   else if(p[0]==="mushaf"&&(!p[1]||p[1]==="para"||p[1]==="sura")&&$("mpQIdx")){key="mushaf";box.hidden=true;rd.hidden=true;$("mpQIdx").hidden=false;window.__drQIdx("mushaf",p[1]);window.scrollTo(0,0)}
   else if(p[0]==="mushaf"&&$("drMushaf")){key="mushaf";box.hidden=true;rd.hidden=true;$("drMushaf").hidden=false;window.__drMushaf&&window.__drMushaf(p[1]);window.scrollTo(0,0)}
   else if(p[0]==="read"&&p[1]==="ar"){const s=+p[2]||0,T=window.__mqT;location.replace("#mushaf"+(s>=1&&s<=114&&T?"/"+(T.SST[s-1]+1>0?T.SST[s-1]:1):""));return}
-  else if(p[0]==="read"&&RMODES.some(m=>m[0]===p[1])){key="read/"+p[1];const s=+p[2]||0;box.hidden=true;rd.hidden=false;renderReader(p[1],s>=1&&s<=114?s:0);window.scrollTo(0,0)}
+  else if(p[0]==="read"&&(p[1]==="bn"||p[1]==="word"||RMODES.some(m=>m[0]===p[1]))){const pm=(p[1]==="bn"||p[1]==="word")?"arbn":p[1];key="read/"+pm;const s=+p[2]||0;box.hidden=true;rd.hidden=false;renderReader(pm,s>=1&&s<=114?s:0);window.scrollTo(0,0)}
   else{rd.hidden=true;box.hidden=false;RG++;if(p[0]==="topics"){location.replace("#home");return}else if(prev.startsWith("read/")||prev===""||prev==="home"||prev==="resp"||prev==="alarm")window.scrollTo(0,0)}
   prev=key;lastH=h;{const bk=$("drBackRow");if(bk)bk.hidden=key==="home";window.__drPlaceBack&&window.__drPlaceBack(key);window.__drNav=(window.__drNav||0)+1}document.body.classList.toggle("is-home",key==="home");{const sh=key==="home"?"":"none";["drWidget","drWBar"].forEach(i=>{const x=$(i);if(x)x.style.display=sh})}navs.forEach(a=>a.classList.toggle("on",a.dataset.nav===key))};
  window.__drSubs=[];
