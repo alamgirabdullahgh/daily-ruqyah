@@ -103,7 +103,7 @@ public class SiteOcrPlugin extends Plugin {
                     String up = pre.optString("upload_url", pre.optString("presigned_url", ""));
                     String key = pre.optString("file_key", pre.optString("key", ""));
                     if (up.isEmpty() || key.isEmpty()) throw new Exception("সাইট আপলোডের লিংক দেয়নি");
-                    String ct = pre.optString("content_type", "image/jpeg");
+                    String ct = pre.optString("content_type", name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "image/jpeg");
                     HttpURLConnection p = (HttpURLConnection) new URL(up).openConnection();
                     p.setRequestMethod("PUT");
                     p.setConnectTimeout(20000);

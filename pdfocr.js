@@ -5,6 +5,7 @@
   "use strict";
   var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
   var PDFW = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  var PDFLIB = "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";
   var box = null, run = null;
 
   function $(s) { return box.querySelector(s); }
@@ -106,20 +107,32 @@
       });
     }
     /* ব্যর্থ হলে ৩ বার চেষ্টা, তারপর ত্রুটি (অন্য কোনো দুর্বল ইঞ্জিনে নামা হয় না)। সাইট ৩ বারই ফাঁকা দিলে পৃষ্ঠা ফাঁকা ধরা হয় */
-    async function onl(du, n) {
+    async function onl(du, n, ext) {
       if (!plug("SiteOcr")) throw new Error("OCR শুধু অ্যাপে (APK) চলে");
-      var b64 = du.split(",")[1], err = null;
+      var b64 = du.indexOf(",") >= 0 ? du.split(",")[1] : du, err = null;
       for (var k = 0; k < 3 && !run.stop; k++) {
-        try { var r = await plug("SiteOcr").ocr({ b64: b64, name: "page-" + n + ".jpg" }); var t = String(r && r.text || "").trim(); if (t) return t; err = null; }
+        try { var r = await plug("SiteOcr").ocr({ b64: b64, name: "page-" + n + "." + (ext || "jpg") }); var t = String(r && r.text || "").trim(); if (t) return t; err = null; }
         catch (e) { err = e; }
         await new Promise(function (z) { setTimeout(z, 2000 * (k + 1)); });
       }
       if (err || run.stop) throw err || new Error("থামানো হয়েছে");
       return "";
     }
+    /* সাইট যেমন আসল ফাইল হুবহু পাঠায়, তেমনি প্রতিটি পৃষ্ঠার এক-পৃষ্ঠার PDF (আঁকা ছবি নয়) পাঠানো; না হলে আগের ছবি-পথ */
+    var srcDoc = null, srcTried = false;
+    async function pagePdf(n) {
+      if (!o.raw) return "";
+      if (!srcTried) { srcTried = true; try { if (!window.PDFLib) await loadScript(PDFLIB); srcDoc = await window.PDFLib.PDFDocument.load(o.raw, { ignoreEncryption: true }); } catch (e) { srcDoc = null; } }
+      if (!srcDoc) return "";
+      var d = await window.PDFLib.PDFDocument.create(), cp = await d.copyPages(srcDoc, [n - 1]); d.addPage(cp[0]);
+      return await d.saveAsBase64();
+    }
     async function one(n) {
       try {
         var pg = await pdf.getPage(n), t = useLayer ? await textLayer(pg) : "";
+        if (!t) {
+          try { var pb = await rl(function () { return pagePdf(n); }); if (pb) t = await onl(pb, n, "pdf"); } catch (e) { if (run.stop) throw e; t = ""; }
+        }
         if (!t) {
           var du = await rl(async function () { var c0 = await renderCanvas(pg); var u = c0.toDataURL("image/jpeg", 0.85); c0.width = c0.height = 0; return u; });
           rendCnt++; barUp(); t = await onl(du, n);
@@ -185,18 +198,20 @@
     awake(true);
     function finish() { awake(false); try { wl && wl.release(); } catch (e) {} run = null; $(".po-go").hidden = false; $(".po-stop").hidden = true; }
     status("প্রস্তুত হচ্ছে…");
+    var rawBuf = null;
     (isImg ? Promise.resolve({ name: cleanName(file.name.replace(/\.[a-z0-9]+$/i, "")) }) : getBytes({ url: url, file: file })).then(function (src) {
       status("লাইব্রেরি আনা হচ্ছে…");
       return Promise.all([window.pdfjsLib || isImg ? 0 : loadScript(PDFJS)]).then(function () {
         if (isImg) return imgDoc(files);
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFW;
+        try { rawBuf = src.buf.slice(0); } catch (e) { rawBuf = null; }
         return window.pdfjsLib.getDocument({ data: src.buf }).promise;
       }).then(function (pdf) {
         return pdf.getMetadata().catch(function () { return null; }).then(function (md) {
           var title = $(".po-title").value.trim() || sane(md && md.info && md.info.Title) || sane(src.name) || ("PDF " + new Date().toLocaleDateString());
           $(".po-title").value = title;
           return window.DRNOTE.findOcr(title).then(function (old) {
-            var j = { pdf: pdf, from: 1, text: title + "\n", title: title, noteId: "" };
+            var j = { pdf: pdf, raw: rawBuf, from: 1, text: title + "\n", title: title, noteId: "" };
             if (old && old.ocr && old.ocr.total === pdf.numPages && old.ocr.next > 1 && old.ocr.next <= pdf.numPages && confirm("“" + title + "” আগে পৃষ্ঠা " + bn(old.ocr.next - 1) + " পর্যন্ত হয়েছিল। সেখান থেকে চালিয়ে যাবেন? (না চাপলে নতুন করে শুরু)")) {
               j.noteId = old.id; j.from = old.ocr.next;
               return window.DRNOTE.getText(old.id).then(function (t) { j.text = t || j.text; return j; });
