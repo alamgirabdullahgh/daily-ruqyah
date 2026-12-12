@@ -1336,3 +1336,15 @@ body.is-home .drq-support.drq-hero::before,.drq-support.drq-hero::before{content
 .rs-we{font-size:11px;direction:ltr;opacity:.72;font-style:italic;line-height:1.35;margin-top:1px}
 .dr-ay.wordm .rs-we{font-size:11.5px;max-width:110px}
 .rs-wc.hl .rs-we{opacity:.9}
+
+/* শব্দে শব্দে ঘর: ডেইলি শিক্ষার মতো — আরবি, বাংলা অর্থ, ইংরেজি, উচ্চারণ */
+.rs-wc{display:flex;flex-direction:column;gap:1px;direction:ltr;border-bottom:4px solid var(--border);border-radius:14px;padding:8px 6px 9px;min-width:104px}
+.rs-wc .rs-wa{font-size:28px;line-height:2;display:block}
+.rs-wc .rs-wm{font-weight:600;font-size:14px;line-height:1.35;opacity:1}
+.rs-we{font-style:normal;color:var(--text-muted);font-size:12.5px;line-height:1.3;opacity:1}
+.rs-wp{color:var(--info);font-size:12.5px;line-height:1.3;margin-top:2px;padding-top:3px;border-top:1px dashed var(--border)}
+.dr-ay.wordm .rs-wc{max-width:none;padding:8px 6px 9px}
+.dr-ay.wordm .rs-wa{font-size:calc(var(--ar-size) + 2px);line-height:2}
+.dr-ay.wordm .rs-wm{font-size:14px;max-width:none}
+.dr-ay.wordm .rs-we{font-size:12.5px;max-width:none}
+.rs-wc.hl .rs-we,.rs-wc.hl .rs-wp{color:#fff}

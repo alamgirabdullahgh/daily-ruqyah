@@ -19,3 +19,5 @@ Root assignments are research data, not a fatwa/tafsir source; verify against cl
 - `quran-chunks/b/`: in 19 verses (surahs 6, 11, 15, 17, 21, 24, 29, 31, 44, 48, 114) sadhu words were made colloquial (e.g. "ইহা" to "এটা"), and in 26 verses broken characters from the source (damaged HTML entities) were repaired by hand; a derivative of a CC BY-SA 4.0 work, therefore shared under CC BY-SA 4.0 with the same attribution.
 
 - `quran-chunks/e/`: English word-by-word meanings, taken unchanged from the `bywords.translate_en` column of the same `wordbyword.db` (SadaqaWorks/Word-By-Word-Quran-Android, MIT), aligned word-for-word with the Arabic in `quran-chunks/a/` (0 mismatches, checked for all 6,236 verses).
+
+- `pron.json`: approximate Bangla pronunciation of English words (from CMUdict, BSD), copied unchanged from the owner's daily-shiksha repo; used under each word in the word-by-word view.
