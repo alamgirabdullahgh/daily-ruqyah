@@ -30,3 +30,4 @@
 .po-pg input{flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 10px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--bg);color:var(--text-main);font-size:15px;font-family:inherit}
 .po-pg .po-to{color:var(--text-muted);font-size:13px}
 .po-card button.po-reset{background:transparent;color:var(--text-sub)}
+.po-card button.po-pickdir{margin-top:8px;font-size:13.5px}
