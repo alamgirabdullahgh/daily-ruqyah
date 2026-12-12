@@ -361,6 +361,7 @@ async function saveBlob(blob,name){
  try{const id=String(Date.now()),S=3*512*1024;DRDl.begin(id,name,blob.type||"audio/mpeg");
   for(let o=0;o<blob.size;o+=S){const u8=new Uint8Array(await blob.slice(o,o+S).arrayBuffer());let b="";for(let i=0;i<u8.length;i+=8192)b+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));DRDl.chunk(id,btoa(b))}
   DRDl.end(id)}catch(e){try{DRDl.fail(String(e))}catch(x){}}}
+window.__drSaveBlob=saveBlob;
 /* অডিওর নাম: ডিফল্ট প্লেয়ারের তিন-ডট "Download" blob-এর url ধরে এখান থেকে নাম নেয়। আগে-থেকে বানানো অনেক ফাইলের মধ্যে যেটা বাজছে/ছোঁয়া হয়েছে, তারই নাম যায় */
 const AFN=new Map();
 function nameAudio(au,url,name){AFN.set(url,name);const set=()=>{window.__lastFN=name};["play","playing","pointerdown","touchstart","focus"].forEach(ev=>au.addEventListener(ev,set,{passive:true}))}
