@@ -98,7 +98,7 @@
       return window.DRNOTE.put({ id: noteId || undefined, title: title, text: text, ocr: { total: total, next: next, lang: "ara+ben+eng", done: !!done } }).then(function (id) { noteId = id; });
     }
     function flush() { while (res[nextSave] !== undefined) { text += "\n\n— পৃষ্ঠা " + bn(nextSave) + " —\n" + res[nextSave]; delete res[nextSave]; nextSave++; } }
-    var parallel = 3;
+    var parallel = 99;
     var rq = 0, rw = [];
     function rl(fn) { /* ছবি বানানো একসাথে সর্বোচ্চ ৩টা (মেমরি বাঁচাতে); পাঠানো ১০০টা একসাথে (পরীক্ষা) */
       return new Promise(function (ok, no) {
@@ -107,11 +107,18 @@
       });
     }
     /* ব্যর্থ হলে ৩ বার চেষ্টা, তারপর ত্রুটি (অন্য কোনো দুর্বল ইঞ্জিনে নামা হয় না)। সাইট ৩ বারই ফাঁকা দিলে পৃষ্ঠা ফাঁকা ধরা হয় */
+    var oq = 0, ow = [];
+    function ol(fn) { /* সাইটে OCR-এ পাঠানো একসাথে সর্বোচ্চ ৩টা; ছবি বানানো এতে আটকায় না */
+      return new Promise(function (ok, no) {
+        function go() { oq++; fn().then(ok, no).then(function () { oq--; if (ow.length) ow.shift()(); }); }
+        if (oq < 3) go(); else ow.push(go);
+      });
+    }
     async function onl(du, n, ext) {
       if (!plug("SiteOcr")) throw new Error("OCR শুধু অ্যাপে (APK) চলে");
       var b64 = du.indexOf(",") >= 0 ? du.split(",")[1] : du, err = null;
       for (var k = 0; k < 3 && !run.stop; k++) {
-        try { var r = await plug("SiteOcr").ocr({ b64: b64, name: siteName[n] && !ext ? siteName[n] : "page-" + n + "." + (ext || "jpg") }); var t = String(r && r.text || "").trim(); if (t) return t; err = null; }
+        try { var r = await ol(function () { return plug("SiteOcr").ocr({ b64: b64, name: siteName[n] && !ext ? siteName[n] : "page-" + n + "." + (ext || "jpg") }); }); var t = String(r && r.text || "").trim(); if (t) return t; err = null; }
         catch (e) { err = e; }
         await new Promise(function (z) { setTimeout(z, 2000 * (k + 1)); });
       }
