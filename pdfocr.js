@@ -259,7 +259,11 @@
     return { img: true, err: failMsg, n: saved, got: keys.length, cnt: cnt, out: base, secs: secs, stopped: run.stop };
   }
 
-  function scopeVal() { var r = box.querySelector('input[name="poScope"]:checked'); return r ? r.value : "all"; }
+  function scopeVal() {
+    var r = box.querySelector('input[name="poScope"]:checked');
+    Array.prototype.forEach.call(box.querySelectorAll(".po-rd"), function (d) { var i = d.querySelector('input[type=radio]'); d.classList.toggle("on", !!(i && i.checked)); });
+    return r ? r.value : "all";
+  }
   /* ---------- পৃষ্ঠার প্রিভিউ: একটি পৃষ্ঠা/পৃষ্ঠা-সীমায় বইয়ের ওই পৃষ্ঠা উপরে দেখায় ---------- */
   var pv = { doc: null, key: "", cur: 0, tok: 0, busy: null };
   function pvReset() { pv.doc = null; pv.key = ""; pv.cur = 0; pv.busy = null; }
@@ -442,12 +446,12 @@
       '<div class="po-opt"><label>কোন পৃষ্ঠা</label><div class="po-sc">' +
       '<div class="po-rd po-rdall"><label><input type="radio" name="poScope" value="all" checked> পুরো বই</label></div>' +
       '<div class="po-rd po-rdone"><label><input type="radio" name="poScope" value="one"> একটি পৃষ্ঠা</label><input class="po-num po-s1" type="number" inputmode="numeric" min="1" placeholder="নং"></div>' +
-      '<div class="po-rd po-rdrng"><label><input type="radio" name="poScope" value="rng"> পৃষ্ঠা</label><input class="po-num po-r1" type="number" inputmode="numeric" min="1" placeholder="শুরু"><span class="po-arw"><button type="button" class="po-ar po-arl" aria-label="আগের পৃষ্ঠা">‹</button><button type="button" class="po-ar po-arr" aria-label="পরের পৃষ্ঠা">›</button></span><input class="po-num po-r2" type="number" inputmode="numeric" min="1" placeholder="শেষ"></div>' +
+      '<div class="po-rd po-rdrng"><label><input type="radio" name="poScope" value="rng"> পৃষ্ঠা:</label><input class="po-num po-r1" type="number" inputmode="numeric" min="1" placeholder="শুরু"><span class="po-arw"><button type="button" class="po-ar po-arl" aria-label="আগের পৃষ্ঠা">‹</button><button type="button" class="po-ar po-arr" aria-label="পরের পৃষ্ঠা">›</button></span><input class="po-num po-r2" type="number" inputmode="numeric" min="1" placeholder="শেষ"></div>' +
       '</div>' +
       '<label>পদ্ধতি</label><div class="po-meth"><label class="po-rd"><input type="radio" name="poMeth" value="img"> PDF to JPG</label><label class="po-rd"><input type="radio" name="poMeth" value="jpg" checked> PDF/JPG to TEXT</label></div></div>' +
       '<div class="po-bar"><i></i></div><div class="po-st"></div>' +
-      '<button type="button" class="po-go">▶ শুরু করুন</button><button type="button" class="po-stop" hidden>⏹ থামান ও এ পর্যন্ত সেভ করুন</button>' +
-      '<button type="button" class="po-open" hidden>📝 নোটটি খুলুন</button><button type="button" class="po-zip" hidden>🗜 ZIP বানিয়েও সেভ করুন</button><button type="button" class="po-reset">🔄 রিসেট (নতুন করে শুরু)</button>' +
+      '<div class="po-act"><button type="button" class="po-go">▶ শুরু করুন</button><button type="button" class="po-stop" hidden>⏹ থামান ও এ পর্যন্ত সেভ করুন</button><button type="button" class="po-reset">🔄 রিসেট</button></div>' +
+      '<button type="button" class="po-open" hidden>📝 নোটটি খুলুন</button><button type="button" class="po-zip" hidden>🗜 ZIP বানিয়েও সেভ করুন</button>' +
       '</div>';
     $(".po-pick").onclick = function () { $(".po-file").click(); };
     function picked(inp) {
