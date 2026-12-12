@@ -226,11 +226,11 @@
     var rawBuf = null;
     (isImg ? Promise.resolve({ name: cleanName(file.name.replace(/\.[a-z0-9]+$/i, "")) }) : getBytes({ url: url, file: file })).then(function (src) {
       status("লাইব্রেরি আনা হচ্ছে…");
-      return Promise.all([window.pdfjsLib || isImg ? 0 : loadScript(PDFJS)]).then(function () {
+      return Promise.all([isImg ? 0 : lib()]).then(function () {
         if (isImg) return imgDoc(files);
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFW;
+        pdf3.GlobalWorkerOptions.workerSrc = PDFW;
         try { rawBuf = src.buf.slice(0); } catch (e) { rawBuf = null; }
-        return window.pdfjsLib.getDocument({ data: src.buf }).promise;
+        return pdf3.getDocument({ data: src.buf }).promise;
       }).then(function (pdf) {
         return pdf.getMetadata().catch(function () { return null; }).then(function (md) {
           var title = sane(md && md.info && md.info.Title) || sane(src.name) || ("PDF " + new Date().toLocaleDateString());
@@ -254,8 +254,14 @@
   }
 
   /* পাতা খোলার সময়ই পেছনে pdf.js লোড (শুরু চাপার আগে তৈরি); ছবি-রূপান্তরের কোডও আগাম আনা */
+  /* ⚠ data/p2j/pdf.js (v5) নিজেই window.pdfjsLib বসায়; তাই আমাদের pdf.js 3.11 লোড হওয়ামাত্র আলাদা চলকে (pdf3) রাখি, আর p2j তার পরে আনি */
+  var pdf3 = null, libP = null;
+  function lib() {
+    if (!libP) libP = loadScript(PDFJS).then(function () { pdf3 = window.pdfjsLib; }, function (e) { libP = null; throw e; });
+    return libP;
+  }
   var warmed = false;
-  function warm() { if (warmed) return; warmed = true; try { if (!window.pdfjsLib) loadScript(PDFJS).catch(function () {}); import(new URL("data/p2j/pdf.js", document.baseURI).href).catch(function () {}); } catch (e) {} }
+  function warm() { if (warmed) return; warmed = true; lib().then(function () { return import(new URL("data/p2j/pdf.js", document.baseURI).href); }).catch(function () {}); }
   function show() { build(); warm(); }
   function build() {
     if (box) return;
