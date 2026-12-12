@@ -1,6 +1,6 @@
 // data/p2j মডিউল আসল ব্রাউজারে চালিয়ে PDF → JPG পরীক্ষা (ফোনের আগে CI-তে)
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const root = process.cwd(); const mime = { '.js': 'text/javascript', '.html': 'text/html', '.pdf': 'application/pdf' };
+const root = process.cwd(); const mime = { '.js': 'text/javascript', '.html': 'text/html', '.pdf': 'application/pdf', '.md': 'text/plain' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'Content-Type': mime[path.extname(f)] || 'application/octet-stream' }); r.end(d); } }); }).listen(8099);
 (async () => {
   process.on('unhandledRejection', e => { console.log('::error title=p2j::UNHANDLED ' + String(e && e.message || e).slice(0, 500)); process.exit(1); });
