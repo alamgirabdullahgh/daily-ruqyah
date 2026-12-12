@@ -247,7 +247,7 @@
     }
     await Promise.all([worker(), worker(), worker()]); clearInterval(tk);
     var keys = Object.keys(got).map(Number).sort(function (a, b) { return a - b; });
-    var base = String(o.title).replace(/[^\p{L}\p{N} ._-]+/gu, " ").replace(/\s+/g, " ").trim() || "pdf", out = "", secs = Math.round((Date.now() - t0) / 1000);
+    var base = String(o.title).replace(/[^\p{L}\p{M}\p{N}\u200c\u200d ._-]+/gu, " ").replace(/\s+/g, " ").trim() || "pdf", out = "", secs = Math.round((Date.now() - t0) / 1000);
     /* এক ক্লিকে সব ছবি আলাদা আলাদা JPG হয়ে ফোনের Downloads/DailyRuqyah-এ; ZIP চাইলে পরে আলাদা বোতাম */
     lastImgs = keys.map(function (k) { return { name: base + "-" + ("000" + k).slice(-3) + ".jpg", blob: got[k] }; }); lastBase = base;
     var saved = 0;
