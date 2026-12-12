@@ -111,7 +111,7 @@
       if (!plug("SiteOcr")) throw new Error("OCR শুধু অ্যাপে (APK) চলে");
       var b64 = du.indexOf(",") >= 0 ? du.split(",")[1] : du, err = null;
       for (var k = 0; k < 3 && !run.stop; k++) {
-        try { var r = await plug("SiteOcr").ocr({ b64: b64, name: "page-" + n + "." + (ext || "jpg") }); var t = String(r && r.text || "").trim(); if (t) return t; err = null; }
+        try { var r = await plug("SiteOcr").ocr({ b64: b64, name: siteName[n] && !ext ? siteName[n] : "page-" + n + "." + (ext || "jpg") }); var t = String(r && r.text || "").trim(); if (t) return t; err = null; }
         catch (e) { err = e; }
         await new Promise(function (z) { setTimeout(z, 2000 * (k + 1)); });
       }
@@ -128,13 +128,14 @@
       return await d.saveAsBase64();
     }
     /* pdf2jpg.online-এর হুবহু রূপান্তর-কোড (data/p2j): পৃষ্ঠা → JPG (150 DPI, মান ০.৮), তারপর সাইটের মতোই OCR-এ */
-    var rawFile = null, p2j = null;
+    var rawFile = null, p2j = null, siteName = {};
     async function siteJpg(n) {
       if (!o.raw) return "";
       if (!p2j) p2j = import(new URL("data/p2j/pdf.js", document.baseURI).href);
       var m = await p2j; if (!rawFile) rawFile = new File([o.raw], "book.pdf", { type: "application/pdf" });
       var pages = await m.convertPdf(rawFile, { dpi: 150, quality: 0.8, range: String(n) });
       if (!pages || !pages[0]) return "";
+      siteName[n] = pages[0].name;
       return await new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result)); }; fr.onerror = no; fr.readAsDataURL(pages[0].blob); });
     }
     async function one(n) {
