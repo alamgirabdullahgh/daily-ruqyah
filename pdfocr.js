@@ -97,21 +97,21 @@
     function save(next, done) {
       return window.DRNOTE.put({ id: noteId || undefined, title: title, text: text, ocr: { total: total, next: next, lang: "ara+ben+eng", done: !!done } }).then(function (id) { noteId = id; });
     }
-    function flush() { while (res[nextSave] !== undefined) { text += "\n\n— পৃষ্ঠা " + bn(nextSave) + " —\n" + res[nextSave]; delete res[nextSave]; nextSave++; } }
+    function flush() { while (res[nextSave] !== undefined) { text += "\n\n" + res[nextSave]; delete res[nextSave]; nextSave++; } }
     var parallel = 99;
     var rq = 0, rw = [];
     function rl(fn) { /* ছবি বানানো একসাথে সর্বোচ্চ ৩টা (মেমরি বাঁচাতে); পাঠানো ১০০টা একসাথে (পরীক্ষা) */
       return new Promise(function (ok, no) {
         function go() { rq++; fn().then(ok, no).then(function () { rq--; if (rw.length) rw.shift()(); }); }
-        if (rq < 3) go(); else rw.push(go);
+        if (rq < 4) go(); else rw.push(go);
       });
     }
     /* ব্যর্থ হলে ৩ বার চেষ্টা, তারপর ত্রুটি (অন্য কোনো দুর্বল ইঞ্জিনে নামা হয় না)। সাইট ৩ বারই ফাঁকা দিলে পৃষ্ঠা ফাঁকা ধরা হয় */
     var oq = 0, ow = [];
-    function ol(fn) { /* সাইটে OCR-এ পাঠানো একসাথে সর্বোচ্চ ৩টা; ছবি বানানো এতে আটকায় না */
+    function ol(fn) { /* সাইটে OCR-এ পাঠানো একসাথে সর্বোচ্চ ২৪টা; ছবি বানানো এতে আটকায় না */
       return new Promise(function (ok, no) {
         function go() { oq++; fn().then(ok, no).then(function () { oq--; if (ow.length) ow.shift()(); }); }
-        if (oq < 3) go(); else ow.push(go);
+        if (oq < 24) go(); else ow.push(go);
       });
     }
     async function onl(du, n, ext) {
@@ -136,20 +136,24 @@
     }
     /* pdf2jpg.online-এর হুবহু রূপান্তর-কোড (data/p2j): পৃষ্ঠা → JPG (150 DPI, মান ০.৮), তারপর সাইটের মতোই OCR-এ */
     var rawFile = null, p2j = null, siteName = {}; var pathCnt = { site: 0, pdf: 0, canvas: 0 }, p2jErr = "";
+    var BATCH = 6, batches = {};
+    function batchOf(n) { return Math.floor((n - o.from) / BATCH); }
     async function siteJpg(n) {
       if (!o.raw) return "";
       if (!p2j) p2j = import(new URL("data/p2j/pdf.js", document.baseURI).href);
       var m = await p2j; if (!rawFile) rawFile = new File([o.raw], "book.pdf", { type: "application/pdf" });
-      var pages = await m.convertPdf(rawFile, { dpi: 150, quality: 0.8, range: String(n) });
-      if (!pages || !pages[0]) return "";
-      siteName[n] = pages[0].name;
-      return await new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result)); }; fr.onerror = no; fr.readAsDataURL(pages[0].blob); });
+      var b = batchOf(n), a0 = o.from + b * BATCH, a1 = Math.min(total, a0 + BATCH - 1);
+      if (!batches[b]) batches[b] = rl(function () { return m.convertPdf(rawFile, { dpi: 150, quality: 0.8, range: a0 + "-" + a1 }); });
+      var pages = await batches[b], pg = pages && pages[n - a0];
+      if (!pg) return "";
+      siteName[n] = pg.name;
+      return await new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result)); }; fr.onerror = no; fr.readAsDataURL(pg.blob); });
     }
     async function one(n) {
       try {
         var pg = await pdf.getPage(n), t = useLayer ? await textLayer(pg) : "";
         if (!t) {
-          try { var sj = await rl(function () { return siteJpg(n); }); if (sj) { rendCnt++; barUp(); pathCnt.site++; t = await onl(sj, n); } } catch (e) { if (run.stop) throw e; t = ""; p2jErr = p2jErr || String(e && e.message || e).slice(0, 90); }
+          try { var sj = await siteJpg(n); if (sj) { rendCnt++; barUp(); pathCnt.site++; t = await onl(sj, n); } } catch (e) { if (run.stop) throw e; t = ""; p2jErr = p2jErr || String(e && e.message || e).slice(0, 90); }
         }
         if (!t) {
           try { var pb = await rl(function () { return pagePdf(n); }); if (pb) { pathCnt.pdf++; t = await onl(pb, n, "pdf"); } } catch (e) { if (run.stop) throw e; t = ""; }
