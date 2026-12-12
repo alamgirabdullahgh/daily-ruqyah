@@ -93,7 +93,7 @@
   async function ocrJob(o) {
     var pdf = o.pdf, total = pdf.numPages, text = o.text, title = o.title, noteId = o.noteId, failMsg = "";
     var rendCnt = 0;
-    var useLayer = $(".po-layer").checked, res = {}, nextSave = o.from, doneCnt = 0, lastSaved = o.from, t0 = Date.now();
+    var useLayer = true, res = {}, nextSave = o.from, doneCnt = 0, lastSaved = o.from, t0 = Date.now();
     function save(next, done) {
       return window.DRNOTE.put({ id: noteId || undefined, title: title, text: text, ocr: { total: total, next: next, lang: "ara+ben+eng", done: !!done } }).then(function (id) { noteId = id; });
     }
@@ -233,8 +233,7 @@
         return window.pdfjsLib.getDocument({ data: src.buf }).promise;
       }).then(function (pdf) {
         return pdf.getMetadata().catch(function () { return null; }).then(function (md) {
-          var title = $(".po-title").value.trim() || sane(md && md.info && md.info.Title) || sane(src.name) || ("PDF " + new Date().toLocaleDateString());
-          $(".po-title").value = title;
+          var title = sane(md && md.info && md.info.Title) || sane(src.name) || ("PDF " + new Date().toLocaleDateString());
           return window.DRNOTE.findOcr(title).then(function (old) {
             var j = { pdf: pdf, raw: rawBuf, from: 1, text: title + "\n", title: title, noteId: "" };
             if (old && old.ocr && old.ocr.total === pdf.numPages && old.ocr.next > 1 && old.ocr.next <= pdf.numPages && confirm("“" + title + "” আগে পৃষ্ঠা " + bn(old.ocr.next - 1) + " পর্যন্ত হয়েছিল। সেখান থেকে চালিয়ে যাবেন? (না চাপলে নতুন করে শুরু)")) {
@@ -259,15 +258,13 @@
     if (box) return;
     box = document.getElementById("drPdfOcr"); if (!box) return;
     box.innerHTML = '<div class="po-card">' +
-      '<div class="po-row"><input class="po-url" type="url" inputmode="url" placeholder="লিংক দিন (Google Drive বা অন্য সাইট)" autocomplete="off"><input class="po-file" type="file" accept="application/pdf,.pdf,image/*" multiple hidden><button type="button" class="po-pick">📄 PDF বা ছবি বাছুন</button></div><div class="po-fn"></div>' +
+      '<div class="po-row"><input class="po-url" type="url" inputmode="url" placeholder="লিংক দিন" autocomplete="off"><input class="po-file" type="file" accept="application/pdf,.pdf,image/*" multiple hidden><button type="button" class="po-pick">📄 PDF বা ছবি বাছুন</button></div><div class="po-fn"></div>' +
       '<div class="po-bar"><i></i></div><div class="po-st"></div>' +
-      '<label class="po-ck"><input type="checkbox" class="po-layer" checked> PDF-এ নিজস্ব লেখা থাকলে সেটাই নাও (সবচেয়ে দ্রুত ও নির্ভুল)</label>' +
-      '<label>নোটের নাম (খালি রাখলে বইয়ের নাম নিজে থেকে বসবে)</label><input class="po-title" type="text" placeholder="স্বয়ংক্রিয়">' +
       '<button type="button" class="po-go">▶ শুরু করুন</button><button type="button" class="po-stop" hidden>⏹ থামান ও এ পর্যন্ত সেভ করুন</button>' +
       '<button type="button" class="po-open" hidden>📝 নোটটি খুলুন</button>' +
       '</div>';
     $(".po-pick").onclick = function () { $(".po-file").click(); };
-    $(".po-file").onchange = function () { var f = pickedFiles(); $(".po-fn").textContent = f.length > 1 ? bn(f.length) + "টি ছবি (নামের ক্রমে পৃষ্ঠা)" : (f[0] ? f[0].name : ""); if (f[0] && !$(".po-title").value) $(".po-title").value = sane(f[0].name.replace(/\.[a-z0-9]+$/i, "")); };
+    $(".po-file").onchange = function () { var f = pickedFiles(); $(".po-fn").textContent = f.length > 1 ? bn(f.length) + "টি ছবি (নামের ক্রমে পৃষ্ঠা)" : (f[0] ? f[0].name : ""); };
     try { localStorage.removeItem("drPoGk"); localStorage.removeItem("drPoEng"); } catch (e) {}
     $(".po-go").onclick = start;
     $(".po-stop").onclick = function () { if (run) { run.stop = true; status("থামানো হচ্ছে…"); } };
