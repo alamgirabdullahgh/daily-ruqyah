@@ -22,3 +22,11 @@
 .po-row{display:flex;gap:8px;align-items:stretch}.po-row .po-url{flex:1 1 0;min-width:0;width:0}.po-card .po-row button.po-pick{width:0;margin-top:0;padding:0 8px;white-space:nowrap;font-size:13.5px;flex:1 1 0;min-width:0}
 #drPdfOcr .po-card{margin:0}
 
+
+.po-opt{margin-top:10px}
+.po-opt label:first-child{margin-top:12px}
+.po-pg{display:flex;gap:8px;align-items:center;margin-top:8px}
+.po-pg[hidden],.po-pg .po-to[hidden],.po-pg .po-p2[hidden]{display:none}
+.po-pg input{flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 10px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--bg);color:var(--text-main);font-size:15px;font-family:inherit}
+.po-pg .po-to{color:var(--text-muted);font-size:13px}
+.po-card button.po-reset{background:transparent;color:var(--text-sub)}

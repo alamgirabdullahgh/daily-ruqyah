@@ -91,15 +91,19 @@
   }
 
   async function ocrJob(o) {
-    var pdf = o.pdf, total = pdf.numPages, text = o.text, title = o.title, noteId = o.noteId, failMsg = "";
+    var pdf = o.pdf, total = o.to || pdf.numPages, text = o.text, title = o.title, noteId = o.noteId, failMsg = "";
     var rendCnt = 0;
     var useLayer = true, res = {}, nextSave = o.from, doneCnt = 0, lastSaved = o.from, t0 = Date.now();
     function save(next, done) {
-      return window.DRNOTE.put({ id: noteId || undefined, title: title, text: text, ocr: { total: total, next: next, lang: "ara+ben+eng", done: !!done } }).then(function (id) { noteId = id; });
+      return window.DRNOTE.put({ id: noteId || undefined, title: title, text: text, ocr: o.part ? undefined : { total: total, next: next, lang: "ara+ben+eng", done: !!done } }).then(function (id) { noteId = id; });
     }
     function flush() { while (res[nextSave] !== undefined) { text += "\n\n" + res[nextSave]; delete res[nextSave]; nextSave++; } }
-    var parallel = 99, tConv = 0;
-    status("পৃষ্ঠা ০ / " + bn(total) + " — শুরু হয়েছে…");
+    var parallel = 99, tConv = 0, cnt = total - o.from + 1;
+    function tick() {
+      var el = Math.round((Date.now() - t0) / 1000), left = doneCnt ? Math.round(el / doneCnt * (cnt - doneCnt)) : 0;
+      status("পৃষ্ঠা " + bn(doneCnt) + " / " + bn(cnt) + " সম্পন্ন · " + bn(el) + " সে গেছে" + (doneCnt ? " · বাকি আনুমানিক " + bn(Math.floor(left / 60)) + " মি " + bn(left % 60) + " সে" : "") + (o.meth === "pdf" ? "" : " · ছবি তৈরি " + bn(rendCnt)) + " · পথ: " + (o.meth === "pdf" ? "সরাসরি PDF " + bn(pathCnt.pdf) : "সাইট-কোড " + bn(pathCnt.site) + ", PDF " + bn(pathCnt.pdf) + ", আঁকা " + bn(pathCnt.canvas)) + (p2jErr ? " · সাইট-কোড ত্রুটি: " + p2jErr : ""));
+    }
+    var tkr = 0;
     var rq = 0, rw = [];
     function rl(fn) { /* ছবি বানানো একসাথে সর্বোচ্চ ৩টা (v1061-এ ৫৭ সেকেন্ডের নীতি); OCR-এ পাঠানো সীমাহীন */
       return new Promise(function (ok, no) {
@@ -149,8 +153,8 @@
     async function one(n) {
       try {
         var pg = await pdf.getPage(n), t = useLayer ? await textLayer(pg) : "";
-        if (!t) {
-          try { var sj = await rl(function () { return siteJpg(n); }); if (sj) { rendCnt++; if (rendCnt === total - o.from + 1) tConv = Math.round((Date.now() - t0) / 1000); barUp(); pathCnt.site++; t = await onl(sj, n); } } catch (e) { if (run.stop) throw e; t = ""; p2jErr = p2jErr || String(e && e.message || e).slice(0, 90); }
+        if (!t && o.meth !== "pdf") {
+          try { var sj = await rl(function () { return siteJpg(n); }); if (sj) { rendCnt++; if (rendCnt === cnt) tConv = Math.round((Date.now() - t0) / 1000); barUp(); pathCnt.site++; t = await onl(sj, n); } } catch (e) { if (run.stop) throw e; t = ""; p2jErr = p2jErr || String(e && e.message || e).slice(0, 90); }
         }
         if (!t) {
           try { var pb = await rl(function () { return pagePdf(n); }); if (pb) { pathCnt.pdf++; t = await onl(pb, n, "pdf"); } } catch (e) { if (run.stop) throw e; t = ""; }
@@ -172,22 +176,21 @@
       var p = one(n).then(function (t) {
         if (t === null) { run.stop = true; inflight.delete(p); return; }
         res[n] = t; doneCnt++; flush();
-        var el = (Date.now() - t0) / 1000, left = Math.round(el / doneCnt * (total - o.from + 1 - doneCnt));
-        barUp();
-        status("পৃষ্ঠা " + bn(doneCnt + o.from - 1) + " / " + bn(total) + " সম্পন্ন · বাকি আনুমানিক " + bn(Math.floor(left / 60)) + " মি " + bn(left % 60) + " সে" + " · ছবি তৈরি " + bn(rendCnt) + " · পথ: সাইট-কোড " + bn(pathCnt.site) + ", PDF " + bn(pathCnt.pdf) + ", আঁকা " + bn(pathCnt.canvas) + (p2jErr ? " · সাইট-কোড ত্রুটি: " + p2jErr : ""));
+        barUp(); tick();
         inflight.delete(p);
         if (nextSave - lastSaved >= 3) { lastSaved = nextSave; return save(nextSave); }
       });
       inflight.add(p); return p;
     }
+    tkr = setInterval(function () { if (run && !run.stop) tick(); }, 500); tick();
     while (n <= total && !run.stop) {
       while (inflight.size >= parallel + 1) await Promise.race(Array.from(inflight));
       launch(n); n++;
     }
-    await Promise.all(Array.from(inflight)); flush();
+    await Promise.all(Array.from(inflight)); flush(); clearInterval(tkr);
     var fin = nextSave > total;
     if (noteId || nextSave > o.from) await save(nextSave, fin);
-    return { err: failMsg, noteId: noteId, fin: fin, next: nextSave, total: total, title: title, conv: tConv, secs: Math.round((Date.now() - t0) / 1000) };
+    return { err: failMsg, noteId: noteId, fin: fin, next: nextSave, total: total, cnt: cnt, part: !!o.part, title: title, conv: tConv, secs: Math.round((Date.now() - t0) / 1000) };
   }
 
   function pickedFiles() {
@@ -211,14 +214,18 @@
     if (run) return;
     var url = $(".po-url").value.trim(), files = pickedFiles(), file = files[0] || null, isImg = !!(file && /^image\//.test(file.type || ""));
     if (!url && !file) { status("লিংক দিন অথবা PDF/ছবি বাছুন", true); return; }
+    var scope = $(".po-scope").value, meth = $(".po-meth").value, q1 = parseInt($(".po-p1").value, 10), q2 = parseInt($(".po-p2").value, 10);
+    if (scope !== "all" && !(q1 >= 1)) { status("পৃষ্ঠার নম্বর দিন", true); return; }
+    if (scope === "rng" && !(q2 >= q1)) { status("শেষ পৃষ্ঠা শুরুর পৃষ্ঠার সমান বা বড় হতে হবে", true); return; }
+    if (scope === "one") q2 = q1;
     run = { stop: false };
     $(".po-bar i").style.width = "0%";
-    $(".po-go").hidden = true; $(".po-stop").hidden = false; $(".po-open").hidden = true;
+    $(".po-go").hidden = true; $(".po-stop").hidden = false; $(".po-open").hidden = true; $(".po-reset").hidden = true;
     var keep = plug("OfflineAudio");
     function awake(on, t) { try { keep && keep.prebuild({ on: on, text: t || "PDF থেকে নোট তৈরি হচ্ছে" }); } catch (e) {} }
     var wl = null; try { navigator.wakeLock && navigator.wakeLock.request("screen").then(function (l) { wl = l; }, function () {}); } catch (e) {}
     awake(true);
-    function finish() { awake(false); try { wl && wl.release(); } catch (e) {} run = null; $(".po-go").hidden = false; $(".po-stop").hidden = true; }
+    function finish() { awake(false); try { wl && wl.release(); } catch (e) {} run = null; $(".po-go").hidden = false; $(".po-stop").hidden = true; $(".po-reset").hidden = false; }
     status("প্রস্তুত হচ্ছে…");
     var rawBuf = null;
     (isImg ? Promise.resolve({ name: cleanName(file.name.replace(/\.[a-z0-9]+$/i, "")) }) : getBytes({ url: url, file: file })).then(function (src) {
@@ -232,8 +239,13 @@
         return pdf.getMetadata().catch(function () { return null; }).then(function (md) {
           var title = sane(md && md.info && md.info.Title) || sane(src.name) || ("PDF " + new Date().toLocaleDateString());
           return window.DRNOTE.findOcr(title).then(function (old) {
-            var j = { pdf: pdf, raw: rawBuf, from: 1, text: title + "\n", title: title, noteId: "" };
-            if (old && old.ocr && old.ocr.total === pdf.numPages && old.ocr.next > 1 && old.ocr.next <= pdf.numPages && confirm("“" + title + "” আগে পৃষ্ঠা " + bn(old.ocr.next - 1) + " পর্যন্ত হয়েছিল। সেখান থেকে চালিয়ে যাবেন? (না চাপলে নতুন করে শুরু)")) {
+            var part = scope !== "all";
+            if (part) {
+              if (q1 > pdf.numPages) throw new Error("এই বইয়ে মোট " + bn(pdf.numPages) + " পৃষ্ঠা; " + bn(q1) + " নম্বর পৃষ্ঠা নেই");
+              q2 = Math.min(q2, pdf.numPages); title = title + " (পৃষ্ঠা " + bn(q1) + (q2 > q1 ? "–" + bn(q2) : "") + ")";
+            }
+            var j = { pdf: pdf, raw: rawBuf, from: part ? q1 : 1, to: part ? q2 : 0, part: part, meth: meth, text: title + "\n", title: title, noteId: "" };
+            if (!part && old && old.ocr && old.ocr.total === pdf.numPages && old.ocr.next > 1 && old.ocr.next <= pdf.numPages && confirm("“" + title + "” আগে পৃষ্ঠা " + bn(old.ocr.next - 1) + " পর্যন্ত হয়েছিল। সেখান থেকে চালিয়ে যাবেন? (না চাপলে নতুন করে শুরু)")) {
               j.noteId = old.id; j.from = old.ocr.next;
               return window.DRNOTE.getText(old.id).then(function (t) { j.text = t || j.text; return j; });
             }
@@ -243,7 +255,7 @@
       });
     }).then(function (j) { return ocrJob(j); }).then(function (r) {
       var m = Math.floor(r.secs / 60), sc = r.secs % 60;
-      if (r.fin) { $(".po-bar i").style.width = "100%"; status("✅ শেষ — “" + r.title + "” নামে নোটে সেভ হয়েছে (" + bn(r.total) + " পৃষ্ঠা, " + bn(m) + " মি " + bn(sc) + " সে" + (r.conv ? "; ছবি তৈরি শেষ " + bn(r.conv) + " সে-তে" : "") + ")"); }
+      if (r.fin) { $(".po-bar i").style.width = "100%"; status("✅ শেষ — “" + r.title + "” নামে নোটে সেভ হয়েছে (" + bn(r.cnt) + " পৃষ্ঠা, " + bn(m) + " মি " + bn(sc) + " সে" + (r.conv ? "; ছবি তৈরি শেষ " + bn(r.conv) + " সে-তে" : "") + ")"); }
       else if (r.err) status("⚠ থেমে গেছে — " + r.err + "। পৃষ্ঠা " + bn(r.next - 1) + " পর্যন্ত হয়েছে; একটু পরে আবার শুরু করুন।", true);
       else status("থামানো হয়েছে — পৃষ্ঠা " + bn(r.next - 1) + " পর্যন্ত নোটে সেভ আছে। একই নাম ও লিংক দিয়ে আবার শুরু করলে বাকি থেকে চলবে।");
       $(".po-open").hidden = !r.noteId; $(".po-open").onclick = function () { location.hash = "#note/" + r.noteId; };
@@ -265,13 +277,24 @@
     box = document.getElementById("drPdfOcr"); if (!box) return;
     box.innerHTML = '<div class="po-card">' +
       '<div class="po-row"><input class="po-url" type="url" inputmode="url" placeholder="লিংক দিন" autocomplete="off"><input class="po-file" type="file" accept="application/pdf,.pdf,image/*" multiple hidden><button type="button" class="po-pick">📄 PDF বা ছবি বাছুন</button></div><div class="po-fn"></div>' +
+      '<div class="po-opt"><label>কোন পৃষ্ঠা</label><select class="po-scope"><option value="all">পুরো বই</option><option value="one">একটি পৃষ্ঠা</option><option value="rng">পৃষ্ঠা থেকে পৃষ্ঠা</option></select>' +
+      '<div class="po-pg" hidden><input class="po-p1" type="number" inputmode="numeric" min="1" placeholder="যে পৃষ্ঠা"><span class="po-to">থেকে</span><input class="po-p2" type="number" inputmode="numeric" min="1" placeholder="শেষ পৃষ্ঠা"></div>' +
+      '<label>পদ্ধতি</label><select class="po-meth"><option value="jpg">PDF → JPG → টেক্সট</option><option value="pdf">PDF → টেক্সট (সরাসরি, ছবি ছাড়া)</option></select></div>' +
       '<div class="po-bar"><i></i></div><div class="po-st"></div>' +
       '<button type="button" class="po-go">▶ শুরু করুন</button><button type="button" class="po-stop" hidden>⏹ থামান ও এ পর্যন্ত সেভ করুন</button>' +
-      '<button type="button" class="po-open" hidden>📝 নোটটি খুলুন</button>' +
+      '<button type="button" class="po-open" hidden>📝 নোটটি খুলুন</button><button type="button" class="po-reset">🔄 রিসেট (নতুন করে শুরু)</button>' +
       '</div>';
     $(".po-pick").onclick = function () { $(".po-file").click(); };
     $(".po-file").onchange = function () { var f = pickedFiles(); $(".po-fn").textContent = f.length > 1 ? bn(f.length) + "টি ছবি (নামের ক্রমে পৃষ্ঠা)" : (f[0] ? f[0].name : ""); };
     try { localStorage.removeItem("drPoGk"); localStorage.removeItem("drPoEng"); } catch (e) {}
+    function scopeUi() { var v = $(".po-scope").value; $(".po-pg").hidden = v === "all"; $(".po-p2").hidden = $(".po-to").hidden = v !== "rng"; $(".po-p1").placeholder = v === "rng" ? "শুরুর পৃষ্ঠা" : "যে পৃষ্ঠা"; }
+    $(".po-scope").onchange = scopeUi; scopeUi();
+    /* রিসেট: লিংক, বাছাই-করা ফাইল, অগ্রগতি, ফল সব সাফ; চলার সময় নয় */
+    $(".po-reset").onclick = function () {
+      if (run) return;
+      $(".po-url").value = ""; $(".po-file").value = ""; $(".po-fn").textContent = ""; $(".po-bar i").style.width = "0%";
+      status(""); $(".po-open").hidden = true; $(".po-scope").value = "all"; $(".po-p1").value = $(".po-p2").value = ""; $(".po-meth").value = "jpg"; scopeUi();
+    };
     $(".po-go").onclick = start;
     $(".po-stop").onclick = function () { if (run) { run.stop = true; status("থামানো হচ্ছে…"); } };
   }
