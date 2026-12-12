@@ -133,7 +133,7 @@
               text += "\n\n— পৃষ্ঠা " + bn(n) + " —\n" + String(r.data.text || "").trim();
             });
           }).catch(function (e) {
-            text += "\n\n— পৃষ্ঠা " + n + " —\n[OCR হয়নি: " + (e && e.message || e) + "]";
+            text += "\n\n— পৃষ্ঠা " + bn(n) + " —\n[OCR হয়নি: " + (e && e.message || e) + "]";
           }).then(function () { return (n % 3 === 0 ? save(n + 1) : Promise.resolve()); }).then(function () { return page(n + 1); });
         }
         return page(j.from).then(function (n) {
