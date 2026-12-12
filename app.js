@@ -1525,6 +1525,42 @@ if(!dlDone)setTimeout(async()=>{try{if(navigator.connection&&navigator.connectio
 // ---------- সাইডবার, পেজ-রুট ও সম্পূর্ণ কুরআন রিডার ----------
 const SBN="আল-ফাতিহা,আল-বাকারা,আলে ইমরান,আন-নিসা,আল-মায়িদা,আল-আনআম,আল-আরাফ,আল-আনফাল,আত-তাওবা,ইউনুস,হূদ,ইউসুফ,আর-রাদ,ইবরাহীম,আল-হিজর,আন-নাহল,আল-ইসরা,আল-কাহফ,মারইয়াম,ত্বা-হা,আল-আম্বিয়া,আল-হজ্জ,আল-মুমিনূন,আন-নূর,আল-ফুরকান,আশ-শুআরা,আন-নামল,আল-কাসাস,আল-আনকাবূত,আর-রূম,লুকমান,আস-সাজদা,আল-আহযাব,সাবা,ফাতির,ইয়াসীন,আস-সাফফাত,সোয়াদ,আয-যুমার,গাফির,ফুসসিলাত,আশ-শূরা,আয-যুখরুফ,আদ-দুখান,আল-জাসিয়া,আল-আহকাফ,মুহাম্মাদ,আল-ফাতহ,আল-হুজুরাত,ক্বাফ,আয-যারিয়াত,আত-তূর,আন-নাজম,আল-ক্বামার,আর-রহমান,আল-ওয়াকিয়া,আল-হাদীদ,আল-মুজাদালা,আল-হাশর,আল-মুমতাহিনা,আস-সফ,আল-জুমুআ,আল-মুনাফিকূন,আত-তাগাবুন,আত-তালাক,আত-তাহরীম,আল-মুলক,আল-কলম,আল-হাক্কাহ,আল-মাআরিজ,নূহ,আল-জিন,আল-মুযযাম্মিল,আল-মুদ্দাসসির,আল-কিয়ামাহ,আদ-দাহর,আল-মুরসালাত,আন-নাবা,আন-নাযিআত,আবাসা,আত-তাকভীর,আল-ইনফিতার,আল-মুতাফফিফীন,আল-ইনশিকাক,আল-বুরূজ,আত-তারিক,আল-আলা,আল-গাশিয়াহ,আল-ফাজর,আল-বালাদ,আশ-শামস,আল-লাইল,আদ-দুহা,আল-ইনশিরাহ,আত-তীন,আল-আলাক,আল-কদর,আল-বাইয়্যিনাহ,আয-যিলযাল,আল-আদিয়াত,আল-কারিআহ,আত-তাকাসুর,আল-আসর,আল-হুমাযাহ,আল-ফীল,কুরাইশ,আল-মাউন,আল-কাওসার,আল-কাফিরূন,আন-নাসর,আল-লাহাব,আল-ইখলাস,আল-ফালাক,আন-নাস".split(",");
 const AC="7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6".split(",").map(Number);
+/* ১৫ লাইনের কুরআন: সূরা/পারা সূচি (মাসনুন রুকইয়াহ থেকে) */
+/* সূরার নামের বাংলা অর্থ (উৎস: quran-json, CC-BY-4.0) ও প্রতিটি পারার প্রথম সূরা:আয়াত */
+const SMN=["সূচনা","বকনা-বাছুর","ইমরানের পরিবার","নারী","খাদ্য পরিবেশিত টেবিল","গৃহপালিত পশু","উচু স্থান","যুদ্ধ-লব্ধ ধনসম্পদ","অনুশোচনা","নবী ইউনুস","নবী হুদ","নবী ইউসুফ","বজ্রপাত","নবী ইবরাহীম","পাথুরে পাহাড়","মৌমাছি","ইহুদি জাতি","গুহা","মারইয়াম (ঈসা নবীর মা)","ত়া হা","নবীগণ","হ়াজ্জ","বিশ্বাসী","আলো","মানদণ্ড","কবি","পিঁপড়া","কাহিনি","মাকড়শা","রোমান জাতি","এক জ্ঞানী ব্যাক্তি","সিজদা","জোট","রানী সাবা/শেবা","আদি স্রষ্টা","ইয়াসীন","সারিবদ্ধভাবে দাঁড়ানো","আরবি বর্ণ সাদ","দলবদ্ধ জনতা","ক্ষমাকারী","সুস্পষ্ট বিবরণ","পরামর্শ","সোনাদানা","ধোঁয়া","নতজানু","বালুর পাহাড়","নবী মুহাম্মদ","বিজয়","আবাস","কাফ","বিক্ষেপকারী বাতাস","পাহাড়","তারা","চাঁদ","পরম করুণাময়","নিশ্চিত ঘটনা","লোহা","অনুযোগকারিণী","সমাবেশ","নারী, যাকে পরীক্ষা করা হবে","সারিবদ্ধ সৈন্যদল","সম্মেলন/শুক্রবার","ভণ্ড বিশ্বাসী","মোহ অপসারণ","তালাক","নিষিদ্ধকরণ","সার্বভৌম কর্তৃত্ব","কলম","নিশ্চিত সত্য","উন্নয়নের সোপান","নবী নূহ","জিন সম্প্রদায়","বস্ত্রাচ্ছাদনকারী","পোশাক পরিহিত","পুনরুত্থান","মানবজাতি","প্রেরিত পুরুষ","মহাসংবাদ","প্রচেষ্টাকারী","সে ভ্রু কুঁচকালো","অন্ধকারাচ্ছন্ন","বিদীর্ণ করা","প্রতারণা করা","খণ্ড-বিখণ্ডকরণ","নক্ষত্রপুঞ্জ","রাতের আগন্তুক","সর্বোন্নত","বিহ্বলকর ঘটনা","ভোরবেলা","নগর","সূর্য","রাত","পূর্বাহ্নের সুর্যকিরণ","বক্ষ প্রশস্তকরণ","ডুমুর","রক্তপিণ্ড","মহিমান্বিত","প্রমাণ","ভূমিকম্প","অভিযানকারী","মহাসংকট","প্রাচুর্যের প্রতিযোগিতা","সময়","পরনিন্দাকারী","হাতি","কুরাইশ গোত্র","সাহায্য সহায়তা","কাউসার/প্রাচুর্য","অবিশ্বাসী","সাহায্য","খেজুরের পাকানো (রশি)","আন্তরিকতা","নিশিভোর","মানুষ জাতি"];
+const JAY="1:1,2:142,2:253,3:92,4:24,4:148,5:83,6:111,7:88,8:41,9:94,11:6,12:53,15:2,17:1,18:75,21:1,23:1,25:21,27:60,29:45,33:31,36:22,39:32,41:47,46:1,51:31,58:1,67:1,78:1".split(",").map(x=>x.split(":").map(Number));
+window.__drQIdx=function(kind,sub){
+ const H=$("mpQIdx");if(!H)return;H.innerHTML="";const T=window.__mqT,mush=kind==="mushaf";
+ const pgOf=s=>T?T.SST[s-1]:1;
+ const goTo=(s,p,a)=>{location.hash=mush?"#mushaf/"+p:"#read/arbn/"+s+(a>1?"/"+a:"")},base=mush?"#mushaf/":"#read/arbn/";
+ const ago=t=>{t=+t;if(!t)return"";const m=Math.floor((Date.now()-t)/6e4);if(m<1)return" · এইমাত্র";if(m<60)return" · "+bn2(m)+" মিনিট আগে";const h=Math.floor(m/60);if(h<24)return" · "+bn2(h)+" ঘণ্টা আগে";return" · "+bn2(Math.floor(h/24))+" দিন আগে"};
+ const W=el("div","qi"),hd=el("div","qi-h");
+ if(sub)hd.append(el("b",null,sub==="para"?"পারা সূচি":"সূরা সূচি"));else hd.append(el("b",null,"আল-কুরআনুল কারীম"),el("small",null,mush?"১৫ লাইনের হাফিজি কুরআন":"আরবি ও বাংলা অর্থসহ কুরআন"));W.appendChild(hd);
+ const row=(ic,t,sub,fn,badge,cls)=>{const r=el("button","qi-r"+(cls?" "+cls:""));r.type="button";const i=el("i",null,ic);if(badge)i.appendChild(el("em",null,bn2(badge)));const d=el("span","qi-t");d.appendChild(el("b",null,t));if(sub)d.appendChild(el("small",null,sub));r.append(i,d);r.onclick=fn;return r};
+ if(mush&&!T){W.appendChild(el("div","rs-info","মুসহাফ লোড হচ্ছে… একটু পরে আবার খুলুন"));H.appendChild(W);return}
+ /* সূচি: আলাদা পুরো পর্দায়, এক সারিতে দুটো (বাঁয়ে ১, ডানে ২) */
+ if(sub){
+  const card=(n,name,isAr,info,fn)=>{const r=el("button","qc");r.type="button";const b=el("b",isAr?"qc-ar":null,name);if(isAr){b.lang="ar";b.dir="rtl"}r.append(el("i",null,bn2(n)),b);if(info)r.append(el("small",null,info));r.onclick=fn;return r};
+  const grid=el("div","qg");
+  if(sub==="para"){for(let j=1;j<=30&&T;j++){const pg=T.JST[j-1],[s,a]=JAY[j-1];grid.appendChild(card(j,T.JN[j-1],true,mush?"পৃ. "+bn2(pg+1):"",()=>goTo(s,pg,a)))}W.appendChild(grid)}
+  else{const f=document.createElement("input");f.className="dr-find";f.type="search";f.placeholder="সূরার নাম বা নম্বর লিখে খুঁজুন";f.autocomplete="off";W.append(f,grid);
+   const draw=()=>{const q=f.value.trim().replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)),qa=nz(q),qb=fb(q);grid.innerHTML="";let c=0;
+    SBN.forEach((n,i)=>{if(q&&!(String(i+1)===q||(qa&&nz(SN[i]).includes(qa))||(/[ঀ-৿]/.test(q)&&(fb(n).includes(qb)||fb(SMN[i]).includes(qb)))))return;c++;
+     grid.appendChild(card(i+1,n,false,mush?"পৃ. "+bn2(pgOf(i+1)+1):"",()=>goTo(i+1,pgOf(i+1))))});
+    if(!c)grid.appendChild(el("div","rs-info","কোনো সূরা পাওয়া যায়নি"))};f.oninput=draw;draw()}
+  H.appendChild(W);return}
+ /* পুনরায় শুরু (রিজিউম) */
+ if(mush){const pg=+lsGet("mq-pg","0");if(pg>=1&&pg<=T.TOT)W.appendChild(row("📖","পুনরায় শুরু করুন","পারা "+bn2(T.juz(pg))+" · পৃষ্ঠা "+bn2(pg+1)+" · সূরা "+SBN[T.hsur(pg)-1]+ago(lsGet("mq-pgt","0")),()=>goTo(0,pg),0,"hi"));
+  const bm=+lsGet("mq-bm","0");if(bm>=1)W.appendChild(row("🔖","বুকমার্ক","পৃষ্ঠা "+bn2(bm+1)+" · সূরা "+SBN[T.hsur(bm)-1],()=>goTo(0,bm)))}
+ else{const last=+lsGet("drLast","0");if(last>=1&&last<=114)W.appendChild(row("📖","পুনরায় শুরু করুন","সূরা "+SBN[last-1]+ago(lsGet("drLastT","0")),()=>goTo(last,0),0,"hi"))}
+ W.appendChild(row("☰","পারা সূচি","৩০টি পারা থেকে বেছে নিন",()=>{location.hash=base+"para"},30));
+ W.appendChild(row("☰","সূরা সূচি","১১৪টি সূরা থেকে বেছে নিন",()=>{location.hash=base+"sura"},114));
+ /* পৃষ্ঠা নম্বরে যান (১৫ লাইন) */
+ if(mush){const g=el("div","qi-r qi-go"),i=el("i",null,"📄"),t=el("span","qi-t");t.append(el("b",null,"পৃষ্ঠা নম্বরে যান"),el("small",null,"২ থেকে "+bn2(T.TOT+1)));
+  const inp=document.createElement("input");inp.type="text";inp.inputMode="numeric";inp.className="qi-pn";inp.setAttribute("aria-label","পৃষ্ঠা নম্বর");const b=el("button","qi-gb","যান");b.type="button";
+  const go=()=>{const v=parseInt(inp.value.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)),10);if(v>=2&&v<=T.TOT+1)goTo(0,v-1);else inp.focus()};b.onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};
+  g.append(i,t,inp,b);W.appendChild(g)}
+ H.appendChild(W)}
 const RMODES=[["ar","আরবি"],["bn","বাংলা"],["arbn","আরবি + বাংলা"],["word","শব্দে শব্দে"]];
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -1620,6 +1656,7 @@ function drShell(){
  let lastH="home";
  const route=()=>{open(false);const h=(location.hash||"#home").replace(/^#/,""),p=h.split("/");{const rb=$("rsBox"),hd=window.__drHold;window.__drHold=false;if(rb){if(hd)rb.classList.add("dr-tonly");else{if(rb.classList.contains("dr-tonly")){const ro=$("rsOut"),ri=$("rsInfo");if(ro)ro.innerHTML="";if(ri)ri.textContent=""}rb.classList.remove("dr-tonly","dr-topic")}}}
   document.querySelectorAll("audio").forEach(a=>{try{a.pause()}catch(e){}});
+  {const mf0=$("drMushaf"),qi0=$("mpQIdx");if(mf0)mf0.hidden=true;if(qi0)qi0.hidden=true;if(!(p[0]==="mushaf"&&/^\d+$/.test(p[1]||""))){document.body.classList.remove("mq-fs");window.__mqStop&&window.__mqStop()}}
   const al=$("drAlarm");if(al)al.hidden=true;const nt=$("drNote");if(nt)nt.hidden=true;if(p[0]!=="note"&&window.DRNOTE)DRNOTE.leave();const bd=$("drBadha");if(bd)bd.hidden=true;const hm=$("drHome");if(hm)hm.hidden=true;const ln=$("drLanding");if(ln)ln.hidden=true;const sy=$("drSym");if(sy)sy.hidden=true;const ax=$("drAxes");if(ax)ax.hidden=true;const sx=$("drSys");if(sx)sx.hidden=true;
   if(p[0]==="timewidget"){window.DRALARM&&DRALARM.openWidget();location.hash="#"+lastH;return}
   let key="search";
@@ -1636,6 +1673,9 @@ function drShell(){
   else if(p[0]==="badha"&&bd){key="badha";box.hidden=true;rd.hidden=true;bd.hidden=false;window.__drBadha&&window.__drBadha(p[1]||"");window.scrollTo(0,0)}
   else if(p[0]==="note"&&nt){key="note";box.hidden=true;rd.hidden=true;nt.hidden=false;window.DRNOTE&&DRNOTE.show(p[1]);window.scrollTo(0,0)}
    else if(p[0]==="alarm"&&al){key="alarm";box.hidden=true;rd.hidden=true;al.hidden=false;window.DRALARM&&DRALARM.show();window.scrollTo(0,0)}
+  else if(p[0]==="mushaf"&&(!p[1]||p[1]==="para"||p[1]==="sura")&&$("mpQIdx")){key="mushaf";box.hidden=true;rd.hidden=true;$("mpQIdx").hidden=false;window.__drQIdx("mushaf",p[1]);window.scrollTo(0,0)}
+  else if(p[0]==="mushaf"&&$("drMushaf")){key="mushaf";box.hidden=true;rd.hidden=true;$("drMushaf").hidden=false;window.__drMushaf&&window.__drMushaf(p[1]);window.scrollTo(0,0)}
+  else if(p[0]==="read"&&p[1]==="ar"){const s=+p[2]||0,T=window.__mqT;location.replace("#mushaf"+(s>=1&&s<=114&&T?"/"+(T.SST[s-1]+1>0?T.SST[s-1]:1):""));return}
   else if(p[0]==="read"&&RMODES.some(m=>m[0]===p[1])){key="read/"+p[1];const s=+p[2]||0;box.hidden=true;rd.hidden=false;renderReader(p[1],s>=1&&s<=114?s:0);window.scrollTo(0,0)}
   else{rd.hidden=true;box.hidden=false;RG++;if(p[0]==="topics"){location.replace("#home");return}else if(prev.startsWith("read/")||prev===""||prev==="home"||prev==="resp"||prev==="alarm")window.scrollTo(0,0)}
   prev=key;lastH=h;{const bk=$("drBackRow");if(bk)bk.hidden=key==="home";window.__drPlaceBack&&window.__drPlaceBack(key);window.__drNav=(window.__drNav||0)+1}document.body.classList.toggle("is-home",key==="home");{const sh=key==="home"?"":"none";["drWidget","drWBar"].forEach(i=>{const x=$(i);if(x)x.style.display=sh})}navs.forEach(a=>a.classList.toggle("on",a.dataset.nav===key))};

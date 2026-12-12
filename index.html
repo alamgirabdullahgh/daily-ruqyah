@@ -17,6 +17,7 @@
 <script>document.documentElement.classList.add("dr-boot");setTimeout(function(){document.documentElement.classList.remove("dr-boot")},3500)</script>
 <link rel="stylesheet" href="style.css?v=167">
 <link rel="stylesheet" href="note.css?v=5">
+<link rel="stylesheet" href="mushaf.css?v=2">
 </head>
 <body class="is-home dr-cust">
 <header class="dr-top" id="drHero">
@@ -33,6 +34,7 @@
  <div class="dr-off" id="drOff"><div class="off-t">অফলাইন অডিও: যাচাই হচ্ছে…</div><div class="off-b"><i class="off-f"></i></div></div>
  <a class="dr-nav" href="#badha" data-nav="badha" data-lock><i>🔓</i><span class="nv"><b>বাধা দূর করার রুকইয়াহ</b><small>সব ধরনের বাধার আলামত, ১১ দিনের আমল</small></span><u aria-hidden="true">›</u></a>
  <div class="dr-side-sec">কুরআন</div>
+ <a class="dr-nav" href="#mushaf" data-nav="mushaf"><i class="ar">١٥</i><span class="nv"><b>১৫ লাইনের কুরআন</b><small>হাফেজি মুসহাফ, পাতা উল্টে পড়ুন</small></span><u aria-hidden="true">›</u></a>
  <a class="dr-nav" href="#read/arbn" data-nav="read/arbn"><i class="ar">عب</i><span class="nv"><b>সম্পূর্ণ কুরআন</b><small>আরবি ও বাংলা অনুবাদসহ</small></span><u aria-hidden="true">›</u></a>
  <div class="dr-side-sec">নোট</div>
  <a class="dr-nav" href="#note" data-nav="note"><i>📝</i><span class="nv"><b>Daily Note</b><small>সীমাহীন নোট, ফোনেই জমা থাকে</small></span><u aria-hidden="true">›</u></a>
@@ -53,6 +55,8 @@
 <div class="rs-box" id="drSym" hidden>
 <div id="za"><h2>লক্ষণ ভিত্তিক রোগ নির্ণয়</h2><div id="zd"></div><div id="zt"></div></div>
 </div>
+<div class="rs-box" id="drMushaf" hidden></div>
+<div class="rs-box" id="mpQIdx" hidden></div>
 <div class="rs-box" id="drAxes" hidden><div id="axBody" class="ax-root"></div></div>
 <div class="rs-box" id="rsBox" hidden>
  <div class="dr-prin" id="drPrin" style="margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--primary-light,#e6efe9);border-right:5px solid var(--accent);border-left:5px solid var(--accent);text-align:center"><div style="font-weight:800;font-size:17px;color:var(--accent);margin-bottom:6px">গবেষণার মৌলিক নীতিমালা</div><div style="font-size:15px;line-height:1.8;color:var(--text-main);text-align:left"><b style="color:var(--primary)">মৌলিক নীতি ১:</b> সমস্যা সম্পর্কিত সবগুলো আয়াত বের করা → সেখান থেকে মৌলিক আয়াত বের করা → সেটা থেকে মৌলিক অংশ বের করা।<br><b style="color:var(--primary)">মৌলিক নীতি ২:</b> আয়াতগুলো সাতটি অক্ষে ভাগ করা থাকবে।</div></div>
@@ -77,7 +81,8 @@
 <script defer src="symptom.js?v=17"></script>
 <script defer src="axes.js?v=83"></script>
 <script defer src="data/search-resolve.js?v=1"></script>
-<script defer src="app.js?v=179"></script>
+<script defer src="mushaf.js?v=1"></script>
+<script defer src="app.js?v=180"></script>
 <script defer src="alarm.js?v=24"></script>
 <script defer src="note.js?v=5"></script>
 <script defer src="badha.enc.js?v=4"></script>
