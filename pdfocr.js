@@ -92,7 +92,7 @@
 
   async function ocrJob(o) {
     var pdf = o.pdf, total = pdf.numPages, T = window.Tesseract, sched = null, text = o.text, title = o.title, noteId = o.noteId, langs = o.lang;
-    var online = o.engine === "online" && plug("SiteOcr"), fbW = null, onFail = 0, rendCnt = 0;
+    var online = o.engine === "online" && plug("SiteOcr"), gem = o.engine === "gemini" ? o.gkey : "", fbW = null, onFail = 0, rendCnt = 0;
     var useLayer = $(".po-layer").checked, res = {}, nextSave = o.from, doneCnt = 0, lastSaved = o.from, t0 = Date.now();
     async function mk(list) {
       if (sched) await sched.terminate();
@@ -102,11 +102,11 @@
       return n;
     }
     function save(next, done) {
-      return window.DRNOTE.put({ id: noteId || undefined, title: title, text: text, ocr: { total: total, next: next, lang: (langs === "auto" || online) ? "ara+ben+eng" : langs, done: !!done } }).then(function (id) { noteId = id; });
+      return window.DRNOTE.put({ id: noteId || undefined, title: title, text: text, ocr: { total: total, next: next, lang: (langs === "auto" || online || gem) ? "ara+ben+eng" : langs, done: !!done } }).then(function (id) { noteId = id; });
     }
     function flush() { while (res[nextSave] !== undefined) { text += "\n\n— পৃষ্ঠা " + bn(nextSave) + " —\n" + res[nextSave]; delete res[nextSave]; nextSave++; } }
-    var nW = 0, det = null, autoDone = langs !== "auto" || !!online;
-    if (online) nW = 99; else if (autoDone) nW = await mk(langs.split("+"));
+    var nW = 0, det = null, autoDone = langs !== "auto" || !!online || !!gem;
+    if (online) nW = 99; else if (gem) nW = 4; else if (autoDone) nW = await mk(langs.split("+"));
     /* অনলাইন ব্যর্থ হলে ফোনের OCR (আরবি+বাংলা+ইংরেজি একসাথে) */
     function localFb(cv) {
       if (!fbW) fbW = (async function () { status("অনলাইন OCR ব্যর্থ — ফোনের OCR-এ ফিরছি…"); if (!T) { await loadScript(TESS); T = window.Tesseract; } return T.createWorker(["ara", "ben", "eng"]); })();
@@ -118,6 +118,31 @@
         function go() { rq++; fn().then(ok, no).then(function () { rq--; if (rw.length) rw.shift()(); }); }
         if (rq < 3) go(); else rw.push(go);
       });
+    }
+    /* Gemini দৃষ্টি-OCR: আরবি হরকতসহ, বাংলা ও ইংরেজি মেশানো পৃষ্ঠাও ঠিক পড়ে। নিজের API কী; ৪২৯/সার্ভার-ব্যস্ততায় অপেক্ষা করে আবার চেষ্টা */
+    var GM = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"], gmI = 0, gmUntil = 0;
+    var GP = "এই পৃষ্ঠার ছবির সব লেখা হুবহু লেখায় তোলো (OCR)। আরবি অংশ হরকতসহ আরবি হরফেই লেখো, বাংলা বাংলায়, ইংরেজি ইংরেজিতে। কোনো ব্যাখ্যা, অনুবাদ বা সংশোধন যোগ কোরো না, মার্কডাউন (** ইত্যাদি) ব্যবহার কোরো না; পৃষ্ঠার ক্রম ও লাইন যেমন আছে তেমন রাখো। পৃষ্ঠায় লেখা না থাকলে কিছুই লিখো না।";
+    function fatal(m) { var e = new Error(m); e.fatal = true; return e; }
+    async function gm(du, n) {
+      var b64 = du.split(",")[1];
+      for (var k = 0; k < 7 && !run.stop; k++) {
+        var w = gmUntil - Date.now(); if (w > 0) await new Promise(function (z) { setTimeout(z, w); });
+        try {
+          var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + GM[gmI] + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": gem },
+            body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: b64 } }, { text: GP }] }], generationConfig: { temperature: 0, maxOutputTokens: 8192 } }) });
+          if (r.status === 200) {
+            var j = await r.json(), ps = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+            var t = ps.map(function (x) { return x.text || ""; }).join("").replace(/^```[a-z]*\n?|\n?```$/g, "").replace(/\*\*/g, "").trim();
+            if (t) return t;
+            break; /* ফাঁকা (যেমন নিরাপত্তা-ফিল্টার) — নিচে অন্য ইঞ্জিনে */
+          }
+          if (r.status === 404 && gmI < GM.length - 1) { gmI++; continue; }
+          if (r.status === 400 || r.status === 401 || r.status === 403) throw fatal("Gemini কী কাজ করছে না (ভুল কী, বা এই কীতে Gemini চালু নেই)। কী ঠিক আছে কি না দেখুন।");
+          gmUntil = Date.now() + Math.min(60000, 4000 * Math.pow(2, k)); /* ৪২৯ বা সার্ভার-ব্যস্ত: সবাই একসাথে থামে */
+          if (r.status === 429) status("Gemini-র ফ্রি সীমা ছুঁয়েছে — একটু থেমে আবার চলবে…");
+        } catch (e) { if (e && e.fatal) throw e; gmUntil = Date.now() + 3000 * (k + 1); }
+      }
+      return plug("SiteOcr") ? onl(du, n) : localFb(du);
     }
     async function onl(du, n) {
       var b64 = du.split(",")[1];
@@ -132,6 +157,7 @@
       try {
         var pg = await pdf.getPage(n), t = useLayer ? await textLayer(pg) : "";
         if (!t) {
+          if (gem) { var gu = await rl(async function () { var c1 = await renderCanvas(pg); var u1 = c1.toDataURL("image/jpeg", 0.85); c1.width = c1.height = 0; return u1; }); t = await gm(gu, n); pg.cleanup(); return t; }
           if (online) { var du = await rl(async function () { var c0 = await renderCanvas(pg); var u = c0.toDataURL("image/jpeg", 0.85); c0.width = c0.height = 0; return u; }); rendCnt++; barUp(); t = await onl(du, n); pg.cleanup(); return t; }
           var cv = await renderCanvas(pg);
           if (!sched && !det) { /* স্বয়ংক্রিয় ভাষা: প্রথম OCR-পৃষ্ঠা তিন ভাষায় পড়ে ভাষা ঠিক করা */
@@ -152,7 +178,7 @@
           cv.width = cv.height = 0;
         }
         pg.cleanup(); return t;
-      } catch (e) { return "[OCR হয়নি: " + (e && e.message || e) + "]"; }
+      } catch (e) { if (e && e.fatal) throw e; return "[OCR হয়নি: " + (e && e.message || e) + "]"; }
     }
     /* প্রথম OCR-পৃষ্ঠা আগে একা চলে (স্বয়ংক্রিয় ভাষার জন্য), বাকি একসাথে কয়েকটা */
     var inflight = new Set(), n = o.from;
@@ -203,9 +229,10 @@
   }
   function start() {
     if (run) return;
-    var url = $(".po-url").value.trim(), files = pickedFiles(), file = files[0] || null, lang = "auto", engine = $(".po-eng").value, isImg = !!(file && /^image\//.test(file.type || ""));
+    var url = $(".po-url").value.trim(), files = pickedFiles(), file = files[0] || null, lang = "auto", engine = $(".po-eng").value, gkey = ($(".po-gk").value || "").trim(), isImg = !!(file && /^image\//.test(file.type || ""));
     if (engine === "online" && !plug("SiteOcr")) { engine = "local"; status("অনলাইন OCR শুধু অ্যাপে (APK) চলে; এখন ফোনের OCR দিয়ে চলছে…"); }
     if (!url && !file) { status("লিংক দিন অথবা PDF/ছবি বাছুন", true); return; }
+    if (engine === "gemini") { if (!gkey) { status("Gemini API কী বসান (aistudio.google.com থেকে বিনামূল্যে পাওয়া যায়)", true); return; } try { localStorage.setItem("drPoGk", gkey); } catch (e) {} }
     run = { stop: false };
     $(".po-bar i").style.width = "0%";
     $(".po-go").hidden = true; $(".po-stop").hidden = false; $(".po-open").hidden = true;
@@ -226,7 +253,7 @@
           var title = $(".po-title").value.trim() || sane(md && md.info && md.info.Title) || sane(src.name) || ("PDF " + new Date().toLocaleDateString());
           $(".po-title").value = title;
           return window.DRNOTE.findOcr(title).then(function (old) {
-            var j = { pdf: pdf, from: 1, text: title + "\n", lang: lang, title: title, noteId: "", engine: engine };
+            var j = { pdf: pdf, from: 1, text: title + "\n", lang: lang, title: title, noteId: "", engine: engine, gkey: gkey };
             if (old && old.ocr && old.ocr.total === pdf.numPages && old.ocr.next > 1 && old.ocr.next <= pdf.numPages && confirm("“" + title + "” আগে পৃষ্ঠা " + bn(old.ocr.next - 1) + " পর্যন্ত হয়েছিল। সেখান থেকে চালিয়ে যাবেন? (না চাপলে নতুন করে শুরু)")) {
               j.noteId = old.id; j.from = old.ocr.next; j.lang = old.ocr.lang || lang;
               return window.DRNOTE.getText(old.id).then(function (t) { j.text = t || j.text; return j; });
@@ -250,7 +277,7 @@
     box.innerHTML = '<div class="po-card">' +
       '<div class="po-row"><input class="po-url" type="url" inputmode="url" placeholder="লিংক দিন (Google Drive বা অন্য সাইট)" autocomplete="off"><input class="po-file" type="file" accept="application/pdf,.pdf,image/*" multiple hidden><button type="button" class="po-pick">📄 PDF বা ছবি বাছুন</button></div><div class="po-fn"></div>' +
       '<div class="po-bar"><i></i></div><div class="po-st"></div>' +
-      '<label>OCR ইঞ্জিন</label><select class="po-eng"><option value="local">ফোনে (Tesseract) — কিছু বাইরে যায় না</option><option value="online">অনলাইন (imagetotext.my) — আরবি+বাংলা মেশানো ভালো পড়ে</option></select>' +
+      '<label>OCR ইঞ্জিন</label><select class="po-eng"><option value="local">ফোনে (Tesseract) — কিছু বাইরে যায় না</option><option value="online">অনলাইন (imagetotext.my) — আরবি+বাংলা মেশানো ভালো পড়ে</option><option value="gemini">Gemini — আরবি হরকতসহ সবচেয়ে নিখুঁত (নিজের API কী লাগে)</option></select><input class="po-gk" type="password" placeholder="Gemini API কী (aistudio.google.com — ফ্রি)" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>' +
       '<label class="po-ck"><input type="checkbox" class="po-layer" checked> PDF-এ নিজস্ব লেখা থাকলে সেটাই নাও (সবচেয়ে দ্রুত ও নির্ভুল)</label>' +
       '<label>নোটের নাম (খালি রাখলে বইয়ের নাম নিজে থেকে বসবে)</label><input class="po-title" type="text" placeholder="স্বয়ংক্রিয়">' +
       '<button type="button" class="po-go">▶ শুরু করুন</button><button type="button" class="po-stop" hidden>⏹ থামান ও এ পর্যন্ত সেভ করুন</button>' +
@@ -259,7 +286,10 @@
     $(".po-pick").onclick = function () { $(".po-file").click(); };
     $(".po-file").onchange = function () { var f = pickedFiles(); $(".po-fn").textContent = f.length > 1 ? bn(f.length) + "টি ছবি (নামের ক্রমে পৃষ্ঠা)" : (f[0] ? f[0].name : ""); if (f[0] && !$(".po-title").value) $(".po-title").value = sane(f[0].name.replace(/\.[a-z0-9]+$/i, "")); };
     try { $(".po-eng").value = localStorage.getItem("drPoEng") || "local"; } catch (e) {}
-    $(".po-eng").onchange = function () { try { localStorage.setItem("drPoEng", this.value); } catch (e) {} };
+    function gkShow() { $(".po-gk").hidden = $(".po-eng").value !== "gemini"; }
+    try { $(".po-gk").value = localStorage.getItem("drPoGk") || ""; } catch (e) {}
+    $(".po-eng").onchange = function () { try { localStorage.setItem("drPoEng", this.value); } catch (e) {} gkShow(); };
+    gkShow();
     $(".po-go").onclick = start;
     $(".po-stop").onclick = function () { if (run) { run.stop = true; status("থামানো হচ্ছে…"); } };
   }
