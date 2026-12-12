@@ -54,12 +54,13 @@ jobs:
               if any(k in p for k in sk): print('skip (বাদ)', p); continue
               if os.path.exists(f'output/{name}.txt'): print('skip (আগেই আছে)', p); continue
               books.append({'id': f.id, 'name': name})
+          newb = list(books)
           if os.environ.get('LIST_ONLY') == 'true': books = []
           print('PDF:', len(books))
           for b in books: print(' -', b['name'])
           open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8').write('books=' + json.dumps(books, ensure_ascii=False) + '\n')
           os.makedirs('tools/web-ocr', exist_ok=True)
-          open('tools/web-ocr/last-list.txt', 'w', encoding='utf-8').write('ফোল্ডারে মোট PDF: %d | নতুন (টেক্সট বানানো হবে): %d\n' % (sum(1 for f in fs if f.path.lower().endswith('.pdf')), len(books)) + ''.join('- ' + b['name'] + '\n' for b in books))
+          open('tools/web-ocr/last-list.txt', 'w', encoding='utf-8').write('ফোল্ডারে মোট PDF: %d | নতুন (টেক্সট বানানো হবে): %d\n' % (sum(1 for f in fs if f.path.lower().endswith('.pdf')), len(newb)) + ''.join('- ' + b['name'] + '\n' for b in newb))
           PY
       - name: Commit list
         run: |
