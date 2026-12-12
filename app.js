@@ -1658,7 +1658,7 @@ function drShell(){
  const route=()=>{open(false);const h=(location.hash||"#home").replace(/^#/,""),p=h.split("/");{const rb=$("rsBox"),hd=window.__drHold;window.__drHold=false;if(rb){if(hd)rb.classList.add("dr-tonly");else{if(rb.classList.contains("dr-tonly")){const ro=$("rsOut"),ri=$("rsInfo");if(ro)ro.innerHTML="";if(ri)ri.textContent=""}rb.classList.remove("dr-tonly","dr-topic")}}}
   document.querySelectorAll("audio").forEach(a=>{try{a.pause()}catch(e){}});
   {const mf0=$("drMushaf"),qi0=$("mpQIdx");if(mf0)mf0.hidden=true;if(qi0)qi0.hidden=true;if(!(p[0]==="mushaf"&&/^\d+$/.test(p[1]||""))){document.body.classList.remove("mq-fs");window.__mqStop&&window.__mqStop()}}
-  const al=$("drAlarm");if(al)al.hidden=true;const nt=$("drNote");if(nt)nt.hidden=true;if(p[0]!=="note"&&window.DRNOTE)DRNOTE.leave();const bd=$("drBadha");if(bd)bd.hidden=true;const hm=$("drHome");if(hm)hm.hidden=true;const ln=$("drLanding");if(ln)ln.hidden=true;const sy=$("drSym");if(sy)sy.hidden=true;const ax=$("drAxes");if(ax)ax.hidden=true;const sx=$("drSys");if(sx)sx.hidden=true;
+  const al=$("drAlarm");if(al)al.hidden=true;const nt=$("drNote");if(nt)nt.hidden=true;const po=$("drPdfOcr");if(po)po.hidden=true;if(p[0]!=="note"&&window.DRNOTE)DRNOTE.leave();const bd=$("drBadha");if(bd)bd.hidden=true;const hm=$("drHome");if(hm)hm.hidden=true;const ln=$("drLanding");if(ln)ln.hidden=true;const sy=$("drSym");if(sy)sy.hidden=true;const ax=$("drAxes");if(ax)ax.hidden=true;const sx=$("drSys");if(sx)sx.hidden=true;
   if(p[0]==="timewidget"){window.DRALARM&&DRALARM.openWidget();location.hash="#"+lastH;return}
   let key="search";
   if(p[0]==="home"&&ln){key="home";box.hidden=true;rd.hidden=true;ln.hidden=false;window.__drLanding&&window.__drLanding();window.scrollTo(0,0)}
@@ -1673,6 +1673,7 @@ function drShell(){
   else if(p[0]==="axes"&&ax){key="axes";box.hidden=true;rd.hidden=true;ax.hidden=false;window.__drAxes&&window.__drAxes(p[1]||"");window.scrollTo(0,0)}
   else if(p[0]==="badha"&&bd){key="badha";box.hidden=true;rd.hidden=true;bd.hidden=false;window.__drBadha&&window.__drBadha(p[1]||"");window.scrollTo(0,0)}
   else if(p[0]==="note"&&nt){key="note";box.hidden=true;rd.hidden=true;nt.hidden=false;window.DRNOTE&&DRNOTE.show(p[1]);window.scrollTo(0,0)}
+  else if(p[0]==="pdfocr"&&po){key="pdfocr";box.hidden=true;rd.hidden=true;po.hidden=false;window.DRPDFOCR&&DRPDFOCR.show();window.scrollTo(0,0)}
    else if(p[0]==="alarm"&&al){key="alarm";box.hidden=true;rd.hidden=true;al.hidden=false;window.DRALARM&&DRALARM.show();window.scrollTo(0,0)}
   else if(p[0]==="mushaf"&&(!p[1]||p[1]==="para"||p[1]==="sura")&&$("mpQIdx")){key="mushaf";box.hidden=true;rd.hidden=true;$("mpQIdx").hidden=false;window.__drQIdx("mushaf",p[1]);window.scrollTo(0,0)}
   else if(p[0]==="mushaf"&&$("drMushaf")){key="mushaf";box.hidden=true;rd.hidden=true;$("drMushaf").hidden=false;window.__drMushaf&&window.__drMushaf(p[1]);window.scrollTo(0,0)}

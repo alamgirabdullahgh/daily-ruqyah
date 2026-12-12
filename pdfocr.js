@@ -6,8 +6,7 @@
   var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
   var PDFW = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   var TESS = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
-  var LANGS = [["auto", "স্বয়ংক্রিয় (নিজে চিনবে)"], ["ara", "আরবি"], ["ben", "বাংলা"], ["eng", "ইংরেজি"], ["ara+eng", "আরবি + ইংরেজি"], ["ben+eng", "বাংলা + ইংরেজি"], ["ara+ben", "আরবি + বাংলা"]];
-  var box = null, run = null;
+    var box = null, run = null;
 
   function $(s) { return box.querySelector(s); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -181,11 +180,28 @@
     return { noteId: noteId, fin: fin, next: nextSave, total: total, title: title, secs: Math.round((Date.now() - t0) / 1000) };
   }
 
+  function pickedFiles() {
+    var f = Array.prototype.slice.call($(".po-file").files || []);
+    if (f.length && /^image\//.test(f[0].type || "")) return f.filter(function (x) { return /^image\//.test(x.type || ""); }).sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+    return f.slice(0, 1);
+  }
+  /* ছবির তালিকাকে PDF-এর মতো বই বানানো: প্রতিটি ছবি = এক পৃষ্ঠা (পৃষ্ঠার ক্রম = ফাইলের নামের ক্রম) */
+  function imgDoc(files) {
+    return { numPages: files.length, getMetadata: function () { return Promise.resolve(null); },
+      getPage: function (n) {
+        return createImageBitmap(files[n - 1]).then(function (bm) {
+          return { getViewport: function (o) { var k = (o && o.scale) || 1; return { width: bm.width * k, height: bm.height * k }; },
+            getTextContent: function () { return Promise.reject(new Error("no text")); },
+            render: function (a) { a.canvasContext.drawImage(bm, 0, 0, a.viewport.width, a.viewport.height); return { promise: Promise.resolve() }; },
+            cleanup: function () { try { bm.close(); } catch (e) {} } };
+        });
+      } };
+  }
   function start() {
     if (run) return;
-    var url = $(".po-url").value.trim(), file = $(".po-file").files[0] || null, lang = $(".po-lang").value, engine = $(".po-eng").value;
+    var url = $(".po-url").value.trim(), files = pickedFiles(), file = files[0] || null, lang = "auto", engine = $(".po-eng").value, isImg = !!(file && /^image\//.test(file.type || ""));
     if (engine === "online" && !plug("SiteOcr")) { engine = "local"; status("অনলাইন OCR শুধু অ্যাপে (APK) চলে; এখন ফোনের OCR দিয়ে চলছে…"); }
-    if (!url && !file) { status("লিংক দিন অথবা ফোন থেকে PDF বাছুন", true); return; }
+    if (!url && !file) { status("লিংক দিন অথবা PDF/ছবি বাছুন", true); return; }
     run = { stop: false };
     $(".po-go").hidden = true; $(".po-stop").hidden = false; $(".po-open").hidden = true;
     var keep = plug("OfflineAudio");
@@ -194,9 +210,10 @@
     awake(true);
     function finish() { awake(false); try { wl && wl.release(); } catch (e) {} run = null; $(".po-go").hidden = false; $(".po-stop").hidden = true; }
     status("প্রস্তুত হচ্ছে…");
-    getBytes({ url: url, file: file }).then(function (src) {
+    (isImg ? Promise.resolve({ name: cleanName(file.name.replace(/\.[a-z0-9]+$/i, "")) }) : getBytes({ url: url, file: file })).then(function (src) {
       status("লাইব্রেরি আনা হচ্ছে…");
-      return Promise.all([window.pdfjsLib ? 0 : loadScript(PDFJS), window.Tesseract ? 0 : loadScript(TESS)]).then(function () {
+      return Promise.all([window.pdfjsLib || isImg ? 0 : loadScript(PDFJS), window.Tesseract ? 0 : loadScript(TESS)]).then(function () {
+        if (isImg) return imgDoc(files);
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFW;
         return window.pdfjsLib.getDocument({ data: src.buf }).promise;
       }).then(function (pdf) {
@@ -217,51 +234,31 @@
       var m = Math.floor(r.secs / 60), sc = r.secs % 60;
       if (r.fin) { $(".po-bar i").style.width = "100%"; status("✅ শেষ — “" + r.title + "” নামে নোটে সেভ হয়েছে (" + bn(r.total) + " পৃষ্ঠা, " + bn(m) + " মি " + bn(sc) + " সে)"); }
       else status("থামানো হয়েছে — পৃষ্ঠা " + bn(r.next - 1) + " পর্যন্ত নোটে সেভ আছে। একই নাম ও লিংক দিয়ে আবার শুরু করলে বাকি থেকে চলবে।");
-      $(".po-open").hidden = false; $(".po-open").onclick = function () { close(); location.hash = "#note/" + r.noteId; };
+      $(".po-open").hidden = false; $(".po-open").onclick = function () { location.hash = "#note/" + r.noteId; };
     }).catch(function (e) { status("⚠ " + (e && e.message || e), true); }).then(finish);
   }
 
-  function close() { if (run) run.stop = true; box.hidden = true; document.documentElement.classList.remove("po-on"); }
-  function open() {
-    build();
-    var cl = document.getElementById("drClose"); try { cl && cl.click(); } catch (e) {}
-    box.hidden = false; document.documentElement.classList.add("po-on");
-  }
+  function show() { build(); }
   function build() {
     if (box) return;
-    box = document.createElement("div"); box.className = "po-root"; box.hidden = true;
-    box.innerHTML = '<div class="po-top"><button type="button" class="po-back" aria-label="বন্ধ">←</button><b>PDF থেকে নোট (OCR)</b></div>' +
-      '<div class="po-body"><div class="po-card">' +
-      '<label>PDF-এর লিংক (Google Drive বা যেকোনো ওয়েবসাইট)</label><input class="po-url" type="url" inputmode="url" placeholder="https://drive.google.com/file/d/…" autocomplete="off">' +
-      '<div class="po-or">অথবা</div><input class="po-file" type="file" accept="application/pdf,.pdf" hidden><button type="button" class="po-pick">📄 ফোন থেকে PDF বাছুন</button><div class="po-fn"></div>' +
-      '<label>লেখার ভাষা</label><select class="po-lang">' + LANGS.map(function (l) { return '<option value="' + l[0] + '">' + l[1] + '</option>'; }).join("") + '</select>' +
+    box = document.getElementById("drPdfOcr"); if (!box) return;
+    box.innerHTML = '<div class="po-card">' +
+      '<div class="po-row"><input class="po-url" type="url" inputmode="url" placeholder="লিংক দিন (Google Drive বা অন্য সাইট)" autocomplete="off"><input class="po-file" type="file" accept="application/pdf,.pdf,image/*" multiple hidden><button type="button" class="po-pick">📄 PDF বা ছবি বাছুন</button></div><div class="po-fn"></div>' +
       '<label>OCR ইঞ্জিন</label><select class="po-eng"><option value="local">ফোনে (Tesseract) — কিছু বাইরে যায় না</option><option value="online">অনলাইন (imagetotext.my) — আরবি+বাংলা মেশানো ভালো পড়ে</option></select>' +
-      '<p class="po-hint po-warn" hidden>⚠ অনলাইন ইঞ্জিনে প্রতিটি পৃষ্ঠার ছবি ওই সাইটের সার্ভারে যায়। ওটা ওদের ভেতরের ব্যবস্থা, যেকোনো সময় বন্ধ বা বদলে যেতে পারে; তখন অ্যাপ নিজে থেকে ফোনের OCR-এ ফিরবে। ভাষা বাছাই লাগে না।</p>' +
       '<label class="po-ck"><input type="checkbox" class="po-layer" checked> PDF-এ নিজস্ব লেখা থাকলে সেটাই নাও (সবচেয়ে দ্রুত ও নির্ভুল)</label>' +
       '<label>নোটের নাম (খালি রাখলে বইয়ের নাম নিজে থেকে বসবে)</label><input class="po-title" type="text" placeholder="স্বয়ংক্রিয়">' +
       '<button type="button" class="po-go">▶ শুরু করুন</button><button type="button" class="po-stop" hidden>⏹ থামান ও এ পর্যন্ত সেভ করুন</button>' +
       '<div class="po-bar"><i></i></div><div class="po-st"></div><button type="button" class="po-open" hidden>📝 নোটটি খুলুন</button>' +
-      '<p class="po-hint">প্রতিটি পৃষ্ঠা ছবি করে OCR হয় এবং নোটে বইয়ের নামের নিচে “— পৃষ্ঠা ন —” চিহ্নসহ জমা হয়। বড় বইয়ে সময় লাগে; কাজ চলার সময় অ্যাপ খোলা রাখুন। “ফোনে” ইঞ্জিনে সব ফোনেই হয়, কোনো সার্ভারে লেখা যায় না (শুধু লাইব্রেরি ও ভাষার ফাইল নামে)।</p>' +
-      '</div></div>';
-    document.body.appendChild(box);
-    $(".po-back").onclick = close;
+      '</div>';
     $(".po-pick").onclick = function () { $(".po-file").click(); };
-    $(".po-file").onchange = function () { var f = this.files[0]; $(".po-fn").textContent = f ? f.name : ""; if (f && !$(".po-title").value) $(".po-title").value = sane(f.name); };
+    $(".po-file").onchange = function () { var f = pickedFiles(); $(".po-fn").textContent = f.length > 1 ? bn(f.length) + "টি ছবি (নামের ক্রমে পৃষ্ঠা)" : (f[0] ? f[0].name : ""); if (f[0] && !$(".po-title").value) $(".po-title").value = sane(f[0].name.replace(/\.[a-z0-9]+$/i, "")); };
     try { $(".po-eng").value = localStorage.getItem("drPoEng") || "local"; } catch (e) {}
-    $(".po-eng").onchange = function () { var on = this.value === "online"; $(".po-warn").hidden = !on; $(".po-lang").disabled = on; try { localStorage.setItem("drPoEng", this.value); } catch (e) {} };
-    $(".po-eng").onchange();
+    $(".po-eng").onchange = function () { try { localStorage.setItem("drPoEng", this.value); } catch (e) {} };
     $(".po-go").onclick = start;
     $(".po-stop").onclick = function () { if (run) { run.stop = true; status("থামানো হচ্ছে…"); } };
   }
 
-  function mount() {
-    var nav = document.querySelector('.dr-nav[data-nav="note"]');
-    if (!nav || document.getElementById("drPdfOcrBtn")) return;
-    var b = document.createElement("button");
-    b.type = "button"; b.id = "drPdfOcrBtn"; b.className = "dr-nav";
-    b.innerHTML = '<i>🔍</i><span class="nv"><b>PDF থেকে নোট (OCR)</b><small>লিংক বা ফোনের PDF পড়ে নোটে সেভ</small></span><u aria-hidden="true">›</u>';
-    b.onclick = open;
-    nav.parentNode.insertBefore(b, nav.nextSibling);
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+  /* অ্যাপের নিজের পাতা (#pdfocr): app.js-এর route() এটা খোলে; নেভিগেশন ও ফোনের ব্যাক বাটন Daily Note-এর মতোই */
+  window.DRPDFOCR = { show: show };
+  if (/^#pdfocr/.test(location.hash || "")) { var h0 = document.getElementById("drPdfOcr"); if (h0 && !h0.hidden) show(); }
 })();
