@@ -108,10 +108,10 @@
     }
     /* ব্যর্থ হলে ৩ বার চেষ্টা, তারপর ত্রুটি (অন্য কোনো দুর্বল ইঞ্জিনে নামা হয় না)। সাইট ৩ বারই ফাঁকা দিলে পৃষ্ঠা ফাঁকা ধরা হয় */
     var oq = 0, ow = [];
-    function ol(fn) { /* সাইটে OCR-এ পাঠানো একসাথে সর্বোচ্চ ২৪টা; ছবি বানানো এতে আটকায় না */
+    function ol(fn) { /* সাইটে OCR-এ পাঠানো কোনো সীমা নেই (সব পৃষ্ঠা একসাথে); ছবি বানানো এতে আটকায় না */
       return new Promise(function (ok, no) {
         function go() { oq++; fn().then(ok, no).then(function () { oq--; if (ow.length) ow.shift()(); }); }
-        if (oq < 24) go(); else ow.push(go);
+        if (oq < 500) go(); else ow.push(go);
       });
     }
     async function onl(du, n, ext) {
