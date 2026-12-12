@@ -124,7 +124,7 @@ public class SiteOcrPlugin extends Plugin {
                     String qs = "/api/ocr.php?op=status&action=check_task_status&file_id=" + URLEncoder.encode(fid, "UTF-8") + "&filename=" + URLEncoder.encode(key, "UTF-8");
                     long t0 = System.currentTimeMillis();
                     while (System.currentTimeMillis() - t0 < 5 * 60 * 1000) {
-                        Thread.sleep(1500);
+                        Thread.sleep(2000);
                         HttpURLConnection g = open(BASE + qs, "GET");
                         String t = read(g);
                         JSONObject j;

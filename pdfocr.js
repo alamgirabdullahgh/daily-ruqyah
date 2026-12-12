@@ -107,26 +107,35 @@
     }
     function flush() { while (res[nextSave] !== undefined) { text += "\n\n— পৃষ্ঠা " + bn(nextSave) + " —\n" + res[nextSave]; delete res[nextSave]; nextSave++; } }
     var nW = 0, det = null, autoDone = langs !== "auto" || !!online;
-    if (online) nW = 9; else if (autoDone) nW = await mk(langs.split("+"));
+    if (online) nW = 29; else if (autoDone) nW = await mk(langs.split("+"));
     /* অনলাইন ব্যর্থ হলে ফোনের OCR (আরবি+বাংলা+ইংরেজি একসাথে) */
     function localFb(cv) {
       if (!fbW) fbW = (async function () { status("অনলাইন OCR ব্যর্থ — ফোনের OCR-এ ফিরছি…"); if (!T) { await loadScript(TESS); T = window.Tesseract; } return T.createWorker(["ara", "ben", "eng"]); })();
       return fbW.then(function (w) { return w.recognize(cv); }).then(function (r) { return String(r.data.text || "").trim(); });
     }
-    async function onl(cv, n) {
-      var b64 = cv.toDataURL("image/jpeg", 0.85).split(",")[1], last = "";
-      if (onFail < 3) for (var k = 0; k < 2; k++) {
-        try { var r = await plug("SiteOcr").ocr({ b64: b64, name: "page-" + n + ".jpg" }); var t = String(r && r.text || "").trim(); if (t) { onFail = 0; return t; } last = "ফাঁকা জবাব"; }
-        catch (e) { last = String(e && e.message || e); }
+    var rq = 0, rw = [];
+    function rl(fn) { /* ছবি বানানো একসাথে সর্বোচ্চ ৩টা (মেমরি বাঁচাতে); পাঠানো ৩০টা পর্যন্ত একসাথে */
+      return new Promise(function (ok, no) {
+        function go() { rq++; fn().then(ok, no).then(function () { rq--; if (rw.length) rw.shift()(); }); }
+        if (rq < 3) go(); else rw.push(go);
+      });
+    }
+    async function onl(du, n) {
+      var b64 = du.split(",")[1];
+      if (onFail < 6) for (var k = 0; k < 3; k++) {
+        try { var r = await plug("SiteOcr").ocr({ b64: b64, name: "page-" + n + ".jpg" }); var t = String(r && r.text || "").trim(); if (t) { onFail = 0; return t; } }
+        catch (e) { }
+        await new Promise(function (z) { setTimeout(z, 2000 * (k + 1)); });
       }
-      onFail++; return localFb(cv);
+      onFail++; return localFb(du);
     }
     async function one(n) {
       try {
         var pg = await pdf.getPage(n), t = useLayer ? await textLayer(pg) : "";
         if (!t) {
+          if (online) { var du = await rl(async function () { var c0 = await renderCanvas(pg); var u = c0.toDataURL("image/jpeg", 0.85); c0.width = c0.height = 0; return u; }); t = await onl(du, n); pg.cleanup(); return t; }
           var cv = await renderCanvas(pg);
-          if (online) { t = await onl(cv, n); } else if (!sched && !det) { /* স্বয়ংক্রিয় ভাষা: প্রথম OCR-পৃষ্ঠা তিন ভাষায় পড়ে ভাষা ঠিক করা */
+          if (!sched && !det) { /* স্বয়ংক্রিয় ভাষা: প্রথম OCR-পৃষ্ঠা তিন ভাষায় পড়ে ভাষা ঠিক করা */
             det = (async function () {
               status("ভাষা চেনা হচ্ছে…");
               var RX = { ara: /[\u0600-\u06FF]/g, ben: /[\u0980-\u09FF]/g, eng: /[A-Za-z]/g }, sc = {}, best = "", bt = "", tot = 0;
