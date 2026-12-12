@@ -654,6 +654,7 @@
   };
   window.DRSYS = { ensure: sysEnsure, refresh: sysRefresh };
   /* alarm.js দেরিতে (defer) লোড হয়: হোম আগেই আঁকা হয়ে গেলে নিচের কার্ডটা এখানে বসাই */
+  { var H0 = document.getElementById("drLanding"); if (H0 && H0.querySelector(".drq-grid")) window.__drSysCard(H0); }
   /* সাইডবারের অটোমেটিক এলার্ম / কিবলা / আজান: #sys/0, #sys/1, #sys/2 পাতা (আগে হোমের নিচের কার্ডে ছিল) */
   window.__drSysPage = function (idx) {
     var host = document.getElementById("drSys"); if (!host) return;
