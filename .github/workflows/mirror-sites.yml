@@ -1,0 +1,34 @@
+name: Mirror sites (pdf2jpg.online + imagetotext.my)
+# দুই সাইটের আসল কাজ চালিয়ে সব ফাইল হুবহু নামায়; ফল: sites-mirror ব্রাঞ্চ (pdf2jpg/ আর ocr/)
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Inputs
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core python3-pil
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import glob
+          f = ImageFont.truetype(glob.glob('/usr/share/fonts/**/NotoSansBengali-Regular.ttf', recursive=True)[0], 44)
+          im = Image.new('RGB', (900, 400), 'white'); ImageDraw.Draw(im).text((30, 60), 'এটি একটি পরীক্ষা ১২৩ test', font=f, fill='black')
+          im.save('t.png'); im.save('t.pdf')
+          PY
+          npm i --no-save playwright && npx playwright install --with-deps chromium
+      - name: Mirror
+        run: |
+          mkdir -p mirror/pdf2jpg mirror/ocr
+          node tools/site-src/mirror.js pdf2jpg t.pdf mirror/pdf2jpg
+          node tools/site-src/mirror.js ocr t.png mirror/ocr
+          find mirror -type f | sed 's/^/  /' | head -80; du -sh mirror
+      - name: Push
+        run: |
+          git config user.name mirror; git config user.email mirror@users.noreply.github.com
+          git checkout --orphan sites-mirror && git rm -rf -q . || true
+          git add -f mirror && git commit -qm "sites mirror" && git push -f origin HEAD:sites-mirror
