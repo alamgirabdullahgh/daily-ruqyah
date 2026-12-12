@@ -22,4 +22,3 @@
 .po-row{display:flex;gap:8px;align-items:stretch}.po-row .po-url{flex:1 1 0;min-width:0}.po-card .po-row button.po-pick{width:auto;margin-top:0;padding:0 12px;white-space:nowrap;font-size:13.5px;flex:0 0 auto}
 #drPdfOcr .po-card{margin:0}
 
-.po-card input.po-gk{margin-top:8px}.po-card input.po-gk[hidden]{display:none}
