@@ -98,7 +98,7 @@
       return window.DRNOTE.put({ id: noteId || undefined, title: title, text: text, ocr: { total: total, next: next, lang: "ara+ben+eng", done: !!done } }).then(function (id) { noteId = id; });
     }
     function flush() { while (res[nextSave] !== undefined) { text += "\n\n— পৃষ্ঠা " + bn(nextSave) + " —\n" + res[nextSave]; delete res[nextSave]; nextSave++; } }
-    var parallel = 99;
+    var parallel = 3;
     var rq = 0, rw = [];
     function rl(fn) { /* ছবি বানানো একসাথে সর্বোচ্চ ৩টা (মেমরি বাঁচাতে); পাঠানো ১০০টা একসাথে (পরীক্ষা) */
       return new Promise(function (ok, no) {
