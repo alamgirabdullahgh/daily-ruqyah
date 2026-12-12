@@ -92,7 +92,7 @@
 
   async function ocrJob(o) {
     var pdf = o.pdf, total = pdf.numPages, T = window.Tesseract, sched = null, text = o.text, title = o.title, noteId = o.noteId, langs = o.lang;
-    var online = o.engine === "online" && plug("SiteOcr"), fbW = null, onFail = 0;
+    var online = o.engine === "online" && plug("SiteOcr"), fbW = null, onFail = 0, rendCnt = 0;
     var useLayer = $(".po-layer").checked, res = {}, nextSave = o.from, doneCnt = 0, lastSaved = o.from, t0 = Date.now();
     async function mk(list) {
       if (sched) await sched.terminate();
@@ -132,7 +132,7 @@
       try {
         var pg = await pdf.getPage(n), t = useLayer ? await textLayer(pg) : "";
         if (!t) {
-          if (online) { var du = await rl(async function () { var c0 = await renderCanvas(pg); var u = c0.toDataURL("image/jpeg", 0.85); c0.width = c0.height = 0; return u; }); t = await onl(du, n); pg.cleanup(); return t; }
+          if (online) { var du = await rl(async function () { var c0 = await renderCanvas(pg); var u = c0.toDataURL("image/jpeg", 0.85); c0.width = c0.height = 0; return u; }); rendCnt++; barUp(); t = await onl(du, n); pg.cleanup(); return t; }
           var cv = await renderCanvas(pg);
           if (!sched && !det) { /* স্বয়ংক্রিয় ভাষা: প্রথম OCR-পৃষ্ঠা তিন ভাষায় পড়ে ভাষা ঠিক করা */
             det = (async function () {
@@ -156,11 +156,15 @@
     }
     /* প্রথম OCR-পৃষ্ঠা আগে একা চলে (স্বয়ংক্রিয় ভাষার জন্য), বাকি একসাথে কয়েকটা */
     var inflight = new Set(), n = o.from;
+    function barUp() { /* অগ্রগতি = শেষ হওয়া পৃষ্ঠার সংখ্যা (ক্রম নির্বিশেষে); অনলাইনে ছবি বানানোও কিছুটা ধরা হয় */
+      var all = Math.max(1, total - o.from + 1), pc = online ? (rendCnt * 0.2 + doneCnt * 0.8) / all : doneCnt / all;
+      $(".po-bar i").style.width = Math.min(99, Math.round(pc * 100)) + "%";
+    }
     function launch(n) {
       var p = one(n).then(function (t) {
         res[n] = t; doneCnt++; flush();
         var el = (Date.now() - t0) / 1000, left = Math.round(el / doneCnt * (total - o.from + 1 - doneCnt));
-        $(".po-bar i").style.width = Math.round((nextSave - 1) / total * 100) + "%";
+        barUp();
         status("পৃষ্ঠা " + bn(doneCnt + o.from - 1) + " / " + bn(total) + " সম্পন্ন · বাকি আনুমানিক " + bn(Math.floor(left / 60)) + " মি " + bn(left % 60) + " সে");
         inflight.delete(p);
         if (nextSave - lastSaved >= 3) { lastSaved = nextSave; return save(nextSave); }
@@ -203,6 +207,7 @@
     if (engine === "online" && !plug("SiteOcr")) { engine = "local"; status("অনলাইন OCR শুধু অ্যাপে (APK) চলে; এখন ফোনের OCR দিয়ে চলছে…"); }
     if (!url && !file) { status("লিংক দিন অথবা PDF/ছবি বাছুন", true); return; }
     run = { stop: false };
+    $(".po-bar i").style.width = "0%";
     $(".po-go").hidden = true; $(".po-stop").hidden = false; $(".po-open").hidden = true;
     var keep = plug("OfflineAudio");
     function awake(on, t) { try { keep && keep.prebuild({ on: on, text: t || "PDF থেকে নোট তৈরি হচ্ছে" }); } catch (e) {} }
@@ -244,11 +249,12 @@
     box = document.getElementById("drPdfOcr"); if (!box) return;
     box.innerHTML = '<div class="po-card">' +
       '<div class="po-row"><input class="po-url" type="url" inputmode="url" placeholder="লিংক দিন (Google Drive বা অন্য সাইট)" autocomplete="off"><input class="po-file" type="file" accept="application/pdf,.pdf,image/*" multiple hidden><button type="button" class="po-pick">📄 PDF বা ছবি বাছুন</button></div><div class="po-fn"></div>' +
+      '<div class="po-bar"><i></i></div><div class="po-st"></div>' +
       '<label>OCR ইঞ্জিন</label><select class="po-eng"><option value="local">ফোনে (Tesseract) — কিছু বাইরে যায় না</option><option value="online">অনলাইন (imagetotext.my) — আরবি+বাংলা মেশানো ভালো পড়ে</option></select>' +
       '<label class="po-ck"><input type="checkbox" class="po-layer" checked> PDF-এ নিজস্ব লেখা থাকলে সেটাই নাও (সবচেয়ে দ্রুত ও নির্ভুল)</label>' +
       '<label>নোটের নাম (খালি রাখলে বইয়ের নাম নিজে থেকে বসবে)</label><input class="po-title" type="text" placeholder="স্বয়ংক্রিয়">' +
       '<button type="button" class="po-go">▶ শুরু করুন</button><button type="button" class="po-stop" hidden>⏹ থামান ও এ পর্যন্ত সেভ করুন</button>' +
-      '<div class="po-bar"><i></i></div><div class="po-st"></div><button type="button" class="po-open" hidden>📝 নোটটি খুলুন</button>' +
+      '<button type="button" class="po-open" hidden>📝 নোটটি খুলুন</button>' +
       '</div>';
     $(".po-pick").onclick = function () { $(".po-file").click(); };
     $(".po-file").onchange = function () { var f = pickedFiles(); $(".po-fn").textContent = f.length > 1 ? bn(f.length) + "টি ছবি (নামের ক্রমে পৃষ্ঠা)" : (f[0] ? f[0].name : ""); if (f[0] && !$(".po-title").value) $(".po-title").value = sane(f[0].name.replace(/\.[a-z0-9]+$/i, "")); };

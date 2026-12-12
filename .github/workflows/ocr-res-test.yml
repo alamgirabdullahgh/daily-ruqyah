@@ -1,0 +1,31 @@
+name: OCR resolution test (imagetotext.my)
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PDF + pages at several sizes
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          pip install -q --break-system-packages -U gdown requests
+          python3 - <<'PY'
+          import gdown, os
+          fs = gdown.download_folder(url='https://drive.google.com/drive/folders/1yLgI5-pWfWFpVj9KfQoWqd4436zP0W0L', skip_download=True, quiet=True, use_cookies=False) or []
+          f = [x for x in fs if 'কবিরাজি বিদ্যা ১ম' in x.path][0]
+          gdown.download(id=f.id, output='book.pdf', quiet=True)
+          PY
+          mkdir -p img && cd img
+          for W in 1500 2200 3000; do
+            pdftoppm -f 100 -l 111 -scale-to-x $W -scale-to-y -1 -jpeg -jpegopt quality=90 ../book.pdf w${W}_p
+          done
+          pdftoppm -f 100 -l 111 -scale-to-x 2200 -scale-to-y -1 -png ../book.pdf png2200_p
+          ls | head -50; cd ..
+          python3 tools/site-src/restest.py img res.json | tee summary.txt
+      - name: Push
+        run: |
+          mkdir -p out && cp res.json summary.txt out/
+          git config user.name rt; git config user.email rt@users.noreply.github.com
+          git checkout --orphan ocr-res && git rm -rf -q . || true
+          git add -f out && git commit -qm "res test" && git push -f origin HEAD:ocr-res
