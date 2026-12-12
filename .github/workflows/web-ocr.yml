@@ -58,7 +58,15 @@ jobs:
           print('PDF:', len(books))
           for b in books: print(' -', b['name'])
           open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8').write('books=' + json.dumps(books, ensure_ascii=False) + '\n')
+          os.makedirs('tools/web-ocr', exist_ok=True)
+          open('tools/web-ocr/last-list.txt', 'w', encoding='utf-8').write('ফোল্ডারে মোট PDF: %d | নতুন (টেক্সট বানানো হবে): %d\n' % (sum(1 for f in fs if f.path.lower().endswith('.pdf')), len(books)) + ''.join('- ' + b['name'] + '\n' for b in books))
           PY
+      - name: Commit list
+        run: |
+          git config user.name "web-ocr"; git config user.email "web-ocr@users.noreply.github.com"
+          git add tools/web-ocr/last-list.txt
+          git commit -m "web-ocr: নতুন বইয়ের তালিকা" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break || sleep 5; done
 
   book:
     needs: list-folder
