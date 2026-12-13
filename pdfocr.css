@@ -141,3 +141,9 @@ html:has(#drPdfOcr:not([hidden])) body{overflow:hidden}
 .po-card .po-sc input.po-num{width:28px;flex:0 1 28px;min-width:20px;padding:5px 0}
 .po-card .po-ar{width:18px;flex:0 0 18px}
 .po-rdone{gap:3px}
+/* পৃষ্ঠা-বাছাই তৃতীয় বাক্স: ডানে ফাঁকা না রেখে পুরো চওড়ায় ছড়ানো; জায়গা কম হলে ঘরগুলো ছোট হয়, বাইরে বেরোয় না */
+.po-sc .po-rdrng{flex:1 1 0;min-width:0;justify-content:space-between;gap:3px;padding:4px 5px}
+.po-card .po-sc .po-rdrng input.po-num{flex:1 1 0;width:0;min-width:20px;max-width:64px;padding:5px 0;font-size:13.5px}
+.po-rdrng .po-arw{flex:0 0 auto;gap:3px}
+.po-card .po-sc .po-rdrng .po-ar{width:24px;flex:0 0 24px}
+.po-sc .po-rdrng label{flex:0 0 auto}
