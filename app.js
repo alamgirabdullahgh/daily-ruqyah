@@ -1562,13 +1562,12 @@ window.__drQIdx=function(kind,sub){
   const go=()=>{const v=parseInt(inp.value.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)),10);if(v>=2&&v<=T.TOT+1)goTo(0,v-1);else inp.focus()};b.onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};
   g.append(i,t,inp,b);W.appendChild(g)}
  H.appendChild(W)}
-const RMODES=[["ar","আরবি"],["arbn","আরবি + বাংলা"]]; /* "শুধু বাংলা" ও "শব্দে শব্দে" মোড বাদ (মালিকের নির্দেশ, ২০২৬-১২-১২); পুরনো #read/bn, #read/word লিংক আরবি + বাংলায় যায় */
+const RMODES=[["arbn","আরবি + বাংলা"]]; /* ভেতরে আর মোড-বোতাম নেই; আরবি আলাদা আছে ১৫ লাইনের কুরআনে (মালিকের নির্দেশ, ২০২৬-১২-১৩) */ /* "শুধু বাংলা" ও "শব্দে শব্দে" মোড বাদ (মালিকের নির্দেশ, ২০২৬-১২-১২); পুরনো #read/bn, #read/word লিংক আরবি + বাংলায় যায় */
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function setFs(n){n=Math.max(20,Math.min(44,n));document.documentElement.style.setProperty("--ar-size",n+"px");lsSet("drFs",String(n));return n}
 function readerTop(mode,s){
- const top=el("div","dr-rtop"),seg=el("div","dr-seg");
- RMODES.forEach(([m,l])=>{const b=el("button",m===mode?"on":"",l);b.type="button";b.onclick=()=>{location.hash="#read/"+m+(s?"/"+s:"")};seg.appendChild(b)});
+ const top=el("div","dr-rtop");
  const nv=el("div","dr-nv"),pv=el("button",null,"‹"),nx=el("button",null,"›"),sel=document.createElement("select");
  pv.type=nx.type="button";pv.title="আগের সূরা";nx.title="পরের সূরা";sel.setAttribute("aria-label","সূরা বেছে নিন");
  const o0=document.createElement("option");o0.value="0";o0.textContent="সূরার তালিকা — ১১৪টি";sel.appendChild(o0);
@@ -1579,7 +1578,7 @@ function readerTop(mode,s){
  const fm=el("button","fs","A−"),fp=el("button","fs","A+");fm.type=fp.type="button";fm.title="লেখা ছোট";fp.title="লেখা বড়";
  const cur=()=>parseInt(getComputedStyle(document.documentElement).getPropertyValue("--ar-size"))||26;
  fm.onclick=()=>setFs(cur()-2);fp.onclick=()=>setFs(cur()+2);
- nv.append(pv,sel,nx,fm,fp);top.append(seg,nv);return top}
+ nv.append(pv,sel,nx,fm,fp);top.append(nv);return top}
 function surahList(body,mode){
  const f=document.createElement("input");f.className="dr-find";f.type="search";f.placeholder="সূরার নাম বা নম্বর লিখে খুঁজুন";f.setAttribute("aria-label","সূরা খুঁজুন");f.autocomplete="off";
  const last=+lsGet("drLast","0");
@@ -1677,7 +1676,8 @@ function drShell(){
    else if(p[0]==="alarm"&&al){key="alarm";box.hidden=true;rd.hidden=true;al.hidden=false;window.DRALARM&&DRALARM.show();window.scrollTo(0,0)}
   else if(p[0]==="mushaf"&&(!p[1]||p[1]==="para"||p[1]==="sura")&&$("mpQIdx")){key="mushaf";box.hidden=true;rd.hidden=true;$("mpQIdx").hidden=false;window.__drQIdx("mushaf",p[1]);window.scrollTo(0,0)}
   else if(p[0]==="mushaf"&&$("drMushaf")){key="mushaf";box.hidden=true;rd.hidden=true;$("drMushaf").hidden=false;window.__drMushaf&&window.__drMushaf(p[1]);window.scrollTo(0,0)}
-  else if(p[0]==="read"&&p[1]==="ar"){const s=+p[2]||0,T=window.__mqT;location.replace("#mushaf"+(s>=1&&s<=114&&T?"/"+(T.SST[s-1]+1>0?T.SST[s-1]:1):""));return}
+  else if(p[0]==="read"&&p[1]==="arbn"&&(!p[2]||p[2]==="para"||p[2]==="sura")&&$("mpQIdx")){key="read/arbn";box.hidden=true;rd.hidden=true;$("mpQIdx").hidden=false;window.__drQIdx("arbn",p[2]);window.scrollTo(0,0)}
+   else if(p[0]==="read"&&p[1]==="ar"){const s=+p[2]||0,T=window.__mqT;location.replace("#mushaf"+(s>=1&&s<=114&&T?"/"+(T.SST[s-1]+1>0?T.SST[s-1]:1):""));return}
   else if(p[0]==="read"&&(p[1]==="bn"||p[1]==="word"||RMODES.some(m=>m[0]===p[1]))){const pm=(p[1]==="bn"||p[1]==="word")?"arbn":p[1];key="read/"+pm;const s=+p[2]||0;box.hidden=true;rd.hidden=false;renderReader(pm,s>=1&&s<=114?s:0);window.scrollTo(0,0)}
   else{rd.hidden=true;box.hidden=false;RG++;if(p[0]==="topics"){location.replace("#home");return}else if(prev.startsWith("read/")||prev===""||prev==="home"||prev==="resp"||prev==="alarm")window.scrollTo(0,0)}
   prev=key;lastH=h;{const bk=$("drBackRow");if(bk)bk.hidden=key==="home";window.__drPlaceBack&&window.__drPlaceBack(key);window.__drNav=(window.__drNav||0)+1}document.body.classList.toggle("is-home",key==="home");{const sh=key==="home"?"":"none";["drWidget","drWBar"].forEach(i=>{const x=$(i);if(x)x.style.display=sh})}navs.forEach(a=>a.classList.toggle("on",a.dataset.nav===key))};

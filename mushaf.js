@@ -36,7 +36,9 @@
   return R;
  }
  function words(t){var o=[];t.split(/\s+/).forEach(function(w){if(!w)return;if(o.length&&!/[\u0621-\u064A\u066E-\u06D3\u0671]/.test(w))o[o.length-1]+=" "+w;else o.push(w)});return o}
- function glyph(w){return esc(w.replace(/[\u0614\uf651]/g,"")).replace(/(?:\u06df([\u0615\u0617\u06d6-\u06de\u06e0-\u06ed]*))?([\uf500-\uf61d\uf631-\uf63d\uf690\uf691])/g,function(m,w,c){var v=VM[c];return v?ayMark(v[0],v[1]+(w||"")):c<="\uf61d"?ayMark(c.charCodeAt(0)-0xf4ff,w):m}).replace(/\u06d8/g,'<small class="mq-wl">م</small>')}
+ function glyph(w){return esc(w.replace(/[\u0614\uf651]/g,"")).replace(/(?:\u06df([\u0615\u0617\u06d6-\u06de\u06e0-\u06ed]*))?([\uf500-\uf61d\uf631-\uf63d\uf690\uf691])|[ \u00a0]*([\u0615\u0617\u06d6\u06d7\u06d9-\u06db]+)/g,function(m,w,c,q){
+  /* আয়াতের মাঝের ওয়াকফ-চিহ্ন: অক্ষরের সাথে না মিশিয়ে নিজের জায়গায়, একটু ওপরে */
+  if(q)return '<small class="mq-wq">\u00a0'+q+'</small>';var v=VM[c];return v?ayMark(v[0],v[1]+(w||"")):c<="\uf61d"?ayMark(c.charCodeAt(0)-0xf4ff,w):m}).replace(/\u06d8/g,'<small class="mq-wl">م</small>')}
  var VM={"\uf631":[6,"\u0653 \u0645"],"\uf632":[11,"\u0644\u0627 \u0635"],"\uf633":[18,"\u0653"],"\uf634":[31,"\u0644\u0627 \u06db\u062c"],"\uf636":[44,"\u0635\u0644\u06d2 \u06db\u062c"],"\uf637":[54,"\u0632 \u0642"],"\uf638":[58,"\u0644\u0627 \u06db\u062c"],"\uf639":[60,"\u0635\u0644\u06d2 \u06db\u062c"],"\uf63a":[69,"\u0635\u0644\u06d2 \u06db\u062c"],"\uf63c":[171,"\u06e0 ۛج"],"\uf63d":[208,"\u0635\u0644\u06d2 \u06db\u0642"],"\uf690":[36,"\u0653"],"\uf691":[91,"\u0635\u0644\u06d2 \u06db\u062c"]};
  /* ছবির মতো আয়াত-চিহ্ন: আটকোণা বাইরের রেখা, ভেতরে হলদে-সবুজ গোল, মাঝে নম্বর; ওয়াকফ চিহ্ন মাথার ওপরে */
  function ayMark(n,w){
@@ -48,17 +50,17 @@
    var s='<span'+(k?' data-a="'+k+'"':"")+(ip?' class="mq-pf"':"")+">"+glyph(w)+"</span>";
    if(end){ck[1]++;if(ck[1]>CNT[ck[0]-1]){ck[0]++;ck[1]=1}}return s}).join("");st.pf=all;return h}
  function sheetHTML(n,L){
-  var R=L?layout(L):[],h="",s=hsur(n),ck=PA&&PA[n]?[Math.floor(PA[n]/1000),PA[n]%1000]:null,pf=ck&&JST.indexOf(n)>=0?"1":"",st={};  /* পারার শুরু: শুধু পাতার প্রথম লাইন চিহ্নিত (আগে প্রথম আয়াতের সব লাইন হতো) */
+  var R=L?layout(L):[],h="",s=hsur(n),ck=PA&&PA[n]?[Math.floor(PA[n]/1000),PA[n]%1000]:null,first=n<=2,pf=ck&&!first&&JST.indexOf(n)>=0?"1":"",st={},head="";  /* পারার শুরু: শুধু পাতার প্রথম লাইন চিহ্নিত (আগে প্রথম আয়াতের সব লাইন হতো) */
   for(var i=1;i<=15;i++){var r=R[i];
-   if(!r)h+='<div class="mq-r mq-e"></div>';
-   else if(r.ban)h+=ban(r.ban);
+   if(!r){if(!first)h+='<div class="mq-r mq-e"></div>'}
+   else if(r.ban){if(first)head+=ban(r.ban);else h+=ban(r.ban)}
    else if(r.bis)h+='<div class="mq-r mq-c mq-bis" dir="rtl" lang="ar">'+cart('mq-wide','<b>'+BIS+'</b><i class="mq-dot"></i>')+'</div>';
    else{var sp=ck?ayspans(words(r.t),ck,pf,st):spans(words(r.t));pf="";h+='<div class="mq-r'+(st.pf?' mq-pfr':'')+'" dir="rtl" lang="ar">'+sp+'</div>'}}
   var z=juz(n),mg=MG[n]||(/[\u06d8\uf651]/.test(JSON.stringify(L||{}))?["وقف لازم"]:[]);
   return '<div class="mq-hd" dir="rtl" lang="ar"><span>'+esc(JN[z-1])+' '+ur(z)+'</span><button type="button" class="mq-pn" data-pj="1" aria-label="পাতা নম্বর">'+(n+1)+'/'+ur(n+1)+'</button><span>'+esc(SV[s]||SAR[s-1])+' '+ur(s)+'</span></div>'
    +'<button type="button" class="mq-bm'+(BM===n?' on':'')+'" data-bm="1" aria-label="বুকমার্ক"><svg viewBox="0 0 22 34"><path d="M2 1h18v31l-9-8-9 8z"/></svg></button>'
    +(mg.length?'<div class="mq-mg" lang="ar" dir="rtl">'+mg.map(function(x){return'<span>'+esc(x)+'</span>'}).join('')+'</div>':'')
-   +'<div class="mq-fr">'+h+'</div><div class="mq-ft"><span lang="ar" dir="rtl">منزل '+ur(manzil(s))+'</span><span class="mq-pj">পারা:'+bn(z)+' পৃ:'+bn(n-JST[z-1]+1)+'</span></div>';
+   +(first?'<div class="mq-fr mq-first">'+head+'<div class="mq-medal">'+h+'</div></div>':'<div class="mq-fr">'+h+'</div>')+'<div class="mq-ft"><span lang="ar" dir="rtl">منزل '+ur(manzil(s))+'</span><span class="mq-pj">পারা:'+bn(z)+' পৃ:'+bn(n-JST[z-1]+1)+'</span></div>';
  }
  var SHAPE="M36 1H264C276 1 278 14 284 24C291 24 292 33 289 37C293 42 297 47 299 50C297 53 293 58 289 63C292 67 291 76 284 76C278 86 276 99 264 99H36C24 99 22 86 16 76C9 76 8 67 11 63C7 58 3 53 1 50C3 47 7 42 11 37C8 33 9 24 16 24C22 14 24 1 36 1Z";
  function par(x){return '<u>(</u>'+x+'<u>)</u>'}
@@ -76,6 +78,9 @@
   var rows=[].slice.call(fr.querySelectorAll(".mq-r:not(.mq-e):not(.mq-ban)")),F0=40,needs=[];
   if(!rows.length||av<=0)return;
   fr.style.fontSize=F0+"px";
+  if(fr.classList.contains("mq-first")){var md=fr.querySelector(".mq-medal"),mc=getComputedStyle(md),mw=md.clientWidth-parseFloat(mc.paddingLeft)-parseFloat(mc.paddingRight),max=1;
+   rows.forEach(function(r){var w=0;[].forEach.call(r.children,function(c){w+=c.offsetWidth});max=Math.max(max,w+(r.children.length-1)*F0*.2)});
+   fr.style.fontSize=Math.floor(Math.min(F0*mw/max,fr.clientHeight/17)*10)/10+"px";squeeze(fr);return}
   rows.forEach(function(r){r.style.width=r.style.transform="";var w=0,n=r.children.length;[].forEach.call(r.children,function(c){w+=c.offsetWidth});r.__w=w;r.__n=(w+Math.max(0,n-1)*F0*.1)/av;if(!r.classList.contains("mq-bis"))needs.push(r.__n)});
   needs.sort(function(a,b){return a-b});
   var worst=needs[needs.length-1]||1,mid=needs[Math.floor(needs.length*.4)]||worst;
