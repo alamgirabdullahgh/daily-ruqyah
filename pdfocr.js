@@ -93,7 +93,7 @@
 
   async function ocrJob(o) {
     var pdf = o.pdf, total = o.to || pdf.numPages, text = o.text, title = o.title, noteId = o.noteId, failMsg = "";
-    var rendCnt = 0, halt = false, thumbs = {};
+    var rendCnt = 0, halt = false, thumbs = {}, lastErr = {}, retrying = {};
     function stp() { return run.stop || halt; }
     var useLayer = true, res = {}, nextSave = o.from, doneCnt = 0, lastSaved = o.from, t0 = Date.now();
     function save(next, done) {
@@ -104,7 +104,7 @@
     function tick() {
       if (dead || !run || run.stop) return;
       var el = Math.round((Date.now() - t0) / 1000), left = doneCnt ? Math.round(el / doneCnt * (cnt - doneCnt)) : 0;
-      status("পৃষ্ঠা " + bn(doneCnt) + " / " + bn(cnt) + " সম্পন্ন · " + bn(el) + " সে গেছে" + (doneCnt ? " · বাকি আনুমানিক " + bn(Math.floor(left / 60)) + " মি " + bn(left % 60) + " সে" : "") + " · ছবি তৈরি " + bn(rendCnt) + " · পথ: সাইট-কোড " + bn(pathCnt.site) + ", PDF " + bn(pathCnt.pdf) + ", আঁকা " + bn(pathCnt.canvas) + (p2jErr ? " · সাইট-কোড ত্রুটি: " + p2jErr : ""));
+      status("পৃষ্ঠা " + bn(doneCnt) + " / " + bn(cnt) + " সম্পন্ন · " + bn(el) + " সে গেছে" + (doneCnt ? " · বাকি আনুমানিক " + bn(Math.floor(left / 60)) + " মি " + bn(left % 60) + " সে" : "") + " · ছবি তৈরি " + bn(rendCnt) + " · পথ: সাইট-কোড " + bn(pathCnt.site) + ", PDF " + bn(pathCnt.pdf) + ", আঁকা " + bn(pathCnt.canvas) + (p2jErr ? " · সাইট-কোড ত্রুটি: " + p2jErr : "") + (Object.keys(retrying).length ? " · ⏳ " + bn(Object.keys(retrying).length) + "টি পৃষ্ঠা আবার চেষ্টা চলছে" : ""));
     }
     var tkr = 0;
     var rq = 0, rw = [];
@@ -167,7 +167,18 @@
           rendCnt++; pathCnt.canvas++; barUp(); t = await onl(du, n);
         }
         pg.cleanup(); return t;
-      } catch (e) { if (e && e.fatal) throw e; failMsg = failMsg || "পৃষ্ঠা " + bn(n) + ": " + (e && e.message || e); return null; }
+      } catch (e) { if (e && e.fatal) throw e; lastErr[n] = "পৃষ্ঠা " + bn(n) + ": " + (e && e.message || e); return null; }
+    }
+    /* কোনো পৃষ্ঠা যেন বাদ না পড়ে: ব্যর্থ হলে বারবার (বাড়তে থাকা বিরতিতে, সর্বোচ্চ ৩০ দফা) চেষ্টা; তবু না হলে সেখানেই থেমে নোটে সেভ রাখে, পরে সেখান থেকে চলে */
+    async function oneRetry(n) {
+      for (var a = 0; ; a++) {
+        var t = await one(n);
+        if (t !== null) { delete retrying[n]; return t; }
+        if (stp() || a >= 30) { delete retrying[n]; failMsg = failMsg || lastErr[n] || ("পৃষ্ঠা " + bn(n) + " পড়া যায়নি"); return null; }
+        retrying[n] = a + 1;
+        for (var w = Math.min(30000, 1500 * Math.pow(2, Math.min(a, 5))), z = 0; z < w && !stp(); z += 500) await sleepMs(500);
+        if (stp()) { delete retrying[n]; return null; }
+      }
     }
     /* একসাথে কয়েকটা পৃষ্ঠা; কোনো পৃষ্ঠা না পড়া গেলে সেখানেই থামে, যেন পরে সেখান থেকে চালানো যায় */
     var inflight = new Set(), n = o.from;
@@ -176,7 +187,7 @@
       $(".po-bar i").style.width = Math.min(99, Math.round(pc * 100)) + "%";
     }
     function launch(n) {
-      var p = one(n).then(function (t) {
+      var p = oneRetry(n).then(function (t) {
         if (dead) return;
         if (t === null) { halt = true; inflight.delete(p); return; }
         res[n] = t; doneCnt++; flush(); runCard(n, t, thumbs[n]); delete thumbs[n];
@@ -240,32 +251,45 @@
     async function worker() {
       while (!run.stop && !bad) {
         var k = nx++; if (k > total) return;
-        try {
-          var pg = await m.convertPdf(rf, { dpi: 150, quality: 0.8, range: String(k) });
-          if (!pg || !pg[0]) throw new Error("ছবি হয়নি");
-          got[k] = pg[0].blob; done++; runTile(base + "-" + ("000" + k).slice(-3) + ".jpg", pg[0].blob); $(".po-bar i").style.width = Math.min(99, Math.round(done / cnt * 100)) + "%";
-        } catch (e) { failMsg = failMsg || "পৃষ্ঠা " + bn(k) + ": " + (e && e.message || e); bad = true; return; }
+        var pg = null, err = null;
+        /* কোনো পৃষ্ঠা বাদ যাবে না: ব্যর্থ হলে আবার চেষ্টা */
+        for (var a = 0; a < 8 && !run.stop; a++) {
+          try { pg = await m.convertPdf(rf, { dpi: 150, quality: 0.8, range: String(k) }); if (pg && pg[0]) break; err = new Error("ছবি হয়নি"); pg = null; } catch (e) { err = e; pg = null; }
+          await sleepMs(1000 * (a + 1));
+        }
+        if (!pg) { if (run.stop) return; failMsg = failMsg || "পৃষ্ঠা " + bn(k) + ": " + (err && err.message || err); bad = true; return; }
+        got[k] = pg[0].blob; done++; runTile(k, base + "-" + ("000" + k).slice(-3) + ".jpg", pg[0].blob);
+        $(".po-bar i").style.width = Math.min(99, Math.round(done / cnt * 100)) + "%";
       }
     }
     await Promise.all([worker(), worker(), worker()]); clearInterval(tk);
-    var keys = Object.keys(got).map(Number).sort(function (a, b) { return a - b; });
-    var out = "", secs = Math.round((Date.now() - t0) / 1000);
-    /* এক ক্লিকে সব ছবি আলাদা আলাদা JPG হয়ে ফোনের Downloads/DailyRuqyah-এ; ZIP চাইলে পরে আলাদা বোতাম */
-    lastImgs = keys.map(function (k) { return { name: base + "-" + ("000" + k).slice(-3) + ".jpg", blob: got[k] }; }); lastBase = base;
-    var saved = 0;
-    for (var z = 0; z < lastImgs.length; z++) {
-      status("ফোনে সেভ হচ্ছে… " + bn(z + 1) + " / " + bn(lastImgs.length));
-      try { await saveOut(lastImgs[z].blob, lastImgs[z].name); saved++; } catch (e) { failMsg = failMsg || "সেভ হয়নি: " + (e && e.message || e); break; }
-      await new Promise(function (r) { setTimeout(r, 60); });
-    }
-    return { img: true, err: failMsg, n: saved, got: keys.length, cnt: cnt, out: base, secs: secs, stopped: run.stop };
+    var keys = Object.keys(got).map(Number).sort(function (a, b) { return a - b; }), secs = Math.round((Date.now() - t0) / 1000);
+    /* pdf2jpg-র মতো: নিজে থেকে কিছু ডাউনলোড হয় না; ছবি দেখে বাটন চেপে ডাউনলোড */
+    var items = keys.map(function (k) { return { name: base + "-" + ("000" + k).slice(-3) + ".jpg", blob: got[k] }; });
+    lastImgs = items; lastBase = base; runImgReady(items, base);
+    return { img: true, err: failMsg, n: keys.length, cnt: cnt, out: base, secs: secs, items: items, stopped: run.stop };
   }
 
   /* ---------- কাজ চলার সময়/পরে ফলাফল দেখার জায়গা ----------
      PDF → JPG: pdf2jpg সাইটের মতো ছবির গ্রিড, প্রতিটিতে ডাউনলোড বোতাম।
      PDF/JPG → TEXT: image-to-text সাইটের মতো — বাঁয়ে পৃষ্ঠার ছবি, ডানে বের হওয়া লেখা, কপি বোতাম; লেখা নিজে থেকেই নোটে সেভ হয়।
      একাধিক বইয়ে: বর্তমান বই ওপরে, শেষ হওয়া প্রতিটি বই নিচে সারিতে ("নোটে যান" সহ)। সংখ্যার কোনো সীমা নেই। */
-  var rv = null;
+  var rv = null, thumbQ = Promise.resolve();
+  function sleepMs(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  /* ছোট থাম্বনেইল: ফোনের মেমোরি বাঁচাতে পূর্ণ আকারের ছবি দেখানো হয় না (ডাউনলোডে আসল ছবিই যায়) */
+  async function mkThumb(blob, w) {
+    try {
+      var bm = await createImageBitmap(blob), sc = Math.min(1, w / bm.width), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(bm.width * sc)); c.height = Math.max(1, Math.round(bm.height * sc));
+      c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height); try { bm.close(); } catch (e) {}
+      return await new Promise(function (ok) { c.toBlob(function (b) { c.width = c.height = 0; ok(b); }, "image/jpeg", 0.72); });
+    } catch (e) { return null; }
+  }
+  function insertSorted(g, el, k) { var c = g.lastElementChild; while (c && +c.dataset.k > k) c = c.previousElementSibling; g.insertBefore(el, c ? c.nextSibling : g.firstChild); }
+  /* ---------- ফলাফল দেখার জায়গা ----------
+     PDF → JPG: pdf2jpg-র মতো — ছবির গ্রিড (স্ক্রল করে সব পৃষ্ঠা), প্রতিটির নিচে ডাউনলোড; এক ক্লিকে "সব ছবি ডাউনলোড"; নিজে থেকে কিছু ডাউনলোড হয় না।
+     PDF/JPG → TEXT: image-to-text-এর মতো — প্রতি পৃষ্ঠার ছবি + বের হওয়া লেখা + কপি; সব পৃষ্ঠা স্ক্রল করে; লেখা নিজে থেকেই নোটে সেভ।
+     একাধিক বইয়ে বর্তমান বই ওপরে, শেষ হওয়া বই নিচে সারিতে। */
   function runStart(batch, tot) {
     vwClear(); vw.kind = "run"; var v = $(".po-view"); v.className = "po-view po-runv";
     v.innerHTML = '<div class="po-cur" hidden></div><div class="po-done"></div>';
@@ -273,7 +297,7 @@
   }
   function runBook(title, meth) {
     if (!rv) return; var c = $(".po-cur"); c.hidden = false; rv.meth = meth; rv.cnt = 0;
-    c.innerHTML = '<div class="po-bk"><b></b><span class="po-bs"></span><button type="button" class="po-bn" hidden>📒 নোটে যান</button></div><div class="' + (meth === "img" ? "po-grid" : "po-cards") + '"></div>';
+    c.innerHTML = '<div class="po-bk"><b></b><span class="po-bs"></span>' + (meth === "img" ? '<div class="po-hb"><button type="button" class="po-hall" hidden>⬇ সব ছবি ডাউনলোড</button><button type="button" class="po-hzip" hidden>🗜 ZIP</button></div>' : '<button type="button" class="po-bn" hidden>📒 নোটে যান</button>') + '</div><div class="' + (meth === "img" ? "po-grid" : "po-cards") + '"></div>';
     c.querySelector("b").textContent = title; runBs(meth === "img" ? "ছবি তৈরি হচ্ছে…" : "লেখা বের হচ্ছে…");
     $(".po-view").scrollTop = 0;
   }
@@ -281,41 +305,66 @@
   function runNote(id) { var b = $(".po-cur .po-bn"); if (!b || !id) return; b.hidden = false; b.onclick = function () { location.hash = "#note/" + id; }; }
   function copyText(t, btn) {
     function ok() { var o = btn.textContent; btn.textContent = "✅ কপি হয়েছে"; setTimeout(function () { btn.textContent = o; }, 1600); }
+    function fb() { try { var a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); ok(); } catch (e) {} }
     try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(ok, fb); return; } } catch (e) {}
     fb();
-    function fb() { try { var a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); ok(); } catch (e) {} }
   }
   function runCard(n, text, thumb) {
     var g = $(".po-cur .po-cards"); if (!g) return; rv.cnt++;
-    var d = document.createElement("div"); d.className = "po-cd";
+    var d = document.createElement("div"); d.className = "po-cd"; d.dataset.k = n;
     d.innerHTML = '<div class="po-ch"><b class="po-cn"></b><span class="po-cl"></span><button type="button" class="po-cp">কপি</button></div><div class="po-cb"><img alt="" hidden><div class="po-ct"></div></div>';
     d.querySelector(".po-cn").textContent = "পৃষ্ঠা " + bn(n);
     d.querySelector(".po-cl").textContent = text ? bn(text.length) + " অক্ষর" : "";
     d.querySelector(".po-ct").textContent = text || "(এই পৃষ্ঠায় লেখা পাওয়া যায়নি)";
     d.querySelector(".po-cp").onclick = function () { copyText(text || "", this); };
-    if (thumb) { var im = d.querySelector("img"); im.src = thumb; im.hidden = false; }
-    g.insertBefore(d, g.firstChild); while (g.children.length > 24) g.lastChild.remove();
-    runBs(bn(rv.cnt) + " পৃষ্ঠার লেখা জমা — নোটে সেভ হচ্ছে");
+    insertSorted(g, d, n);
+    if (thumb) {
+      var im = d.querySelector("img"), tok = vw.tok;
+      thumbQ = thumbQ.then(async function () {
+        try { if (tok !== vw.tok || !d.isConnected) return; var t = await mkThumb(await (await fetch(thumb)).blob(), 220); if (!t) return; var u = URL.createObjectURL(t); vw.urls.push(u); im.src = u; im.hidden = false; } catch (e) {}
+      });
+    }
+    runBs(bn(rv.cnt) + " পৃষ্ঠার লেখা বের হয়েছে — নোটে সেভ হচ্ছে");
   }
-  function runTile(name, blob) {
+  function runTile(k, name, blob) {
     var g = $(".po-cur .po-grid"); if (!g) return; rv.cnt++;
-    var u = URL.createObjectURL(blob), d = document.createElement("div"); d.className = "po-tl"; d.dataset.u = u;
+    var d = document.createElement("div"); d.className = "po-tl"; d.dataset.k = k;
     d.innerHTML = '<img alt=""><span class="po-tnm"></span><button type="button" class="po-td">⬇ ডাউনলোড</button>';
-    d.firstChild.src = u; d.children[1].textContent = name;
+    d.children[1].textContent = name;
     d.lastChild.onclick = function () {
       var b = this; b.disabled = true;
       saveOut(blob, name).then(function () { b.textContent = "✅ সেভ হয়েছে"; }, function () { b.textContent = "⚠ হয়নি"; }).then(function () { setTimeout(function () { b.disabled = false; b.textContent = "⬇ ডাউনলোড"; }, 2200); });
     };
-    g.appendChild(d); while (g.children.length > 60) { try { URL.revokeObjectURL(g.firstChild.dataset.u); } catch (e) {} g.firstChild.remove(); }
+    insertSorted(g, d, k);
+    var tok = vw.tok;
+    thumbQ = thumbQ.then(async function () {
+      try { if (tok !== vw.tok || !d.isConnected) return; var t = await mkThumb(blob, 260), u = URL.createObjectURL(t || blob); vw.urls.push(u); d.firstChild.src = u; } catch (e) {}
+    });
     runBs(bn(rv.cnt) + "টি ছবি তৈরি");
   }
-  /* শেষ হওয়া বই নিচের সারিতে (ব্যাচে) */
-  function runDone(title, state, noteId, info) {
+  async function dlAll(items, btn) {
+    if (btn.disabled) return; btn.disabled = true; var o = btn.textContent, bad = 0;
+    for (var i = 0; i < items.length; i++) { btn.textContent = "⬇ " + bn(i + 1) + " / " + bn(items.length); try { await saveOut(items[i].blob, items[i].name); } catch (e) { bad++; } await sleepMs(60); }
+    btn.textContent = bad ? "⚠ " + bn(bad) + "টি হয়নি" : "✅ সব সেভ হয়েছে"; setTimeout(function () { btn.disabled = false; btn.textContent = o; }, 3000);
+  }
+  function runImgReady(items, base) {
+    var h = $(".po-cur .po-bk"); if (!h || !items.length) return;
+    var a = h.querySelector(".po-hall"), z = h.querySelector(".po-hzip"); if (!a || !z) return;
+    a.hidden = z.hidden = false; a.onclick = function () { dlAll(items, this); };
+    z.onclick = async function () { var b = this, o = b.textContent; b.disabled = true; b.textContent = "ZIP বানানো হচ্ছে…"; try { await saveOut(await zipBlobs(items), base + ".zip"); b.textContent = "✅ ZIP সেভ হয়েছে"; } catch (e) { b.textContent = "⚠ হয়নি"; } setTimeout(function () { b.disabled = false; b.textContent = o; }, 3000); };
+  }
+  /* শেষ হওয়া বই নিচের সারিতে (ব্যাচে); ছবির বইয়ে গ্রিডটা সারির ভেতরে "ছবিগুলো দেখুন"-এ সরে যায় */
+  function runDone(title, state, noteId, info, items) {
     var dn = $(".po-done"); if (!dn || !rv || !rv.batch) return;
     var r = document.createElement("div"); r.className = "po-dr " + state;
-    r.innerHTML = '<span class="po-dt"></span><button type="button" class="po-dgo" hidden>📒 নোটে যান</button>';
-    r.firstChild.textContent = (state === "ok" ? "✅ " : state === "skip" ? "⏭ " : "⚠ ") + title + (info ? " — " + info : "");
-    if (noteId) { var b = r.lastChild; b.hidden = false; b.onclick = function () { location.hash = "#note/" + noteId; }; }
+    r.innerHTML = '<div class="po-drh"><span class="po-dt"></span><button type="button" class="po-dgo" hidden>📒 নোটে যান</button></div>';
+    r.querySelector(".po-dt").textContent = (state === "ok" ? "✅ " : state === "skip" ? "⏭ " : "⚠ ") + title + (info ? " — " + info : "");
+    var b = r.querySelector(".po-dgo");
+    if (items && items.length) {
+      b.hidden = false; b.textContent = "⬇ সব ছবি"; b.onclick = function () { dlAll(items, this); };
+      var g = $(".po-cur .po-grid");
+      if (g) { var dt = document.createElement("details"), sm = document.createElement("summary"), gh = document.createElement("div"); sm.textContent = "ছবিগুলো দেখুন"; gh.className = "po-gh"; gh.appendChild(g); dt.appendChild(sm); dt.appendChild(gh); r.appendChild(dt); }
+    } else if (noteId) { b.hidden = false; b.onclick = function () { location.hash = "#note/" + noteId; }; }
     dn.insertBefore(r, dn.firstChild); while (dn.children.length > 150) dn.lastChild.remove();
   }
 
@@ -519,13 +568,13 @@
     }
 
     function report(r) {
-      runBs(r.img ? (r.n && r.n === r.cnt ? "✅ " + bn(r.n) + "টি ছবি সেভ হয়েছে" : "⚠ " + bn(r.n || 0) + "/" + bn(r.cnt) + "টি ছবি") : r.fin ? "✅ শেষ — লেখা নোটে সেভ হয়েছে" : "⏸ এ পর্যন্ত যা হয়েছে নোটে সেভ আছে");
+      runBs(r.img ? (r.n && r.n === r.cnt ? "✅ " + bn(r.n) + "টি ছবি তৈরি — ডাউনলোড করুন" : "⚠ " + bn(r.n || 0) + "/" + bn(r.cnt) + "টি ছবি") : r.fin ? "✅ শেষ — লেখা নোটে সেভ হয়েছে" : "⏸ এ পর্যন্ত যা হয়েছে নোটে সেভ আছে");
       var m = Math.floor(r.secs / 60), sc = r.secs % 60;
       if (r.img) {
-        if (r.n && r.n === r.cnt) { $(".po-bar i").style.width = "100%"; status("✅ " + bn(r.n) + "টি ছবি আলাদা আলাদা JPG হয়ে সেভ হয়েছে (" + bn(m) + " মি " + bn(sc) + " সে)। ফোনের Downloads › DailyRuqyah ফোল্ডারে দেখুন"); }
-        else if (r.n) status("⚠ " + bn(r.n) + "/" + bn(r.cnt) + "টি ছবি সেভ হয়েছে" + (r.err ? "। " + r.err : "। থামানো হয়েছে"), !!r.err);
+        if (r.n && r.n === r.cnt) { $(".po-bar i").style.width = "100%"; status("✅ " + bn(r.n) + "টি ছবি তৈরি হয়েছে (" + bn(m) + " মি " + bn(sc) + " সে) — ওপরে স্ক্রল করে দেখুন; ডাউনলোড করতে ছবির নিচের বাটন বা “সব ছবি ডাউনলোড” চাপুন"); }
+        else if (r.n) status("⚠ " + bn(r.n) + "/" + bn(r.cnt) + "টি ছবি হয়েছে" + (r.err ? "। " + r.err : "। থামানো হয়েছে") + " — যেগুলো হয়েছে সেগুলো ডাউনলোড করা যাবে", !!r.err);
         else status("⚠ " + (r.err || "কোনো ছবি হয়নি"), true);
-        $(".po-zip").hidden = !(lastImgs && lastImgs.length > 1);
+        $(".po-zip").hidden = true;
         return;
       }
       if (r.fin) { $(".po-bar i").style.width = "100%"; status("✅ শেষ — “" + r.title + "” নামে নোটে সেভ হয়েছে (" + bn(r.cnt) + " পৃষ্ঠা, " + bn(m) + " মি " + bn(sc) + " সে" + (r.conv ? "; ছবি তৈরি শেষ " + bn(r.conv) + " সে-তে" : "") + ")"); }
@@ -546,14 +595,14 @@
           var r = await core(files[k]);
           var tt = r.title || r.out || cleanName(files[k].name), good = r.img ? (r.n && r.n === r.cnt) : r.fin;
           if (r.skip) { skipN++; if (r.noteId) noteN++; runDone(tt, "skip", r.noteId, "আগেই করা ছিল"); }
-          else if (good) { okN++; if (!r.img) noteN++; runBs("✅ শেষ"); runDone(tt, "ok", r.img ? "" : r.noteId, r.img ? bn(r.n) + "টি ছবি সেভ" : bn(r.cnt) + " পৃষ্ঠা নোটে সেভ"); }
-          else { bad.push(cleanName(files[k].name) + (r.err ? " (" + r.err + ")" : run.stop ? " (থামানো)" : "")); if (!r.img && r.noteId) noteN++; runDone(tt, "bad", r.img ? "" : r.noteId, r.err || (run.stop ? "থামানো হয়েছে" : "শেষ হয়নি")); }
+          else if (good) { okN++; if (!r.img) noteN++; runBs("✅ শেষ"); runDone(tt, "ok", r.img ? "" : r.noteId, r.img ? bn(r.n) + "টি ছবি তৈরি" : bn(r.cnt) + " পৃষ্ঠা নোটে সেভ", r.items); }
+          else { bad.push(cleanName(files[k].name) + (r.err ? " (" + r.err + ")" : run.stop ? " (থামানো)" : "")); if (!r.img && r.noteId) noteN++; runDone(tt, "bad", r.img ? "" : r.noteId, r.err || (run.stop ? "থামানো হয়েছে" : "শেষ হয়নি"), r.items); }
         } catch (e) { bad.push(cleanName(files[k].name) + " (" + String(e && e.message || e).slice(0, 80) + ")"); runDone(cleanName(files[k].name), "bad", "", String(e && e.message || e).slice(0, 80)); }
       }
       pref = ""; $(".po-bar i").style.width = (k >= tot ? "100%" : "0%");
       var left = tot - k;
       if (noteN && meth !== "img") { var oo = $(".po-open"); oo.textContent = "📒 সব নোট দেখুন"; oo.hidden = false; oo.onclick = function () { location.hash = "#note"; }; }
-      status((bad.length || left ? "⚠ " : "✅ ") + bn(tot) + "টির মধ্যে " + bn(okN) + "টি " + (meth === "img" ? "ছবি হিসেবে সেভ" : "নিজের নামের আলাদা নোটে সেভ") + (skipN ? ", " + bn(skipN) + "টি আগেই করা ছিল (বাদ)" : "") + (left ? ", " + bn(left) + "টি বাকি (থামানো হয়েছে; আবার শুরু করলে বাকিগুলো চলবে)" : "") + (bad.length ? ". সমস্যা: " + bad.join("; ") : ""), !!(bad.length));
+      status((bad.length || left ? "⚠ " : "✅ ") + bn(tot) + "টির মধ্যে " + bn(okN) + "টি " + (meth === "img" ? "ছবি তৈরি" : "নিজের নামের আলাদা নোটে সেভ") + (skipN ? ", " + bn(skipN) + "টি আগেই করা ছিল (বাদ)" : "") + (left ? ", " + bn(left) + "টি বাকি (থামানো হয়েছে; আবার শুরু করলে বাকিগুলো চলবে)" : "") + (bad.length ? ". সমস্যা: " + bad.join("; ") : ""), !!(bad.length));
     })().catch(function (e) { status("⚠ " + (e && e.message || e), true); }).then(finish);
   }
 

@@ -113,14 +113,21 @@ html:has(#drPdfOcr:not([hidden])) body{overflow:hidden}
 .po-cb{display:flex;gap:8px;align-items:flex-start}
 .po-cb img{flex:0 0 84px;width:84px;height:auto;border:1px solid var(--border);border-radius:6px;background:#fff}
 .po-cb img[hidden]{display:none}
-.po-ct{flex:1;min-width:0;max-height:140px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.75;unicode-bidi:plaintext;color:var(--text-main)}
+.po-ct{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.75;unicode-bidi:plaintext;color:var(--text-main)}
 .po-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .po-tl{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-md);padding:6px;display:flex;flex-direction:column;gap:5px}
 .po-tl img{display:block;width:100%;height:auto;border-radius:5px;background:#fff}
 .po-tnm{font-size:11px;line-height:1.35;color:var(--text-muted);word-break:break-all}
 .po-card .po-tl button.po-td{width:100%;margin:0;padding:5px 2px;font-size:12px;border-radius:8px}
 .po-done{margin-top:10px;display:flex;flex-direction:column;gap:5px}
-.po-dr{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border-light);border-radius:var(--radius-md);background:var(--card-bg);font-size:12.5px;line-height:1.5}
+.po-dr{display:flex;flex-direction:column;gap:6px;padding:6px 8px;border:1px solid var(--border-light);border-radius:var(--radius-md);background:var(--card-bg);font-size:12.5px;line-height:1.5}
 .po-dr.bad{border-color:#e3b0a8}
 .po-dr .po-dt{flex:1;min-width:0;word-break:break-word}
 .po-card .po-dr button.po-dgo{width:auto;flex:0 0 auto;margin:0;padding:4px 10px;font-size:12px;border-radius:14px;white-space:nowrap}
+
+.po-drh{display:flex;align-items:center;gap:8px}
+.po-hb{flex:1 1 100%;display:flex;gap:8px;margin-top:4px}
+.po-card .po-hb button{width:auto;flex:1 1 0;margin:0;padding:7px 6px;font-size:13px;border-radius:10px}
+.po-card .po-hb button[hidden]{display:none}
+.po-dr details summary{font-size:12.5px;color:var(--primary);cursor:pointer;padding:2px 0}
+.po-gh{margin-top:8px}
