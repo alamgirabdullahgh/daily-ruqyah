@@ -63,7 +63,7 @@
   return '<div class="mq-hd" dir="rtl" lang="ar"><span>'+esc(JN[z-1])+' '+ur(z)+'</span><button type="button" class="mq-pn" data-pj="1" aria-label="পাতা নম্বর">'+(n+1)+'/'+ur(n+1)+'</button><span>'+esc(SV[s]||SAR[s-1])+' '+ur(s)+'</span></div>'
    +'<button type="button" class="mq-bm'+(BM===n?' on':'')+'" data-bm="1" aria-label="বুকমার্ক"><svg viewBox="0 0 22 34"><path d="M2 1h18v31l-9-8-9 8z"/></svg></button>'
    +(mg.length?'<div class="mq-mg" lang="ar" dir="rtl">'+mg.map(function(x){return'<span>'+esc(x)+'</span>'}).join('')+'</div>':'')
-   +(first?'<div class="mq-fr mq-first"><div class="mq-o1"></div><div class="mq-o2"></div><div class="mq-o3"><div class="mq-a0"></div><div class="mq-a1"></div></div><div class="mq-in"><div class="mq-hdr">'+head+'</div><div class="mq-lines">'+h+'</div></div></div>':'<div class="mq-fr">'+h+'</div>')+'<div class="mq-ft"><span lang="ar" dir="rtl">منزل '+ur(manzil(s))+'</span><span class="mq-pj">পারা:'+bn(z)+' পৃ:'+bn(n-JST[z-1]+1)+'</span></div>';
+   +(first?'<div class="mq-fr mq-first"><div class="mq-in"><div class="mq-hdr">'+head+'</div><div class="mq-lines">'+h+'</div></div></div>':'<div class="mq-fr">'+h+'</div>')+'<div class="mq-ft"><span lang="ar" dir="rtl">منزل '+ur(manzil(s))+'</span><span class="mq-pj">পারা:'+bn(z)+' পৃ:'+bn(n-JST[z-1]+1)+'</span></div>';
  }
  var SHAPE="M36 1H264C276 1 278 14 284 24C291 24 292 33 289 37C293 42 297 47 299 50C297 53 293 58 289 63C292 67 291 76 284 76C278 86 276 99 264 99H36C24 99 22 86 16 76C9 76 8 67 11 63C7 58 3 53 1 50C3 47 7 42 11 37C8 33 9 24 16 24C22 14 24 1 36 1Z";
  function par(x){return '<u>(</u>'+x+'<u>)</u>'}
