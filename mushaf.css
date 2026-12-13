@@ -25,7 +25,6 @@ body.mq-fs .dr-bnav,body.mq-fs .dr-ufl{display:none!important}
 .mq-ct>span>b{display:inline-block;transform:scaleY(1.22)}
 .mq-wl{font-size:.75em;vertical-align:.55em;line-height:0}
 .mq-wq{display:inline-block;font-size:.95em;line-height:0;vertical-align:.3em;margin:0 .04em 0 .02em;min-width:.34em;text-align:center}
-/* ফাতিহা ও বাকারার প্রথম পাতা */
 .mq-ay{font-style:normal;-webkit-text-stroke:0;position:relative;display:inline-block;width:.94em;height:1.03em;margin:0 .04em;vertical-align:-.2em}
 .mq-ay svg{display:block;width:100%;height:100%;overflow:visible}
 .mq-ay path{fill:none;stroke:#1c1c1c;stroke-width:2}
@@ -93,3 +92,26 @@ html.kb .dr-sbox,body.mq-fs .dr-sbox{display:none}
 .qc small{flex:none;font-size:10px;opacity:.6}
 
 @font-face{font-family:"IndoPak Waqf Lazim";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/indopak-waqf-lazim.woff2) format("woff2")}
+
+/* ফাতিহা ও বাকারার প্রথম পাতা: নকশা-করা বর্ডার + খিলান (ছবির মতো) */
+.mq-fr.mq-first{display:block;position:relative;border:0;border-image:none;padding:0;background:none}
+.mq-first .mq-o1{position:absolute;inset:0;border:2px solid #8f9a32;background:#fdfdf6}
+.mq-first .mq-o2{position:absolute;inset:6px;border:1.5px solid #8f9a32;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' fill='%238f9a32'/%3E%3Cg fill='none' stroke='%23e6ebb4' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M0 18C6 4 14 4 18 18S30 32 36 18'/%3E%3Cpath d='M0 36C6 22 14 22 18 36M18 0C22 14 30 14 36 0'/%3E%3Ccircle cx='9' cy='9' r='2.4'/%3E%3Ccircle cx='27' cy='27' r='2.4'/%3E%3Ccircle cx='27' cy='9' r='1.4'/%3E%3Ccircle cx='9' cy='27' r='1.4'/%3E%3C/g%3E%3C/svg%3E")}
+.mq-first .mq-o3{position:absolute;left:13%;right:13%;top:7%;bottom:6%;border:3px solid #8f9a32;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' fill='%238f9a32'/%3E%3Cg fill='none' stroke='%23e6ebb4' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M0 18C6 4 14 4 18 18S30 32 36 18'/%3E%3Cpath d='M0 36C6 22 14 22 18 36M18 0C22 14 30 14 36 0'/%3E%3Ccircle cx='9' cy='9' r='2.4'/%3E%3Ccircle cx='27' cy='27' r='2.4'/%3E%3Ccircle cx='27' cy='9' r='1.4'/%3E%3Ccircle cx='9' cy='27' r='1.4'/%3E%3C/g%3E%3C/svg%3E")}
+.mq-first .mq-a0{position:absolute;inset:0;background:#8f9a32;clip-path:polygon(8.00% 100.00%,8.00% 30.00%,8.18% 28.19%,8.72% 26.38%,9.61% 24.59%,10.86% 22.83%,12.46% 21.09%,14.39% 19.39%,16.66% 17.74%,19.25% 16.14%,22.16% 14.60%,25.36% 13.13%,28.85% 11.72%,32.60% 10.40%,36.61% 9.16%,40.86% 8.01%,45.33% 6.95%,50.00% 5.99%,54.67% 6.95%,59.14% 8.01%,63.39% 9.16%,67.40% 10.40%,71.15% 11.72%,74.64% 13.13%,77.84% 14.60%,80.75% 16.14%,83.34% 17.74%,85.61% 19.39%,87.54% 21.09%,89.14% 22.83%,90.39% 24.59%,91.28% 26.38%,91.82% 28.19%,92.00% 30.00%,92.00% 100.00%)}
+.mq-first .mq-a1{position:absolute;inset:0;background:#fdfdf6;clip-path:polygon(10.20% 97.80%,10.20% 30.00%,10.37% 28.28%,10.88% 26.57%,11.73% 24.88%,12.91% 23.20%,14.42% 21.56%,16.26% 19.95%,18.41% 18.38%,20.86% 16.87%,23.62% 15.41%,26.65% 14.01%,29.95% 12.68%,33.51% 11.43%,37.32% 10.25%,41.34% 9.16%,45.58% 8.16%,50.00% 7.25%,54.42% 8.16%,58.66% 9.16%,62.68% 10.25%,66.49% 11.43%,70.05% 12.68%,73.35% 14.01%,76.38% 15.41%,79.14% 16.87%,81.59% 18.38%,83.74% 19.95%,85.58% 21.56%,87.09% 23.20%,88.27% 24.88%,89.12% 26.57%,89.63% 28.28%,89.80% 30.00%,89.80% 97.80%)}
+.mq-first .mq-in{position:absolute;left:21%;right:21%;top:25%;bottom:7%;display:flex;flex-direction:column}
+.mq-first .mq-hdr{flex:0 0 auto;font-size:3.7vw;display:flex;flex-direction:column;gap:.55em;margin-bottom:.8em}
+.mq-first .mq-chr{display:flex;justify-content:center;gap:5%;height:2.9em}
+.mq-first .mq-chr .mq-ct{flex:0 0 46%}
+.mq-first .mq-chr.mq-one{height:2.1em}
+.mq-first .mq-chr.mq-one .mq-ct{flex:0 0 100%}
+.mq-first .mq-chr .mq-ct>span{flex-direction:column;gap:0;font-size:.82em;line-height:1.15}
+.mq-first .mq-chr.mq-one .mq-ct>span{flex-direction:row;font-size:.78em}
+.mq-first .mq-hdr .mq-bis{flex:0 0 auto;height:2.5em;border-bottom:0;padding:0;font-size:1.12em}
+.mq-first .mq-hdr .mq-bis .mq-ct{flex:0 0 100%}
+.mq-first .mq-hdr .mq-bis b{font-size:.92em;transform:none}
+.mq-first .mq-lines{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.mq-first .mq-lines .mq-r{flex:1 1 0;min-height:0;transform-origin:50% 50%}
+.mq-first .mq-lines .mq-r:last-child{border-bottom-color:transparent}
+.mq-first .mq-hdr .mq-bis b{display:inline-flex;gap:.32em;align-items:center}

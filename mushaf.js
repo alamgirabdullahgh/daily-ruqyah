@@ -50,17 +50,20 @@
    var s='<span'+(k?' data-a="'+k+'"':"")+(ip?' class="mq-pf"':"")+">"+glyph(w)+"</span>";
    if(end){ck[1]++;if(ck[1]>CNT[ck[0]-1]){ck[0]++;ck[1]=1}}return s}).join("");st.pf=all;return h}
  function sheetHTML(n,L){
-  var R=L?layout(L):[],h="",s=hsur(n),ck=PA&&PA[n]?[Math.floor(PA[n]/1000),PA[n]%1000]:null,first=false,pf=ck&&JST.indexOf(n)>=0?"1":"",st={},head="";  /* পারার শুরু: শুধু পাতার প্রথম লাইন চিহ্নিত (আগে প্রথম আয়াতের সব লাইন হতো) */
+  var R=L?layout(L):[],h="",s=hsur(n),ck=PA&&PA[n]?[Math.floor(PA[n]/1000),PA[n]%1000]:null,first=n<=2,pf=ck&&!first&&JST.indexOf(n)>=0?"1":"",st={},head="",fb=0;  /* পারার শুরু: শুধু পাতার প্রথম লাইন চিহ্নিত (আগে প্রথম আয়াতের সব লাইন হতো) */
   for(var i=1;i<=15;i++){var r=R[i];
    if(!r){if(!first)h+='<div class="mq-r mq-e"></div>'}
-   else if(r.ban){if(first)head+=ban(r.ban);else h+=ban(r.ban)}
+   else if(r.ban){if(first)head+=banF(r.ban);else h+=ban(r.ban)}
+   else if(r.bis&&first)head+='<div class="mq-r mq-c mq-bis" dir="rtl" lang="ar">'+cart('mq-wide','<b>'+BIS+'</b><i class="mq-dot"></i>')+'</div>';
    else if(r.bis)h+='<div class="mq-r mq-c mq-bis" dir="rtl" lang="ar">'+cart('mq-wide','<b>'+BIS+'</b><i class="mq-dot"></i>')+'</div>';
-   else{var sp=ck?ayspans(words(r.t),ck,pf,st):spans(words(r.t));pf="";h+='<div class="mq-r'+(st.pf?' mq-pfr':'')+'" dir="rtl" lang="ar">'+sp+'</div>'}}
+   else{var sp=ck?ayspans(words(r.t),ck,pf,st):spans(words(r.t));pf="";
+    if(first&&s===1&&!fb){fb=1;head+='<div class="mq-r mq-c mq-bis" dir="rtl" lang="ar">'+cart('mq-wide','<b>'+sp+'</b>')+'</div>'}  /* ফাতিহা: প্রথম লাইনই বিসমিল্লাহ (আয়াত ১), ছবির মতো ঘরে */
+    else h+='<div class="mq-r'+(st.pf?' mq-pfr':'')+'" dir="rtl" lang="ar">'+sp+'</div>'}}
   var z=juz(n),mg=MG[n]||(/[\u06d8\uf651]/.test(JSON.stringify(L||{}))?["وقف لازم"]:[]);
   return '<div class="mq-hd" dir="rtl" lang="ar"><span>'+esc(JN[z-1])+' '+ur(z)+'</span><button type="button" class="mq-pn" data-pj="1" aria-label="পাতা নম্বর">'+(n+1)+'/'+ur(n+1)+'</button><span>'+esc(SV[s]||SAR[s-1])+' '+ur(s)+'</span></div>'
    +'<button type="button" class="mq-bm'+(BM===n?' on':'')+'" data-bm="1" aria-label="বুকমার্ক"><svg viewBox="0 0 22 34"><path d="M2 1h18v31l-9-8-9 8z"/></svg></button>'
    +(mg.length?'<div class="mq-mg" lang="ar" dir="rtl">'+mg.map(function(x){return'<span>'+esc(x)+'</span>'}).join('')+'</div>':'')
-   +(first?'<div class="mq-fr mq-first">'+head+'<div class="mq-medal">'+h+'</div></div>':'<div class="mq-fr">'+h+'</div>')+'<div class="mq-ft"><span lang="ar" dir="rtl">منزل '+ur(manzil(s))+'</span><span class="mq-pj">পারা:'+bn(z)+' পৃ:'+bn(n-JST[z-1]+1)+'</span></div>';
+   +(first?'<div class="mq-fr mq-first"><div class="mq-o1"></div><div class="mq-o2"></div><div class="mq-o3"><div class="mq-a0"></div><div class="mq-a1"></div></div><div class="mq-in"><div class="mq-hdr">'+head+'</div><div class="mq-lines">'+h+'</div></div></div>':'<div class="mq-fr">'+h+'</div>')+'<div class="mq-ft"><span lang="ar" dir="rtl">منزل '+ur(manzil(s))+'</span><span class="mq-pj">পারা:'+bn(z)+' পৃ:'+bn(n-JST[z-1]+1)+'</span></div>';
  }
  var SHAPE="M36 1H264C276 1 278 14 284 24C291 24 292 33 289 37C293 42 297 47 299 50C297 53 293 58 289 63C292 67 291 76 284 76C278 86 276 99 264 99H36C24 99 22 86 16 76C9 76 8 67 11 63C7 58 3 53 1 50C3 47 7 42 11 37C8 33 9 24 16 24C22 14 24 1 36 1Z";
  function par(x){return '<u>(</u>'+x+'<u>)</u>'}
@@ -69,11 +72,19 @@
    +cart('mq-side','<em>اٰیَاتُهَا</em><em>'+ur(CNT[s-1])+'</em>')
    +cart('mq-mid','<b>'+par(ur(s))+' سُوْرَةُ '+esc(SV[s]||SAR[s-1])+' '+(SM[s-1]==="1"?"مَكِّیَّةٌ":"مَدَنِیَّةٌ")+' '+par(ur(SO[s-1]))+'</b>')
    +cart('mq-side','<em>رُكُوْعَاتُهَا</em><em>'+ur(SR[s-1])+'</em>')+'</div>'}
+ function banF(s){return '<div class="mq-chr" dir="rtl" lang="ar">'
+   +cart('','<em>اٰیَاتُهَا</em><em>'+ur(CNT[s-1])+'</em>')
+   +cart('','<em>رُكُوْعَاتُهَا</em><em>'+ur(SR[s-1])+'</em>')+'</div>'
+   +'<div class="mq-chr mq-one" dir="rtl" lang="ar">'+cart('','<b>'+par(ur(s))+' سُوْرَةُ '+esc(SV[s]||SAR[s-1])+' '+(SM[s-1]==="1"?"مَكِّیَّةٌ":"مَدَنِیَّةٌ")+' '+par(ur(SO[s-1]))+'</b>')+'</div>'}
  /* ছবির মতো: সূরার শিরোনামের লম্বা লেখা ঘরে ধরানো */
  function squeeze(fr){[].forEach.call(fr.querySelectorAll(".mq-ct>span"),function(x){x.style.transform="";var w=x.parentNode.clientWidth*.86,n=x.scrollWidth;if(n>w)x.style.transform="scaleX("+w/n+")"})}
  /* ছবির মতো লম্বাটে বড় অক্ষর: মাঝারি লাইন পুরো ফ্রেম ভরে এমন ফন্ট-সাইজ; যে লাইন তাতে ধরে না সেটা পাশাপাশি চাপা হয়; বাকি লাইন দু-পাশে সমান ছড়ানো; ছোট লাইন (সূরার শেষ) মাঝখানে */
  function fit(sh){
   var fr=sh&&sh.querySelector(".mq-fr");if(!fr||!fr.clientWidth)return;
+  if(fr.classList.contains("mq-first")){var ln=fr.querySelector(".mq-lines"),rw=[].slice.call(ln.children),F0=40,av2=ln.clientWidth,mx=1;
+   ln.style.fontSize=F0+"px";rw.forEach(function(r){r.style.width=r.style.transform="";var w=0;[].forEach.call(r.children,function(c){w+=c.offsetWidth});r.__w=w;mx=Math.max(mx,w+(r.children.length-1)*F0*.12)});
+   var f2=Math.floor(Math.min(F0*av2/mx,ln.clientHeight/rw.length/1.9)*10)/10;ln.style.fontSize=f2+"px";
+   rw.forEach(function(r){var nat=r.__w*f2/F0;r.classList.toggle("mq-c",nat<av2*.8);r.style.transformOrigin="100% 50%";var sw=r.scrollWidth;if(sw>av2+1){var sx=av2/sw;r.style.width=100/sx+"%";r.style.transform="scaleX("+sx+")"}});squeeze(fr);return}
   var cs=getComputedStyle(fr),av=fr.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
   var rows=[].slice.call(fr.querySelectorAll(".mq-r:not(.mq-e):not(.mq-ban)")),F0=40,needs=[];
   if(!rows.length||av<=0)return;
