@@ -50,7 +50,7 @@
    var s='<span'+(k?' data-a="'+k+'"':"")+(ip?' class="mq-pf"':"")+">"+glyph(w)+"</span>";
    if(end){ck[1]++;if(ck[1]>CNT[ck[0]-1]){ck[0]++;ck[1]=1}}return s}).join("");st.pf=all;return h}
  function sheetHTML(n,L){
-  var R=L?layout(L):[],h="",s=hsur(n),ck=PA&&PA[n]?[Math.floor(PA[n]/1000),PA[n]%1000]:null,first=n<=2,pf=ck&&!first&&JST.indexOf(n)>=0?"1":"",st={},head="";  /* পারার শুরু: শুধু পাতার প্রথম লাইন চিহ্নিত (আগে প্রথম আয়াতের সব লাইন হতো) */
+  var R=L?layout(L):[],h="",s=hsur(n),ck=PA&&PA[n]?[Math.floor(PA[n]/1000),PA[n]%1000]:null,first=false,pf=ck&&JST.indexOf(n)>=0?"1":"",st={},head="";  /* পারার শুরু: শুধু পাতার প্রথম লাইন চিহ্নিত (আগে প্রথম আয়াতের সব লাইন হতো) */
   for(var i=1;i<=15;i++){var r=R[i];
    if(!r){if(!first)h+='<div class="mq-r mq-e"></div>'}
    else if(r.ban){if(first)head+=ban(r.ban);else h+=ban(r.ban)}
@@ -78,9 +78,6 @@
   var rows=[].slice.call(fr.querySelectorAll(".mq-r:not(.mq-e):not(.mq-ban)")),F0=40,needs=[];
   if(!rows.length||av<=0)return;
   fr.style.fontSize=F0+"px";
-  if(fr.classList.contains("mq-first")){var md=fr.querySelector(".mq-medal"),mc=getComputedStyle(md),mw=md.clientWidth-parseFloat(mc.paddingLeft)-parseFloat(mc.paddingRight),max=1;
-   rows.forEach(function(r){var w=0;[].forEach.call(r.children,function(c){w+=c.offsetWidth});max=Math.max(max,w+(r.children.length-1)*F0*.2)});
-   fr.style.fontSize=Math.floor(Math.min(F0*mw/max,fr.clientHeight/17)*10)/10+"px";squeeze(fr);return}
   rows.forEach(function(r){r.style.width=r.style.transform="";var w=0,n=r.children.length;[].forEach.call(r.children,function(c){w+=c.offsetWidth});r.__w=w;r.__n=(w+Math.max(0,n-1)*F0*.1)/av;if(!r.classList.contains("mq-bis"))needs.push(r.__n)});
   needs.sort(function(a,b){return a-b});
   var worst=needs[needs.length-1]||1,mid=needs[Math.floor(needs.length*.4)]||worst;
