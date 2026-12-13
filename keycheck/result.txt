@@ -1,0 +1,5 @@
+ELEVENLABS_API_KEY -> ব্যর্থ ✗ HTTP 401 | quota_exceeded
+ELEVENLABS_API_KEY_2 -> ব্যর্থ ✗ HTTP 401 | missing_permissions
+ELEVENLABS_API_KEY_3 -> ব্যর্থ ✗ HTTP 401 | missing_permissions
+ELEVENLABS_API_KEY_4 -> ব্যর্থ ✗ HTTP 401 | missing_permissions
+ELEVENLABS_API_KEY_5 -> সিক্রেট নেই
