@@ -1,12 +1,13 @@
 /* Daily Ruqyah — টেক্সট টু স্পিচ। সাইডবার › "টেক্সট টু স্পিচ" (শুধু মালিকের লগইনে দেখা যায়)।
    লেখা → GitHub Actions (Daily-Automation রিপো, OmniVoice কণ্ঠ-নকল) → mp3 → এখানে শুনুন ও ডাউনলোড করুন।
-   টোকেন শুধু এই ফোনের localStorage-এ থাকে; অ্যাপের কোডে কোনো গোপন কিছু নেই। */
+   টোকেন: অ্যাপে মালিকের আগে থেকে সংরক্ষিত 🔑 টোকেন (localStorage drGhTok) ই ব্যবহার হয়; আলাদা টোকেন লাগে না। অ্যাপের কোডে কোনো গোপন কিছু নেই। */
 (function () {
   "use strict";
   var REPO = "alamgirabdullahgh/Daily-Automation", WF = "tts-generate.yml", BR = "main";
   var box = null, built = false, tok = "", hist = [], urlOld = null, polling = {};
   function $(s) { return box.querySelector(s); }
   function jget(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function ownTok() { try { return localStorage.getItem("drGhTok") || ""; } catch (e) { return ""; } }
   function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
   var CSS = ".tts{padding:6px 2px 24px}.tts .tc{background:var(--card,#fff);border:1px solid var(--border,#e3e6ea);border-radius:16px;padding:14px;margin:0 0 12px}" +
@@ -32,16 +33,12 @@
       '<div class="tc t-stat" hidden><b class="t-sT">তৈরি হচ্ছে…</b><div class="tbar t-sB"><i></i></div><div class="tm t-sD"></div>' +
       '<div class="t-res" hidden><audio class="t-aud" controls></audio><a class="tb t-dl" download="audio.mp3">⬇ ডাউনলোড করুন</a></div></div>' +
       '<div class="tc"><details><summary>🕘 আগের অডিও</summary><div class="t-hl"></div></details></div>' +
-      '<div class="tc"><details class="t-setd"><summary>⚙ টোকেন (একবারই)</summary>' +
-      '<label>GitHub টোকেন (শুধু এই ফোনে থাকবে)</label><input class="t-tok" type="password" autocomplete="off" placeholder="github_pat_…"><button class="tb t-sv" type="button">সংরক্ষণ করুন</button><div class="tm t-svm"></div>' +
-      '<div class="tm">GitHub › Settings › Developer settings › Fine-grained tokens। Repository: শুধু Daily-Automation। Permissions: Actions = Read and write, Contents = Read and write।</div></details></div></div>';
+      '</div>';
     $(".t-txt").addEventListener("input", estimate);
     $(".t-pend").addEventListener("input", function () { $(".t-pe").textContent = this.value; });
     $(".t-pqs").addEventListener("input", function () { $(".t-pq").textContent = this.value; });
     $(".t-go").addEventListener("click", go);
-    $(".t-sv").addEventListener("click", saveTok);
-    $(".t-tok").value = tok;
-    built = true;
+            built = true;
   }
   function estimate() {
     var n = $(".t-txt").value.trim().length;
@@ -88,7 +85,7 @@
             if (run.conclusion === "success") { okSeen++; info = "প্রায় শেষ, ফাইল জমা হচ্ছে…"; if (okSeen > 6) { mark(n, "fail"); setStat("ফাইল পাওয়া গেল না", "কাজ শেষ, কিন্তু ফাইল আসেনি", false, true); break; } }
             else { mark(n, "fail"); setStat("কাজ ব্যর্থ হয়েছে", "GitHub Actions-এ ত্রুটি (" + run.conclusion + "). আবার চেষ্টা করুন।", false, true); break; }
           }
-        } else if (r.status === 401 || r.status === 403) { setStat("টোকেনে অনুমতি নেই", "নতুন টোকেন বসান (" + r.status + ")", false, true); break; }
+        } else if (r.status === 401 || r.status === 403) { setStat("🔑 টোকেনে Daily-Automation-এর অনুমতি নেই", "অ্যাপের 🔑 টোকেনে Daily-Automation রিপো যোগ করে Actions ও Contents = Read and write দিন (" + r.status + ")।", false, true); break; }
         setStat("তৈরি হচ্ছে…", info + " · " + Math.floor((Date.now() - t0) / 60000) + " মিনিট পার। পাতা বন্ধ করলেও চলবে; পরে \"আগের অডিও\" থেকে নিন।", true, false);
       } catch (e) { setStat("সংযোগে সমস্যা", String(e.message || e) + " — আবার চেষ্টা করছি…", true, false); }
       await sleep(15000);
@@ -97,13 +94,15 @@
   }
   async function go() {
     var text = $(".t-txt").value.trim();
-    if (!tok) { $(".t-setd").open = true; $(".t-svm").textContent = "আগে টোকেন বসান।"; return; }
+    tok = ownTok() || tok;
+    if (!tok) { setStat("🔑 টোকেন নেই", "অ্যাপের কোনো মার্ক-সম্পাদক পাতায় ☁ রিপোতে পাঠান / 🔑 টোকেন একবার দিলেই এখানেও চলবে।", false, true); return; }
     if (!text) { setStat("লেখা দিন", "উপরের ঘরে লেখা বসান", false, true); return; }
     var b = $(".t-go"); b.disabled = true; $(".t-res").hidden = true;
     var name = "r" + Date.now().toString(36);
     setStat("কাজ পাঠানো হচ্ছে…", "", true, false);
     try {
       var r = await gh("/repos/" + REPO + "/actions/workflows/" + WF + "/dispatches", { method: "POST", body: JSON.stringify({ ref: BR, inputs: { text: text, voice: $(".t-voice").value, name: name, pause_end: $(".t-pend").value, pause_q: $(".t-pqs").value } }) });
+      if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error("🔑 টোকেনে Daily-Automation-এর Actions/Contents অনুমতি নেই (" + r.status + ")। অ্যাপের 🔑 টোকেন একবার এই দুই অনুমতিসহ বদলে নিন।");
       if (r.status !== 204) { var t = await r.text(); throw new Error("পাঠানো যায়নি (" + r.status + ") " + t.slice(0, 120)); }
       hist.unshift({ name: name, ts: Date.now(), snip: text.slice(0, 60), st: "run" }); hist = hist.slice(0, 40); jset("drTtsHist", hist); renderHist();
       poll(name);
@@ -128,14 +127,10 @@
       d.appendChild(l); d.appendChild(b); el.appendChild(d);
     });
   }
-  function saveTok() {
-    tok = $(".t-tok").value.trim(); jset("drTtsTok", tok); $(".t-svm").textContent = "যাচাই হচ্ছে…";
-    gh("/repos/" + REPO).then(function (r) { $(".t-svm").textContent = r.ok ? "✅ টোকেন ঠিক আছে" : "❌ কাজ করছে না (" + r.status + ")"; }).catch(function () { $(".t-svm").textContent = "❌ সংযোগ হয়নি"; });
-  }
   window.DRTTS = {
     show: function () {
       box = document.getElementById("drTts"); if (!box) return;
-      if (!built) { tok = jget("drTtsTok", ""); hist = jget("drTtsHist", []); build(); renderHist(); if (!tok) $(".t-setd").open = true; hist.filter(function (h) { return h.st === "run"; }).forEach(function (h) { poll(h.name); }); }
+      if (!built) { tok = ownTok(); hist = jget("drTtsHist", []); build(); renderHist(); hist.filter(function (h) { return h.st === "run"; }).forEach(function (h) { poll(h.name); }); }
     }
   };
 })();
