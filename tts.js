@@ -3,7 +3,7 @@
    টোকেন: অ্যাপে মালিকের আগে থেকে মালিকের লগইনের চাবি দিয়ে এনক্রিপ্ট-করা টোকেন (ttstok.enc.js) খোলে; লগইন ছাড়া কিছু চলে না, আলাদা টোকেন লাগে না। অ্যাপের কোডে কোনো গোপন কিছু নেই। */
 (function () {
   "use strict";
-  var REPO = "alamgirabdullahgh/Daily-Automation", WF = "tts-generate.yml", BR = "main";
+  var REPO = "alamgirabdullahgh/Daily-Automation", WF = "tts-kaggle.yml", BR = "main";
   var box = null, built = false, tok = "", hist = [], urlOld = null, polling = {};
   function $(s) { return box.querySelector(s); }
   function jget(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
@@ -52,7 +52,7 @@
   }
   function estimate() {
     var n = $(".t-txt").value.trim().length;
-    $(".t-cnt").textContent = n ? n + " অক্ষর · আনুমানিক অপেক্ষা ~" + (Math.ceil(n / 13 * 70 / 60) + 2) + " মিনিট" : "";
+    $(".t-cnt").textContent = n ? n + " অক্ষর · আনুমানিক অপেক্ষা ~" + (3 + Math.ceil(n / 250)) + " মিনিট" : "";
   }
   function gh(path, opts) {
     opts = opts || {};
@@ -66,7 +66,10 @@
   }
   function mark(n, s) { for (var i = 0; i < hist.length; i++) if (hist[i].name === n) { hist[i].st = s; jset("drTtsHist", hist); } }
   function loadAudio(n, label) {
-    return gh("/repos/" + REPO + "/contents/tts-gen/out/" + n + ".mp3?ref=" + BR, { headers: { Accept: "application/vnd.github.raw" } }).then(function (r) {
+    var raw = { headers: { Accept: "application/vnd.github.raw" } };
+    return gh("/repos/" + REPO + "/contents/tts-kaggle/out/" + n + ".mp3?ref=" + BR, raw).then(function (r) {
+      return r.ok ? r : gh("/repos/" + REPO + "/contents/tts-gen/out/" + n + ".mp3?ref=" + BR, raw);
+    }).then(function (r) {
       if (!r.ok) throw new Error("ফাইল নামানো যায়নি (" + r.status + ")");
       return r.blob();
     }).then(function (b) {
@@ -82,7 +85,8 @@
     var t0 = (hist.filter(function (h) { return h.name === n; })[0] || {}).ts || Date.now(), okSeen = 0;
     while (true) {
       try {
-        var f = await gh("/repos/" + REPO + "/contents/tts-gen/out/" + n + ".mp3?ref=" + BR);
+        var f = await gh("/repos/" + REPO + "/contents/tts-kaggle/out/" + n + ".mp3?ref=" + BR);
+        if (f.status !== 200) f = await gh("/repos/" + REPO + "/contents/tts-gen/out/" + n + ".mp3?ref=" + BR);
         if (f.status === 200) { mark(n, "done"); await loadAudio(n, "ফাইল: " + n + ".mp3"); break; }
         var info = "অপেক্ষা চলছে…";
         var r = await gh("/repos/" + REPO + "/actions/workflows/" + WF + "/runs?event=workflow_dispatch&per_page=15");
