@@ -98,7 +98,7 @@ html.kb .dr-sbox,body.mq-fs .dr-sbox{display:none}
 .mq-first .mq-lines .mq-r{flex:1 1 0;min-height:0;transform-origin:50% 50%}
 .mq-first .mq-lines .mq-r:last-child{border-bottom-color:transparent}
 /* ফাতিহা-বাকারার প্রথম পাতা: রেফারেন্স ছবির বর্ডার (মাপ ৬১২×১১৫৪-এর শতাংশে) */
-.mq-fr.mq-first{display:block;position:relative;border:0;border-image:none;padding:0;background:url(mushaf-frame.png) center/100% 100% no-repeat}
+.mq-fr.mq-first{display:block;position:relative;border:0;border-image:none;padding:0;background:url(icons/mushaf-frame.png) center/100% 100% no-repeat}
 .mq-first .mq-in{position:absolute;left:19.3%;right:19.6%;top:25.5%;bottom:12.8%;display:flex;flex-direction:column}
 .mq-first .mq-hdr{flex:0 0 auto;display:contents;font-size:3.1vw}
 .mq-first .mq-chr{display:flex;justify-content:center;gap:2.6%;flex:0 0 7%;margin-bottom:2.5%;font-size:3.1vw}
