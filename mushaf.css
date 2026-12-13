@@ -106,6 +106,7 @@ html.kb .dr-sbox,body.mq-fs .dr-sbox{display:none}
 .mq-first .mq-chr.mq-one{flex:0 0 6.6%;margin-bottom:2.8%}
 .mq-first .mq-chr.mq-one .mq-ct{flex:0 0 59%}
 .mq-first .mq-bis{flex:0 0 7%;margin-bottom:.6%;border-bottom:0;padding:0;font-size:3.9vw}
+.mq-first .mq-bis{justify-content:center}
 .mq-first .mq-bis .mq-ct{flex:0 0 79.5%}
 .mq-first .mq-bis b{font-size:.9em;transform:none}
 .mq-first .mq-chr .mq-ct>span{flex-direction:column;gap:0;font-size:.82em;line-height:1.15}
