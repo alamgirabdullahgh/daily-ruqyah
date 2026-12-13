@@ -91,10 +91,36 @@ html:has(#drPdfOcr:not([hidden])) body{overflow:hidden}
 .po-dock{flex:0 0 auto}
 .po-dock label{margin:8px 0 4px;font-size:12.5px}
 .po-dock .po-opt{margin-top:0}
-.po-dock .po-opt label:first-child{margin-top:8px}
+.po-dock .po-opt>label:first-child{margin-top:8px}
 .po-card .po-dock .po-row button.po-pick{width:100%;flex:1 1 auto;margin:0;padding:10px 8px}
 .po-dock .po-fn{margin:3px 0 0}
 .po-dock .po-bar{margin-top:8px}
 .po-dock .po-st{margin-top:4px;font-size:13px;line-height:1.5;max-height:6.2em;overflow:auto}
 .po-dock .po-act{margin-top:10px}
 .po-dock .po-act button{padding:11px 6px}
+
+/* ফলাফল: pdf2jpg-র মতো ছবির গ্রিড / image-to-text-এর মতো ছবি+লেখা */
+.po-runv{padding:6px}
+.po-bk{position:sticky;top:-6px;z-index:3;margin:-6px -6px 8px;padding:8px 10px;background:var(--card-bg);border-bottom:1px solid var(--border-light);font-size:13.5px;line-height:1.6;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}
+.po-bk b{font-size:14px;color:var(--text-main)}
+.po-bs{color:var(--text-muted);font-size:12.5px}
+.po-card .po-bk button.po-bn{width:auto;margin:0 0 0 auto;padding:4px 10px;font-size:12.5px;border-radius:14px}
+.po-cards{display:flex;flex-direction:column;gap:8px}
+.po-cd{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-md);padding:8px}
+.po-ch{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12.5px}
+.po-ch .po-cn{color:var(--primary)}.po-ch .po-cl{color:var(--text-muted);flex:1}
+.po-card .po-ch button.po-cp{width:auto;margin:0;padding:3px 12px;font-size:12.5px;border-radius:14px}
+.po-cb{display:flex;gap:8px;align-items:flex-start}
+.po-cb img{flex:0 0 84px;width:84px;height:auto;border:1px solid var(--border);border-radius:6px;background:#fff}
+.po-cb img[hidden]{display:none}
+.po-ct{flex:1;min-width:0;max-height:140px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.75;unicode-bidi:plaintext;color:var(--text-main)}
+.po-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.po-tl{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-md);padding:6px;display:flex;flex-direction:column;gap:5px}
+.po-tl img{display:block;width:100%;height:auto;border-radius:5px;background:#fff}
+.po-tnm{font-size:11px;line-height:1.35;color:var(--text-muted);word-break:break-all}
+.po-card .po-tl button.po-td{width:100%;margin:0;padding:5px 2px;font-size:12px;border-radius:8px}
+.po-done{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+.po-dr{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border-light);border-radius:var(--radius-md);background:var(--card-bg);font-size:12.5px;line-height:1.5}
+.po-dr.bad{border-color:#e3b0a8}
+.po-dr .po-dt{flex:1;min-width:0;word-break:break-word}
+.po-card .po-dr button.po-dgo{width:auto;flex:0 0 auto;margin:0;padding:4px 10px;font-size:12px;border-radius:14px;white-space:nowrap}
