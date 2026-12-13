@@ -1,5 +1,7 @@
 name: ElevenLabs কী যাচাই (শুধু অবস্থা-কোড ছাপে, কী নয়)
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -10,8 +12,10 @@ jobs:
       ELEVENLABS_API_KEY_4: ${{ secrets.ELEVENLABS_API_KEY_4 }}
       ELEVENLABS_API_KEY_5: ${{ secrets.ELEVENLABS_API_KEY_5 }}
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          python3 - <<'PY'
+          mkdir -p keycheck
+          python3 - <<'PY' | tee keycheck/result.txt
           import os, json, urllib.request, urllib.error
           names = ["ELEVENLABS_API_KEY"] + [f"ELEVENLABS_API_KEY_{i}" for i in range(2, 6)]
           for n in names:
@@ -32,3 +36,7 @@ jobs:
               except Exception as e:
                   print(n, "-> ত্রুটি:", type(e).__name__)
           PY
+      - if: always()
+        run: |
+          git config user.name github-actions; git config user.email actions@users.noreply.github.com
+          git add keycheck && git commit -m "ElevenLabs কী যাচাইয়ের ফল" && (git pull -q --rebase; git push) || true
