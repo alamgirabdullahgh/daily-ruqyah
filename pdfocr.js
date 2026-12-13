@@ -625,7 +625,7 @@
       '<div class="po-dock"><div class="po-row"><input class="po-file" type="file" accept="application/pdf,.pdf,image/*" multiple hidden><button type="button" class="po-pick">📄 PDF বা ছবি বাছুন</button></div><div class="po-fn"></div>' +
       '<div class="po-opt"><label>কোন পৃষ্ঠা</label><div class="po-sc">' +
       '<div class="po-rd po-rdall"><label><input type="radio" name="poScope" value="all" checked> পুরো বই</label></div>' +
-      '<div class="po-rd po-rdone"><label><input type="radio" name="poScope" value="one"> একটি পৃষ্ঠা</label><input class="po-num po-s1" type="number" inputmode="numeric" min="1" placeholder="নং"></div>' +
+      '<div class="po-rd po-rdone"><label><input type="radio" name="poScope" value="one"> ১ পৃষ্ঠা</label><input class="po-num po-s1" type="number" inputmode="numeric" min="1" placeholder="নং"></div>' +
       '<div class="po-rd po-rdrng"><label><input type="radio" name="poScope" value="rng"> পৃষ্ঠা:</label><input class="po-num po-r1" type="number" inputmode="numeric" min="1" placeholder="শুরু"><span class="po-arw"><button type="button" class="po-ar po-arl" aria-label="আগের পৃষ্ঠা">‹</button><button type="button" class="po-ar po-arr" aria-label="পরের পৃষ্ঠা">›</button></span><input class="po-num po-r2" type="number" inputmode="numeric" min="1" placeholder="শেষ"></div>' +
       '</div>' +
       '<label>পদ্ধতি</label><div class="po-meth"><label class="po-rd"><input type="radio" name="poMeth" value="img"> PDF to JPG</label><label class="po-rd"><input type="radio" name="poMeth" value="jpg" checked> PDF/JPG to TEXT</label></div></div>' +

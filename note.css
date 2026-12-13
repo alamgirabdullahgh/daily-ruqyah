@@ -75,3 +75,10 @@ html.kb .nt-root{bottom:0}
 .nt-edcard{margin-bottom:4px}
 /* অ্যাপের সাইডমেনু (z 50) ও স্ক্রিম (z 40) যেন নোটের ওপরে আসে: নোট পাতা ৩৫ (হেডার/নেভ ৩০-এর ওপরে, স্ক্রিমের নিচে) */
 .nt-root{z-index:35}
+
+/* স্ক্রল-দাগ: ডানপাশে সবসময় দেখা যায়, কতটা স্ক্রল হলো বোঝা যায় */
+.nt-body,.nt-tx,.nt-dp,.nt-pop,.nt-mc{scrollbar-width:thin;scrollbar-color:#86704f rgba(134,112,79,.15)}
+.nt-body::-webkit-scrollbar,.nt-tx::-webkit-scrollbar,.nt-dp::-webkit-scrollbar,.nt-pop::-webkit-scrollbar,.nt-mc::-webkit-scrollbar{width:7px;height:7px}
+.nt-body::-webkit-scrollbar-track,.nt-tx::-webkit-scrollbar-track,.nt-dp::-webkit-scrollbar-track,.nt-pop::-webkit-scrollbar-track,.nt-mc::-webkit-scrollbar-track{background:rgba(134,112,79,.15);border-radius:4px}
+.nt-body::-webkit-scrollbar-thumb,.nt-tx::-webkit-scrollbar-thumb,.nt-dp::-webkit-scrollbar-thumb,.nt-pop::-webkit-scrollbar-thumb,.nt-mc::-webkit-scrollbar-thumb{background:#86704f;border-radius:4px;min-height:36px}
+.nt-tx{padding-right:6px}
