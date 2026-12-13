@@ -1,13 +1,23 @@
 /* Daily Ruqyah — টেক্সট টু স্পিচ। সাইডবার › "টেক্সট টু স্পিচ" (শুধু মালিকের লগইনে দেখা যায়)।
    লেখা → GitHub Actions (Daily-Automation রিপো, OmniVoice কণ্ঠ-নকল) → mp3 → এখানে শুনুন ও ডাউনলোড করুন।
-   টোকেন: অ্যাপে মালিকের আগে থেকে সংরক্ষিত 🔑 টোকেন (localStorage drGhTok) ই ব্যবহার হয়; আলাদা টোকেন লাগে না। অ্যাপের কোডে কোনো গোপন কিছু নেই। */
+   টোকেন: অ্যাপে মালিকের আগে থেকে মালিকের লগইনের চাবি দিয়ে এনক্রিপ্ট-করা টোকেন (ttstok.enc.js) খোলে; লগইন ছাড়া কিছু চলে না, আলাদা টোকেন লাগে না। অ্যাপের কোডে কোনো গোপন কিছু নেই। */
 (function () {
   "use strict";
   var REPO = "alamgirabdullahgh/Daily-Automation", WF = "tts-generate.yml", BR = "main";
   var box = null, built = false, tok = "", hist = [], urlOld = null, polling = {};
   function $(s) { return box.querySelector(s); }
   function jget(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function b64d(x) { var r = atob(x), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+  /* লগইনের চাবি (drBk) দিয়ে ttstok.enc.js খুলে টোকেন বের করে; লগইন না থাকলে ফাঁকা */
+  function loginTok() {
+    var E = window.__drTtsTokEnc, k = null; try { k = localStorage.getItem("drBk"); } catch (e) {}
+    if (!E || !k || !window.crypto || !crypto.subtle) return Promise.resolve("");
+    return crypto.subtle.importKey("raw", b64d(k), "AES-GCM", false, ["decrypt"]).then(function (K) {
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(E.n) }, K, b64d(E.c));
+    }).then(function (pt) { return new TextDecoder().decode(pt); }, function () { return ""; });
+  }
   function ownTok() { try { return localStorage.getItem("drGhTok") || ""; } catch (e) { return ""; } }
+  function getTok() { return loginTok().then(function (t) { return t || ownTok(); }); }
   function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
   var CSS = ".tts{padding:6px 2px 24px}.tts .tc{background:var(--card,#fff);border:1px solid var(--border,#e3e6ea);border-radius:16px;padding:14px;margin:0 0 12px}" +
@@ -94,8 +104,8 @@
   }
   async function go() {
     var text = $(".t-txt").value.trim();
-    tok = ownTok() || tok;
-    if (!tok) { setStat("🔑 টোকেন নেই", "অ্যাপের কোনো মার্ক-সম্পাদক পাতায় ☁ রিপোতে পাঠান / 🔑 টোকেন একবার দিলেই এখানেও চলবে।", false, true); return; }
+    tok = await getTok();
+    if (!tok) { setStat("আগে লগইন করুন", "সাইডবার/মেনু থেকে মালিকের লগইন করলেই এখানে কাজ করবে।", false, true); return; }
     if (!text) { setStat("লেখা দিন", "উপরের ঘরে লেখা বসান", false, true); return; }
     var b = $(".t-go"); b.disabled = true; $(".t-res").hidden = true;
     var name = "r" + Date.now().toString(36);
@@ -130,7 +140,7 @@
   window.DRTTS = {
     show: function () {
       box = document.getElementById("drTts"); if (!box) return;
-      if (!built) { tok = ownTok(); hist = jget("drTtsHist", []); build(); renderHist(); hist.filter(function (h) { return h.st === "run"; }).forEach(function (h) { poll(h.name); }); }
+      if (!built) {  hist = jget("drTtsHist", []); build(); renderHist(); getTok().then(function (t) { tok = t; if (tok) hist.filter(function (h) { return h.st === "run"; }).forEach(function (h) { poll(h.name); }); }); }
     }
   };
 })();
