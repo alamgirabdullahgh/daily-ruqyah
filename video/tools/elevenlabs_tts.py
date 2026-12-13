@@ -4,6 +4,24 @@
 import json, os, re, subprocess, sys, time, urllib.error, urllib.request, wave
 
 API = "https://api.elevenlabs.io/v1"
+_idx = 0  # চালু কী-র ক্রম; কোটা শেষ হলে পরেরটায় যায় ও পরের দৃশ্যেও সেটাই চলে
+
+
+def load_keys():
+    """ELEVENLABS_API_KEY, ELEVENLABS_API_KEY_2, _3 ... ক্রমে (ফাঁকা বাদ, একই কী দুবার নয়)। কী কখনো প্রিন্ট হয় না"""
+    names = ["ELEVENLABS_API_KEY"] + [f"ELEVENLABS_API_KEY_{i}" for i in range(2, 21)]
+    keys = []
+    for n in names:
+        v = os.environ.get(n, "").strip()
+        if v and v not in keys: keys.append(v)
+    return keys
+
+
+def _quota_or_bad_key(code, msg):
+    """কোটা শেষ / কী অচল হলে True: তখন পরের কী-তে যেতে হবে। সাধারণ ব্যস্ততার ৪২৯ নয়"""
+    m = msg.lower()
+    if code in (401, 402, 403): return True
+    return code == 429 and ("quota" in m or "credit" in m) and "concurrent" not in m
 
 
 def story_style(t):
@@ -11,29 +29,38 @@ def story_style(t):
 
 
 def synth_mp3(text, voice_id, model, speed, key, stability=0.5):
+    """key: একটা কী (str) বা কী-র তালিকা। কোটা শেষ হলে পরের কী-তে সুইচ করে"""
+    global _idx
+    keys = [key] if isinstance(key, str) else list(key)
     body = {"text": text, "model_id": model,
             "voice_settings": {"stability": stability, "similarity_boost": 0.75, "speed": speed}}
     if model != "eleven_v3":  # v3 নিজেই ভাষা ধরে
         body["language_code"] = "bn"
     elif "speed" in body["voice_settings"]:
         body["voice_settings"].pop("speed")  # v3-তে গতি-সেটিং নেই
-    req = urllib.request.Request(f"{API}/text-to-speech/{voice_id}?output_format=mp3_44100_128",
-                                 data=json.dumps(body).encode(), method="POST",
-                                 headers={"xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg"})
     last = None
-    for attempt in range(5):
-        try:
-            with urllib.request.urlopen(req, timeout=180) as r:
-                return r.read()
-        except urllib.error.HTTPError as e:
-            msg = e.read().decode(errors="replace")[:300]
-            last = f"HTTP {e.code}: {msg}"
-            if e.code in (429, 500, 502, 503):
-                time.sleep(3 * (attempt + 1)); continue
-            break
-        except urllib.error.URLError as e:
-            last = f"URLError: {e.reason}"; time.sleep(3 * (attempt + 1))
-    raise RuntimeError(last)
+    while _idx < len(keys):
+        req = urllib.request.Request(f"{API}/text-to-speech/{voice_id}?output_format=mp3_44100_128",
+                                     data=json.dumps(body).encode(), method="POST",
+                                     headers={"xi-api-key": keys[_idx], "Content-Type": "application/json", "Accept": "audio/mpeg"})
+        switch = False
+        for attempt in range(5):
+            try:
+                with urllib.request.urlopen(req, timeout=180) as r:
+                    return r.read()
+            except urllib.error.HTTPError as e:
+                msg = e.read().decode(errors="replace")[:300]
+                last = f"HTTP {e.code}: {msg}"
+                if _quota_or_bad_key(e.code, msg): switch = True; break
+                if e.code in (429, 500, 502, 503):
+                    time.sleep(3 * (attempt + 1)); continue
+                raise RuntimeError(last)
+            except urllib.error.URLError as e:
+                last = f"URLError: {e.reason}"; time.sleep(3 * (attempt + 1))
+        if not switch: raise RuntimeError(last)
+        print(f"কী #{_idx + 1}-এর কোটা শেষ/অচল ({last[:80]}) — পরের কী-তে যাচ্ছি", flush=True)
+        _idx += 1
+    raise RuntimeError(f"সব ElevenLabs কী-র কোটা শেষ বা অচল। শেষ ত্রুটি: {last}")
 
 
 def mp3_to_wav(mp3_bytes, wav_path):
@@ -53,8 +80,9 @@ def main():
     voice_id = sys.argv[3] if len(sys.argv) > 3 else ""
     model = sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] else "eleven_v3"
     speed = float(sys.argv[5]) if len(sys.argv) > 5 and sys.argv[5] else 1.0
-    key = os.environ.get("ELEVENLABS_API_KEY", "")
+    key = load_keys()
     if not key: sys.exit("ELEVENLABS_API_KEY সিক্রেট পাওয়া যায়নি")
+    print(f"ElevenLabs কী: {len(key)}টি", flush=True)
     if not voice_id: sys.exit("voice_id দিতে হবে")
     scenes = json.load(open(scenes_path, encoding="utf-8"))
     if isinstance(scenes, dict):

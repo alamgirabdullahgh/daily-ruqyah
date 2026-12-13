@@ -93,6 +93,10 @@ jobs:
         if: ${{ inputs.provider != 'cartesia' }}
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_API_KEY_2: ${{ secrets.ELEVENLABS_API_KEY_2 }}
+          ELEVENLABS_API_KEY_3: ${{ secrets.ELEVENLABS_API_KEY_3 }}
+          ELEVENLABS_API_KEY_4: ${{ secrets.ELEVENLABS_API_KEY_4 }}
+          ELEVENLABS_API_KEY_5: ${{ secrets.ELEVENLABS_API_KEY_5 }}
         run: |
           n=${{ matrix.u.name }}
           python3 video/tools/elevenlabs_tts.py "work/$n.json" "work/aud$n" "${{ inputs.voice_id }}" "eleven_v3" "1.0"
