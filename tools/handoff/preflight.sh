@@ -45,6 +45,7 @@ prep_verify() {
 prep_media() {
   add_paths /tools/media/ /tools/audio/ /tools/audio-cuts/
   need_cmd python3; need_cmd ffmpeg; need_py PIL pillow
+  NOTE+=("ভিডিও কাজ: tools/media/skills/install.sh চালাও, README পড়ো, VIDEO_EDIT_GUIDE.md-এর সার্বজনীন নিয়ম (মাপ = দেওয়া ভিডিওর মাপ)")
   if [ -f tools/media/senses.py ]; then python3 tools/media/senses.py check >/tmp/senses.out 2>&1 && ok "senses check পাস" || { miss "senses check ব্যর্থ (কী/নেট): $(tail -n 1 /tmp/senses.out | python3 -c "import sys;print(sys.stdin.read().strip()[:100])")"; NOTE+=("ব্যর্থ হলে: senses.py local <ফাইল>; কী লাগলে মালিককে এক লাইনে বলো"); }; fi
 }
 prep_app() {
