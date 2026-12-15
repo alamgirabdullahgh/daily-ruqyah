@@ -31,7 +31,7 @@ jobs:
               echo "--- client=[$cl]" >> "res/$id/ytdlp.log"
               ex=(); [ -n "$cl" ] && ex=(--extractor-args "$cl")
               yt-dlp "${ex[@]}" -f "bv*[height<=1080]+ba/b[height<=1080]/b" --merge-output-format mp4 -o "work/$id.%(ext)s" \
-                --write-info-json --write-auto-subs --sub-langs "bn.*,en.*" "$u" >> "res/$id/ytdlp.log" 2>&1
+                --write-info-json --write-auto-subs --sub-langs "bn.*,en.*" "$u" >> "res/$id/ytdlp.log" 2>&1 || true
               [ -f "work/$id.mp4" ] && break
             done
             if [ -f "work/$id.mp4" ]; then
