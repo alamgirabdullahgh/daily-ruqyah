@@ -1,0 +1,4 @@
+https://github.com/safishamsi/graphify — শুধু skills/graphify; CLI: pip install graphifyy
+কমিট: 27692dd
+লাইসেন্স: 
+নামানো: ২০২৬-১২-১৫

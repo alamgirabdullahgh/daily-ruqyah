@@ -115,3 +115,6 @@ bash /home/claude/claude-skills/install.sh
 
 ## ভিডিও/অডিও/ছবি এডিট (সংক্ষেপ)
 প্রথমে `tools/media/VIDEO_EDIT_GUIDE.md` পড়ো (মাপ = মূল ভিডিওর অনুপাত; ট্রান্সক্রিপ্ট-ফার্স্ট; বাদ-পড়া-তালিকা)। টুল: `tools/media/bin/README.md` (vidkit: vid-asr/matte/light/cards/fx/sfx/mix/run/cut), HyperFrames: `tools/media/hyperframes/setup.sh`। ফাইল পেলে আগে GitHub-এ সেভ, তারপর কাজ; প্রতি ভাগ শেষে পুশ।
+
+## সফটওয়্যার-কাজের স্কিল
+`tools/skills/README.md` (superpowers, unslop-ui, impeccable, graphify, rea)। বড় ফিচারে superpowers-এর প্ল্যান→টেস্ট ক্রম; UI-তে impeccable+unslop-ui; অপরিচিত বড় রিপোতে আগে `graphify update .`।

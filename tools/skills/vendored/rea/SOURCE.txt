@@ -1,0 +1,4 @@
+https://github.com/morluto/rea — শুধু reverse-engineer-anything স্কিল; MCP লঞ্চার: tools/rea/
+কমিট: c40ebb5
+লাইসেন্স: MIT
+নামানো: ২০২৬-১২-১৫
