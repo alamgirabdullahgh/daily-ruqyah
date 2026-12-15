@@ -26,15 +26,21 @@ jobs:
             id=$(echo "$u" | sed -E 's#.*(v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11}).*#\2#')
             mkdir -p "res/$id"
             echo "== $id"
-            yt-dlp -f "bv*[height<=1080]+ba/b[height<=1080]/b" --merge-output-format mp4 -o "work/$id.%(ext)s" \
-              --write-info-json --write-auto-subs --sub-langs "bn.*,en.*" "$u" 2>&1 | tail -15 || true
+            : > "res/$id/ytdlp.log"
+            for cl in "" "youtube:player_client=tv" "youtube:player_client=mweb" "youtube:player_client=web_embedded" "youtube:player_client=android_vr" "youtube:player_client=ios"; do
+              echo "--- client=[$cl]" >> "res/$id/ytdlp.log"
+              ex=(); [ -n "$cl" ] && ex=(--extractor-args "$cl")
+              yt-dlp "${ex[@]}" -f "bv*[height<=1080]+ba/b[height<=1080]/b" --merge-output-format mp4 -o "work/$id.%(ext)s" \
+                --write-info-json --write-auto-subs --sub-langs "bn.*,en.*" "$u" >> "res/$id/ytdlp.log" 2>&1
+              [ -f "work/$id.mp4" ] && break
+            done
             if [ -f "work/$id.mp4" ]; then
               python3 tools/media/bin/vid-analyze "work/$id.mp4" "res/$id" || echo "analyze failed $id"
               cp work/$id.info.json "res/$id/" 2>/dev/null || true
               cp work/$id.*.vtt "res/$id/" 2>/dev/null || true
               ffmpeg -v error -y -i "work/$id.mp4" -vf "scale=-2:540" -crf 30 "res/$id/ref540.mp4" || true
             else
-              echo "DOWNLOAD FAILED $id" > "res/$id/FAILED.txt"
+              echo "DOWNLOAD FAILED $id" > "res/$id/FAILED.txt"; tail -25 "res/$id/ytdlp.log" | cut -c1-300 >> "res/$id/FAILED.txt"
             fi
           done < work/urls.txt
       - name: push results
