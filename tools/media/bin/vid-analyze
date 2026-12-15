@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""vid-analyze: রেফারেন্স ভিডিও থেকে এডিট বের করে (কাট, লাইটিং দিক, অডিও স্পাইক, ট্রান্সক্রিপ্ট, কনট্যাক্ট-শিট)।
+ব্যবহার: vid-analyze video.mp4 outdir"""
+import sys, os, re, json, subprocess
+import numpy as np
+v, out = sys.argv[1], sys.argv[2]
+os.makedirs(out, exist_ok=True)
+def sh(c): return subprocess.run(c, shell=True, capture_output=True, text=True)
+info = json.loads(sh(f'ffprobe -v error -show_format -show_streams -of json "{v}"').stdout)
+vs = [s for s in info["streams"] if s["codec_type"] == "video"][0]
+W, H = int(vs["width"]), int(vs["height"]); dur = float(info["format"]["duration"])
+rep = {"width": W, "height": H, "duration": dur, "fps": vs.get("avg_frame_rate"), "has_audio": any(s["codec_type"]=="audio" for s in info["streams"])}
+# ১. দৃশ্য-কাট
+r = sh(f'ffmpeg -hide_banner -i "{v}" -vf "select=\'gt(scene,0.25)\',showinfo" -an -f null - 2>&1')
+cuts = [float(m) for m in re.findall(r"pts_time:([\d.]+)", r.stdout)]
+rep["cuts"] = cuts
+# ২. লাইটিং: বাঁ/মাঝ/ডান প্রান্তের গড় রঙ, ৪ ফ্রেম/সেকেন্ড
+w, h = 96, int(96 * H / W) // 2 * 2
+raw = subprocess.run(f'ffmpeg -v error -i "{v}" -vf "fps=4,scale={w}:{h}" -f rawvideo -pix_fmt rgb24 -', shell=True, capture_output=True).stdout
+fr = np.frombuffer(raw, np.uint8)[: (len(raw)//(w*h*3))*w*h*3].reshape(-1, h, w, 3).astype(float)
+k = max(1, w // 7)
+L, C, R = fr[:, :, :k].mean((1,2)), fr[:, :, k:-k].mean((1,2)), fr[:, :, -k:].mean((1,2))
+f = lambda a: [round(float(x), 1) for x in a.mean(0)]
+rep["light"] = {"left_rgb": f(L), "center_rgb": f(C), "right_rgb": f(R),
+  "left_minus_center_luma": round(float((L.mean(1)-C.mean(1)).mean()),1),
+  "right_minus_center_luma": round(float((R.mean(1)-C.mean(1)).mean()),1),
+  "left_warmth_r_minus_b": round(float((L[:,0]-L[:,2]).mean()),1),
+  "right_warmth_r_minus_b": round(float((R[:,0]-R[:,2]).mean()),1)}
+# ফ্রেম-ব্যাপী উজ্জ্বলতা ওঠানামা (ইনসার্ট/ডিম/ফ্ল্যাশ ধরতে)
+luma = fr.mean((1,2,3)); d = np.abs(np.diff(luma))
+rep["brightness_jumps"] = [round(float(i)/4, 2) for i in np.where(d > 12)[0]]
+# ৩. অডিও স্পাইক (SFX-প্রার্থী) + লাউডনেস
+if rep["has_audio"]:
+    a = np.frombuffer(subprocess.run(f'ffmpeg -v error -i "{v}" -ac 1 -ar 16000 -f s16le -', shell=True, capture_output=True).stdout, np.int16).astype(float)
+    n = 800  # 50ms
+    rms = np.sqrt((a[: len(a)//n*n].reshape(-1, n)**2).mean(1)) + 1
+    med = np.convolve(rms, np.ones(20)/20, "same")
+    spikes = [round(i*0.05, 2) for i in range(1, len(rms)-1) if rms[i] > 2.5*med[i] and rms[i] >= rms[i-1] and rms[i] > rms[i+1]]
+    rep["audio_spikes"] = spikes
+    rep["loudness_db_per_sec"] = [round(float(20*np.log10(rms[i:i+20].mean()/32768)), 1) for i in range(0, len(rms), 20)]
+    sh(f'ffmpeg -y -v error -i "{v}" -ac 1 -ar 16000 "{out}/audio.wav"')
+# ৪. ফ্রেম: প্রতি সেকেন্ড কনট্যাক্ট-শিট + প্রতিটি কাটের ফ্রেম
+step = max(1, int(dur // 40))
+sh(f'ffmpeg -y -v error -i "{v}" -vf "fps=1/{step},scale=270:-2,tile=8x5" -frames:v 1 "{out}/sheet.jpg"')
+os.makedirs(f"{out}/cuts", exist_ok=True)
+for i, t in enumerate(cuts[:60]):
+    sh(f'ffmpeg -y -v error -ss {max(0,t-0.15)} -i "{v}" -frames:v 3 -vf "fps=10,scale=320:-2,tile=3x1" "{out}/cuts/c{i:02d}_{t:.2f}.jpg"')
+# ৫. ট্রান্সক্রিপ্ট (সময়সহ)
+try:
+    from faster_whisper import WhisperModel
+    m = WhisperModel("small", compute_type="int8")
+    segs, inf = m.transcribe(f"{out}/audio.wav", word_timestamps=True)
+    rep["language"] = inf.language
+    rep["transcript"] = [{"start": round(s.start,2), "end": round(s.end,2), "text": s.text.strip()} for s in segs]
+except Exception as e:
+    rep["transcript_error"] = str(e)[:200]
+json.dump(rep, open(f"{out}/report.json", "w"), ensure_ascii=False, indent=1)
+print("done", out, "cuts:", len(cuts))
