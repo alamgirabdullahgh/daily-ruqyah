@@ -14,9 +14,10 @@ def cobalt(base, url):
     return json.load(urllib.request.urlopen(req, timeout=40))
 cands = []
 try:
-    for i in json.load(get("https://instances.cobalt.best/api/instances.json")):
-        if i.get("api") and i.get("services", {}).get("youtube") in (True, "true") and not i.get("api_key", False):
-            cands.append(("https://" + i["api"] if not i["api"].startswith("http") else i["api"]))
+    for i in json.load(urllib.request.urlopen(urllib.request.Request("https://instances.cobalt.best/api/instances.json", headers=UA), timeout=25, context=__import__("ssl")._create_unverified_context())):
+        if i.get("api") and i.get("services", {}).get("youtube") in (True, "true"):
+            cands.append((i.get("protocol", "https") + "://" + i["api"] if not i["api"].startswith("http") else i["api"]))
+    print("cobalt candidates", len(cands))
 except Exception as e: print("cobalt list fail", str(e)[:100])
 cands += ["https://api.cobalt.tools", "https://cobalt-api.kwiatekmiki.com", "https://cobalt.canine.tools"]
 for b in dict.fromkeys(cands):
