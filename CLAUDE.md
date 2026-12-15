@@ -125,3 +125,9 @@ bash /home/claude/claude-skills/install.sh
 # 🔁 প্রতি বিল্ডে অডিও/PDF নতুন করে (মালিকের নির্দেশ, ২০২৬-১২-১৫)
 - জমানো অডিও/PDF-এর ভাণ্ডারের নাম `dr-pre-p36<EDV>b<BLD>`; `BLD` = APK বিল্ডে CI-র রান-নম্বর (`build-apk.yml` `__BUILD_ID__` বদলায়), ওয়েবে/স্থানীয়ে স্ক্রিপ্টের `?v=` নম্বর। নতুন বিল্ডে অ্যাপ চালু হলে পুরনো ভাণ্ডার মুছে (`PRE.gc`) সব নতুন করে তৈরি হয়। `__BUILD_ID__` লেখাটি app.js-এ রেখে দাও।
 - এছাড়া ফোনের কাস্টমাইজ (drEd/drDgEd/drGdEd) বদলালেও অডিওর কী বদলায় (`mkSig`)।
+
+# 👤 অ্যাকাউন্ট ও ক্লাউড সিঙ্ক (২০২৬-১২-১৫)
+- `account.js` (সাইডবারে "অ্যাকাউন্ট" বোতাম নিজে বসায়): Firebase Auth + Firestore, শুধু REST (SDK/CDN নেই)। প্রজেক্ট `my-agent-514201`; ওয়েব কনফিগ ফাইলের ভেতরে (গোপন চাবি নয়)। কনফিগ আবার দরকার হলে `Daily-Automation`-এর `firebase-webconfig.yml` চালাও (ফল `firebase-config` ব্রাঞ্চের `config.txt`)।
+- সিঙ্ক হয় শুধু `drEd`, `drDgEd`, `drGdEd` (localStorage); ক্লাউডে `users/<uid>/data/custom`। Firestore নিয়ম রিলিজ করা আছে (প্রত্যেকে শুধু নিজের `users/<uid>`)। নোট সিঙ্ক হয় না।
+- `localStorage.setItem/removeItem` এই তিন কীতে প্যাচ করা (বদল হলে ২.৫ সেকেন্ড পরে পুশ)। ক্লাউড থেকে নামালে `drEdV` বদলায় যাতে অডিও-ক্যাশ নতুন হয়। `account.js` `build-apk.yml`-এর কপি-তালিকা, `sw.js` SHELL ও `index.html`-এ আছে; সরাবে না।
+- ⚠️ ব্রাউজারে/ফোনে এখনো পরীক্ষা হয়নি; Email/Password চালু আছে কি না আসল সাইন-আপেই বোঝা যাবে।
