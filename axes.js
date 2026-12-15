@@ -194,9 +194,11 @@ function fit(R){const rows=[...R.querySelectorAll(".ax-g:not([hidden]) .ax-ro")]
 /* ===== হেডিংয়ের পাশের অডিও: ওই বিষয়ের ঘরগুলো ক্রমানুসারে (ধরন → মুগ্ধতা, হিংসা → উৎস …) এই পাতাতেই বাজে; যে ঘর বাজছে সেখানে জ্বলজ্বলে ফোঁটা ===== */
 /* mode: "resp" = শুধু মৌলিক আয়াত (প্রতিক্রিয়া ভিত্তিক), অন্যথায় মৌলিক + বাকি সব (চিকিৎসা) */
 const SFX={resp:" · প্রতিক্রিয়া",treat:" · চিকিৎসা"},REPN={resp:11,treat:1};
+/* ✂ কাস্টমাইজ অডিওতেও: ঘরের বাইরের তালিকার আয়াতে (ctx "ax|<তালিকার নাম>") ব্যবহারকারীর মার্ক থাকলে ঠিক ওই অংশটুকুই অডিওতে যায়; 🗑 বাদ দেওয়া আয়াত অডিওতে আসে না (পাতার কার্ডের মতোই) */
+function mkAx(cn,k){const hid=((EDO().cells||{})["hd|ax|"+(cn||"")])||{};if(hid[k[0]+":"+k[1]])return null;if(!window.__drMk)return k;const m=window.__drMk("ax|"+(cn||""),k[0],k[1]);return m&&m.f>0&&m.t>=m.f?[k[0],k[1],k[2]||0,m.f,m.t,1]:k}
 function regCell(gi,ci,oi,mode){const key=gi+"."+ci+"."+oi,C=DATA.cells[key];if(!C)return null;
  const seen=new Set(),ks=[];
- [...C.b.map(r=>[r[0],r[1],0,r[2],r[3]]),...(mode==="resp"?[]:C.m.map(v=>{const p=v.split(":").map(Number),q=C.mp&&C.mp[v];return q?[p[0],p[1],0,q[0],q[1]]:[p[0],p[1]]})),...(TYC[key]||[]).flatMap(y=>y.keys.map(k=>k.f||k.from?[k.s,k.a,0,k.from,k.to]:[k.s,k.a])),...(mode==="resp"?[]:(TTC[key]||[]).flatMap(y=>y.keys.map(k=>[k[0],k[1]])))].forEach(k=>{const id=k[0]+":"+k[1];if(!seen.has(id)){seen.add(id);ks.push(k)}});
+ [...C.b.map(r=>[r[0],r[1],0,r[2],r[3]]),...(mode==="resp"?[]:C.m.map(v=>{const p=v.split(":").map(Number),q=C.mp&&C.mp[v];return q?[p[0],p[1],0,q[0],q[1]]:[p[0],p[1]]})),...(TYC[key]||[]).flatMap(y=>y.keys.map(k=>mkAx(y.name,k.f||k.from?[k.s,k.a,0,k.from,k.to]:[k.s,k.a]))),...(mode==="resp"?[]:(TTC[key]||[]).flatMap(y=>y.keys.map(k=>mkAx(y.name,[k[0],k[1]]))))].filter(Boolean).forEach(k=>{const id=k[0]+":"+k[1];if(!seen.has(id)){seen.add(id);ks.push(k)}});
  return ks.length?{ks}:null}
 /* স্কোপ: "g0" = পুরো হেডিং · "r0.1" = একটি সারি (যেমন ধরন) · "c0.1.0" = একটি ঘর (যেমন মুগ্ধতা)। আয়াত-তালিকা ক্রমানুসারে */
 function scope(id,sec,mode){const t=id[0],p=id.slice(1).split(".").map(Number),gi=p[0],G=DATA.axes[gi],plist=[],list=[],cells=[];let hasOrg=false;
