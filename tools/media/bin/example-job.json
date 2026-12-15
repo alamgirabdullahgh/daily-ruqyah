@@ -1,0 +1,8 @@
+{"src":"src.mp4","duration":104.0,"work":"work","subs":"subs.json",
+ "moods":[{"t":0,"color":[200,55,60]},{"t":18.1,"color":[60,105,215]}],
+ "cards":[[0.4,4.8,"sec","","শিরোনাম\nদুই লাইনে"],[9.7,14.0,"card","১","প্রথম পয়েন্ট"]],
+ "end_card":{"start":98.8,"lines":[["নাম",520,130,[240,196,84]],["01XXXXXXXXX",1140,120,[255,255,255]]]},
+ "sub_style":{"y":1210,"size":66,"max_words":4},
+ "disable":[],
+ "bgswap":{"enable":false,"top":[20,30,60],"bottom":[8,12,28]},
+ "save":{"repo":"owner/repo","branch":"media-inbox","dir":"work/name"}}
