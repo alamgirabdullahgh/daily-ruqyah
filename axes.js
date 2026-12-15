@@ -46,6 +46,7 @@ async function verseCard(ref,isBase){const{s,a,w}=ref;let{f,t}=ref;
  if(ref.ck&&window.__drEditOpen&&document.body.classList.contains("dr-cust")){const eb=el("button","ed-btn","✂ কাস্টমাইজ");eb.type="button";eb.onclick=()=>window.__drEditOpen({s,a,f:f||0,t:t||0,ck:ref.ck,id:ref.id,aw,bw,al,bn:ref.bn||null,bAuto,cn:ref.cn});ft.append(eb);
   const xb=el("button","ed-btn","🗑 বাদ");xb.type="button";xb.onclick=()=>{if(!confirm("এই আয়াতটি এই ঘর থেকে বাদ দেবেন?"))return;const ed=EDO();ed.cells=ed.cells||{};(ed.cells[ref.ck]=ed.cells[ref.ck]||{})["x|"+ref.id]=[0,0];edSave(ed)};ft.append(xb)}
  else if(window.__drMkBtn&&document.body.classList.contains("dr-cust")){ft.append(window.__drMkBtn("ax|"+(ref.cn||""),s,a,{f:f||0,t:t||0,cn:ref.cn,after:()=>verseCard(ref,isBase).then(nb=>{if(nb)box.replaceWith(nb)})}));if(!isBase){const xb2=el("button","ed-btn","🗑 বাদ");xb2.type="button";xb2.onclick=()=>{if(!confirm("এই আয়াতটি এই তালিকা থেকে বাদ দেবেন? (পরে ↩ ফেরান দিয়ে ফেরানো যাবে)"))return;const ed=EDO();ed.cells=ed.cells||{};const hk="hd|ax|"+(ref.cn||"");(ed.cells[hk]=ed.cells[hk]||{})[s+":"+a]=1;edSave(ed)};ft.append(xb2)}}
+  if(window.__drPlayBtn)ft.append(window.__drPlayBtn(s,a,()=>f?[f,Math.min(t,aw.length)]:null));
   if(window.__drSelBox)ft.append(window.__drSelBox(s,a,{h:ref.cn||"সাত-অক্ষের চার্ট",ctx:ref.ck?null:"ax|"+(ref.cn||""),f:f||0,t:t||0}));
   box.append(tx,tb,ft);return box}
 
