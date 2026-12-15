@@ -42,7 +42,7 @@ class Engine:
         sw, sh_, _ = probe(cfg["src"])
         self.wn, self.hn = sw, sh_
         self.dur = float(cfg.get("duration", probe(cfg["src"])[2]))
-        allon = {"light", "fx", "cards", "subs", "end"}
+        allon = {"light", "fx", "cards", "subs", "end", "inserts"}
         if cfg.get("bgswap", {}).get("enable"):
             allon.add("bgswap")
         self.on = allon if only is None else {only}
@@ -53,14 +53,16 @@ class Engine:
         self.cards = cfg.get("cards", [])
         self.secs = [c[0] for c in self.cards if c[2] == "sec"]
         self.moods = sorted(cfg.get("moods", [{"t": 0, "color": [200, 60, 60]}]), key=lambda m: m["t"])
-        self.L = dict(dark=0.50, tint=0.62, glow=0.42, rim=0.8, top=400, bottom=1440, cx=0.5, cy=0.42)
+        self.L = dict(style="sides", side=0.85, side_w=0.30, side_dark=0.40, dark=0.50, tint=0.62, glow=0.42, rim=0.8, top=400, bottom=1440, cx=0.5, cy=0.42)
         self.L.update(cfg.get("light", {}))
         self.Z = dict(push=0.022, punch=0.05, pivot=[540, 560])
         self.Z.update(cfg.get("zoom", {}))
+        self.sx = None
         self._maps()
         self.cimg = [self._card_img(c) for c in self.cards] if "cards" in self.on else []
         self.subs = self._subs() if "subs" in self.on else []
         self._subcache = (None, None)
+        self.ins = self._inserts() if "inserts" in self.on else []
         self.endimgs = self._end_imgs() if ("end" in self.on and cfg.get("end_card")) else None
         self.mask_files = None
 
@@ -129,8 +131,32 @@ class Engine:
         return img * (1 - w) + new * w
 
     # ---------- স্তর: লাইটিং (আসল দেয়াল থাকে; শুধু আলো/গ্লো/রিম)
+    def light_sides(self, img, m, t):
+        """আসল দেয়াল থাকে; দুই পাশ থেকে হালকা নরম আলো (বাঁ: উষ্ণ, ডান: শীতল), বক্তার ধারে সেই আলোর রিম।"""
+        L = self.L
+        mc = self.mood(t)
+        warm = np.array([1.0, 0.80, 0.55], np.float32) * 0.65 + mc * 0.35
+        cool = np.array([0.55, 0.75, 1.0], np.float32) * 0.65 + mc * 0.35
+        if self.sx is None:
+            yy, xx = np.mgrid[0:self.hn, 0:self.wn].astype(np.float32)
+            sx = xx / self.wn
+            vert = np.exp(-(((yy / self.hn) - 0.48) / 0.40) ** 2)
+            self.sx = (np.exp(-(sx / L["side_w"]) ** 2) * vert, np.exp(-(((1 - sx)) / L["side_w"]) ** 2) * vert)
+        left, right = self.sx
+        bg = (1 - m) * self.P
+        dim = 1 - L["side_dark"] * bg * (1 - 0.5 * np.maximum(left, right))
+        out = img * dim[..., None]
+        w = self.P * (bg + 0.6 * (1 - bg))
+        add = (left[..., None] * warm + right[..., None] * cool) * (L["side"] * w[..., None])
+        out = 1 - (1 - out) * (1 - np.clip(add, 0, 0.92))
+        inner = np.clip(m - cv2.GaussianBlur(m, (0, 0), 5 * self.wn / 478), 0, 1)[..., None]
+        out = 1 - (1 - out) * (1 - inner * (left[..., None] * warm + right[..., None] * cool) * 0.9)
+        return out
+
     def light(self, img, m, t):
         L = self.L
+        if L.get("style") == "sides":
+            return self.light_sides(img, m, t)
         col = self.mood(t)
         bg = (1 - m) * self.P
         g = self.glow
@@ -242,6 +268,81 @@ class Engine:
                 gl[..., :3] = (255, 245, 200)
                 gl[..., 3] = (255 * (1 - np.abs(np.linspace(-1, 1, 200)))).astype(np.uint8)
                 blend(img, gl, x - 100, 405 + 160, 0.9 * (1 - ease(o)))
+
+
+    # ---------- ভাসমান ইনসার্ট (ছবি/আইকন+লেখা): পেছন ঝাপসা, ভেসে আসে, সরে যায়
+    def _icon(self, kind, n=210):
+        gold = (240, 196, 84, 255)
+        im = Image.new("RGBA", (n * 2, n * 2), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        c = n
+        if kind == "moon":
+            d.ellipse((c - 150, c - 150, c + 150, c + 150), fill=gold)
+            d.ellipse((c - 70, c - 190, c + 190, c + 110), fill=(0, 0, 0, 0))
+            for (x, y, r) in ((c + 90, c - 70, 14), (c + 140, c + 10, 10), (c + 60, c + 70, 9)):
+                d.ellipse((x - r, y - r, x + r, y + r), fill=gold)
+        elif kind == "warning":
+            d.polygon([(c, c - 160), (c + 175, c + 130), (c - 175, c + 130)], outline=gold, width=18)
+            d.rounded_rectangle((c - 12, c - 60, c + 12, c + 40), 8, fill=gold)
+            d.ellipse((c - 15, c + 62, c + 15, c + 92), fill=gold)
+        elif kind == "bolt":
+            d.polygon([(c + 40, c - 170), (c - 90, c + 10), (c - 10, c + 10), (c - 50, c + 170), (c + 100, c - 40), (c + 20, c - 40)], fill=gold)
+        elif kind == "plus":
+            d.rounded_rectangle((c - 38, c - 150, c + 38, c + 150), 22, fill=gold)
+            d.rounded_rectangle((c - 150, c - 38, c + 150, c + 38), 22, fill=gold)
+        elif kind == "shield":
+            d.polygon([(c, c - 165), (c + 140, c - 110), (c + 125, c + 50), (c, c + 165), (c - 125, c + 50), (c - 140, c - 110)], fill=gold)
+            d.line([(c - 55, c), (c - 10, c + 50), (c + 65, c - 45)], fill=(12, 22, 44, 255), width=24, joint="curve")
+        return im.crop((c - 190, c - 190, c + 190, c + 190)).resize((200, 200), Image.LANCZOS)
+
+    def _inserts(self):
+        out = []
+        for it in self.cfg.get("inserts", []):
+            s, e, kind, content, text = it[:5]
+            W, H = 820, 540
+            pad = 50
+            im = Image.new("RGBA", (W + pad * 2, H + pad * 2), (0, 0, 0, 0))
+            from PIL import ImageFilter
+            sh_ = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            ImageDraw.Draw(sh_).rounded_rectangle((pad, pad + 16, pad + W, pad + H + 16), 44, fill=(0, 0, 0, 150))
+            im = Image.alpha_composite(im, sh_.filter(ImageFilter.GaussianBlur(18)))
+            d = ImageDraw.Draw(im)
+            d.rounded_rectangle((pad, pad, pad + W, pad + H), 44, fill=(12, 22, 44, 238), outline=(240, 196, 84, 255), width=4)
+            d.rounded_rectangle((pad + 12, pad + 12, pad + W - 12, pad + H - 12), 34, outline=(240, 196, 84, 70), width=1)
+            if kind == "image" and os.path.exists(os.path.join(self.cfg["_base"], content)):
+                pic = Image.open(os.path.join(self.cfg["_base"], content)).convert("RGBA")
+                pic.thumbnail((W - 60, H - 170))
+                msk = Image.new("L", pic.size, 0)
+                ImageDraw.Draw(msk).rounded_rectangle((0, 0, pic.size[0], pic.size[1]), 28, fill=255)
+                im.paste(pic, (pad + (W - pic.size[0]) // 2, pad + 30), msk)
+                ty = pad + H - 70
+            else:
+                ic = self._icon(content)
+                im.alpha_composite(ic, (pad + (W - 200) // 2, pad + 50))
+                ty = pad + H - 110
+            f = ImageFont.truetype(self.fb, 72)
+            while d.textlength(text, font=f) > W - 80:
+                f = ImageFont.truetype(self.fb, f.size - 3)
+            d.text((pad + W / 2, ty), text, font=f, fill=(255, 255, 255, 255), anchor="mm")
+            out.append((s, e, np.array(im)))
+        return out
+
+    def insert_strength(self, t):
+        a = 0.0
+        for s, e, _ in self.ins:
+            a = max(a, ease((t - s) / 0.35) * (1 - ease((t - (e - 0.4)) / 0.4)))
+        return a
+
+    def draw_inserts(self, out, t):
+        for s, e, im in self.ins:
+            if not (s <= t < e):
+                continue
+            i, o = (t - s) / 0.55, (t - (e - 0.45)) / 0.45
+            z = (0.55 + 0.45 * back(i)) * (1 - 0.08 * ease(o))
+            a = ease(i * 2) * (1 - ease(o))
+            bob = 14 * math.sin(2 * math.pi * (t - s) / 2.6)
+            r = cv2.resize(im, (int(im.shape[1] * z), int(im.shape[0] * z)), interpolation=cv2.INTER_AREA)
+            blend(out, r, (self.W - r.shape[1]) // 2, int(900 + bob - ease(o) * 160 - r.shape[0] / 2), a)
 
     # ---------- সাবটাইটেল (চলমান, শব্দ-হাইলাইট)
     def _subs(self):
@@ -363,8 +464,15 @@ class Engine:
                 if 0 <= dt < 0.35:
                     fl = 0.5 * math.exp(-dt / 0.09)
                     out = np.clip(out.astype(np.float32) + fl * 255 * np.array([1, 0.95, 0.8], np.float32), 0, 255).astype(np.uint8)
+        if "inserts" in self.on and self.ins:
+            a = self.insert_strength(t)
+            if a > 0.01:
+                bl2 = cv2.GaussianBlur(out, (0, 0), 1 + 7 * a)
+                out = (bl2.astype(np.float32) * (1 - 0.45 * a)).astype(np.uint8)
         if "cards" in self.on:
             self.draw_cards(out, t)
+        if "inserts" in self.on and self.ins:
+            self.draw_inserts(out, t)
         if "subs" in self.on:
             self.draw_subs(out, t)
         if "end" in self.on and self.endimgs:

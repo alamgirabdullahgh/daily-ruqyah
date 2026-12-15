@@ -210,6 +210,8 @@ def sfx_events(cfg):
             ev += [(max(s - 0.12, 0), "whoosh"), (s + 0.02, "boom")]
         else:
             ev.append((s + 0.05, "pop"))
+    for it in cfg.get("inserts", []):
+        ev += [(max(it[0] - 0.1, 0), "whoosh"), (it[0] + 0.12, "pop")]
     if cfg.get("end_card"):
         ev += [(cfg["end_card"]["start"] - 0.1, "whoosh"), (cfg["end_card"]["start"], "hit")]
     return ev
