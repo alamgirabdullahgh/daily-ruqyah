@@ -19,8 +19,10 @@ jobs:
       - name: download + analyze
         env:
           IN_URL: ${{ github.event.inputs.url }}
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
         run: |
           mkdir -p work res
+          CK=(); if [ -n "$YT_COOKIES" ]; then printf '%s\n' "$YT_COOKIES" > work/cookies.txt; CK=(--cookies work/cookies.txt); fi
           [ -n "$IN_URL" ] && echo "$IN_URL" > work/urls.txt || grep -E '^https?://' tools/media/yt-jobs/urls.txt > work/urls.txt
           while read -r u; do
             id=$(echo "$u" | sed -E 's#.*(v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11}).*#\2#')
@@ -30,7 +32,7 @@ jobs:
             for cl in "" "youtube:player_client=tv" "youtube:player_client=mweb" "youtube:player_client=web_embedded" "youtube:player_client=android_vr" "youtube:player_client=ios"; do
               echo "--- client=[$cl]" >> "res/$id/ytdlp.log"
               ex=(); [ -n "$cl" ] && ex=(--extractor-args "$cl")
-              yt-dlp "${ex[@]}" -f "bv*[height<=1080]+ba/b[height<=1080]/b" --merge-output-format mp4 -o "work/$id.%(ext)s" \
+              yt-dlp "${CK[@]}" "${ex[@]}" -f "bv*[height<=1080]+ba/b[height<=1080]/b" --merge-output-format mp4 -o "work/$id.%(ext)s" \
                 --write-info-json --write-auto-subs --sub-langs "bn.*,en.*" "$u" >> "res/$id/ytdlp.log" 2>&1 || true
               [ -f "work/$id.mp4" ] && break
             done
