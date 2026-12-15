@@ -1,0 +1,61 @@
+--- client=[]
+[youtube] Extracting URL: https://youtube.com/shorts/O5t9i4WgjdQ
+[youtube] O5t9i4WgjdQ: Downloading webpage
+WARNING: [youtube] Incomplete data received in embedded initial data; re-fetching using API.
+[youtube] O5t9i4WgjdQ: Downloading initial data API JSON
+WARNING: [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+[youtube] O5t9i4WgjdQ: Downloading visionos player API JSON
+ERROR: [youtube] O5t9i4WgjdQ: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+--- client=[youtube:player_client=tv]
+[youtube] Extracting URL: https://youtube.com/shorts/O5t9i4WgjdQ
+[youtube] O5t9i4WgjdQ: Downloading webpage
+[youtube] O5t9i4WgjdQ: Downloading tv client config
+[youtube] O5t9i4WgjdQ: Downloading player 6a2b8527-tcl
+[youtube] O5t9i4WgjdQ: Downloading tv player API JSON
+WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] O5t9i4WgjdQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+--- client=[youtube:player_client=mweb]
+[youtube] Extracting URL: https://youtube.com/shorts/O5t9i4WgjdQ
+[youtube] O5t9i4WgjdQ: Downloading webpage
+[youtube] O5t9i4WgjdQ: Downloading mweb client config
+[youtube] O5t9i4WgjdQ: Downloading mweb player API JSON
+WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] O5t9i4WgjdQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+--- client=[youtube:player_client=web_embedded]
+[youtube] Extracting URL: https://youtube.com/shorts/O5t9i4WgjdQ
+[youtube] O5t9i4WgjdQ: Downloading webpage
+[youtube] O5t9i4WgjdQ: Downloading web embedded client config
+[youtube] O5t9i4WgjdQ: Downloading player fa0822aa-tcl
+[youtube] O5t9i4WgjdQ: Downloading web embedded player API JSON
+WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] O5t9i4WgjdQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+--- client=[youtube:player_client=android_vr]
+[youtube] Extracting URL: https://youtube.com/shorts/O5t9i4WgjdQ
+[youtube] O5t9i4WgjdQ: Downloading webpage
+[youtube] O5t9i4WgjdQ: Downloading android vr player API JSON
+WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] O5t9i4WgjdQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+--- client=[youtube:player_client=ios]
+[youtube] Extracting URL: https://youtube.com/shorts/O5t9i4WgjdQ
+[youtube] O5t9i4WgjdQ: Downloading webpage
+[youtube] O5t9i4WgjdQ: Downloading ios player API JSON
+WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] O5t9i4WgjdQ: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+--- fallback: invidious/piped mirrors
+cobalt list fail Expecting value: line 1 column 1 (char 0)
+cobalt fail https://api.cobalt.tools 400 b'{"status":"error","error":{"code":"error.api.auth.jwt.missing"}}'
+cobalt fail https://cobalt-api.kwiatekmiki.com <urlopen error [Errno -5] No address associated with hostname>
+cobalt fail https://cobalt.canine.tools 405 b''
+fail https://yt.chocolatemoo53.com HTTP Error 400: Bad Request
+fail https://yt.chocolatemoo53.com HTTP Error 400: Bad Request
+skip https://yewtu.be 200
+skip https://yewtu.be 200
+fail https://inv.nadeko.net HTTP Error 500: Internal Server Error
+fail https://inv.nadeko.net HTTP Error 500: Internal Server Error
+fail https://invidious.nerdvpn.de Remote end closed connection without response
+fail https://invidious.nerdvpn.de Remote end closed connection without response
+skip https://invidious.f5.si 200
+skip https://invidious.f5.si 200
+fail piped https://pipedapi.kavin.rocks HTTP Error 521: <none>
+fail piped https://pipedapi.adminforge.de HTTP Error 410: Gone
+fail piped https://api.piped.private.coffee HTTP Error 500: Internal Server Error

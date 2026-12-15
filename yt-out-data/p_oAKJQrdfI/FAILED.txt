@@ -1,0 +1,26 @@
+DOWNLOAD FAILED p_oAKJQrdfI
+ERROR: [youtube] p_oAKJQrdfI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git
+--- client=[youtube:player_client=ios]
+[youtube] Extracting URL: https://youtu.be/p_oAKJQrdfI
+[youtube] p_oAKJQrdfI: Downloading webpage
+[youtube] p_oAKJQrdfI: Downloading ios player API JSON
+WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] p_oAKJQrdfI: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract
+--- fallback: invidious/piped mirrors
+cobalt list fail [Errno 104] Connection reset by peer
+cobalt fail https://api.cobalt.tools 400 b'{"status":"error","error":{"code":"error.api.auth.jwt.missing"}}'
+cobalt fail https://cobalt-api.kwiatekmiki.com <urlopen error [Errno -5] No address associated with hostname>
+cobalt fail https://cobalt.canine.tools 405 b''
+fail https://yt.chocolatemoo53.com HTTP Error 400: Bad Request
+fail https://yt.chocolatemoo53.com HTTP Error 400: Bad Request
+skip https://yewtu.be 200
+skip https://yewtu.be 200
+fail https://inv.nadeko.net HTTP Error 500: Internal Server Error
+fail https://inv.nadeko.net HTTP Error 500: Internal Server Error
+fail https://invidious.nerdvpn.de Remote end closed connection without response
+fail https://invidious.nerdvpn.de Remote end closed connection without response
+skip https://invidious.f5.si 200
+skip https://invidious.f5.si 200
+fail piped https://pipedapi.kavin.rocks HTTP Error 521: <none>
+fail piped https://pipedapi.adminforge.de HTTP Error 410: Gone
+fail piped https://api.piped.private.coffee HTTP Error 500: Internal Server Error
