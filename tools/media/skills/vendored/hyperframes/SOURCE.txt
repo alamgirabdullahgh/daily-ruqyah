@@ -1,0 +1,1 @@
+HeyGen HyperFrames skills, Apache-2.0, source: https://github.com/heygen-com/hyperframes (npx skills add heygen-com/hyperframes)

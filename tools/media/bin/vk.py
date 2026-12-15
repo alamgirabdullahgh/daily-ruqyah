@@ -299,6 +299,43 @@ def cmd_mix(a):
     return 0
 
 
+# ---------------------------------------------------------------- cut (ট্রান্সক্রিপ্ট দেখে কাটা)
+def cmd_cut(a):
+    """vid-cut cfg.json out.mp4 [gap=0.4] [pad=0.10] : subs.json (বা work/subs.raw.json)-এর সময় দেখে নীরবতা কাটে।
+    ভিডিও 'দেখা' লাগে না — শুধু টেক্সট-সময়। নতুন সময়ে মানচিত্র: out.mp4 + .subs.json"""
+    cfg = load_cfg(a[0])
+    out = a[1]
+    gap = float(a[2]) if len(a) > 2 else 0.4
+    pad = float(a[3]) if len(a) > 3 else 0.10
+    sp = cfg.get("subs") if cfg.get("subs") and os.path.exists(cfg["subs"]) else os.path.join(cfg["work"], "subs.raw.json")
+    segs = json.load(open(sp, encoding="utf-8"))
+    _, _, dur = probe(cfg["src"])
+    keep = []
+    for g in segs:
+        s, e = max(g["s"] - pad, 0), min(g["e"] + pad, dur)
+        if keep and s - keep[-1][1] <= gap:
+            keep[-1][1] = e
+        else:
+            keep.append([s, e])
+    fc, ins = [], ""
+    for i, (s, e) in enumerate(keep):
+        fc.append(f"[0:v]trim={s:.3f}:{e:.3f},setpts=PTS-STARTPTS[v{i}];[0:a]atrim={s:.3f}:{e:.3f},asetpts=PTS-STARTPTS[a{i}]")
+        ins += f"[v{i}][a{i}]"
+    fc.append(f"{ins}concat=n={len(keep)}:v=1:a=1[v][a]")
+    sh(["ffmpeg", "-v", "error", "-y", "-i", cfg["src"], "-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[a]",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", out])
+    # নতুন সময়ে সাবটাইটেল
+    off, rng, newsegs = 0.0, iter(keep), []
+    for s, e in keep:
+        for g in segs:
+            if g["s"] >= s - 1e-6 and g["e"] <= e + 1e-6:
+                newsegs.append({**g, "s": round(g["s"] - s + off, 2), "e": round(g["e"] - s + off, 2)})
+        off += e - s
+    json.dump(newsegs, open(out + ".subs.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"cut: {dur:.1f}s -> {off:.1f}s, {len(keep)} টুকরো, {len(segs)} অংশ")
+    return 0
+
+
 # ---------------------------------------------------------------- save (GitHub)
 def hook_save(cfg, files):
     """cfg.save = {repo, branch, dir}; GH_TOKEN থাকলে ফাইল জমা। টোকেন কোথাও লেখা হয় না।"""
