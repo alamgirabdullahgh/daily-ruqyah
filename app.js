@@ -951,7 +951,9 @@ const orgList=async cat=>{await loadOrgR();if(GRPN[cat]||GRPC[cat]){const items=
 
 /* PDF আগে থেকে বানানো থাকে (হোম খোলার কিছুক্ষণ পর ব্যাকগ্রাউন্ডে); বোতাম চাপলে সাথে সাথে পড়া ও ডাউনলোড */
 /* ===== স্থায়ী ভাণ্ডার: একবার বানানো অডিও/PDF ফোনের ভেতরে (Cache Storage) জমা থাকে। অ্যাপ বন্ধ করে আবার খুললেও আর নতুন করে বানাতে হয় না — বোতাম চাপলেই সাথে সাথে। কোড/তালিকা বদলালে PREV বাড়ালে পুরনোগুলো মুছে নতুন করে বানায়। ===== */
-const EDV=(()=>{try{return localStorage.getItem("drEdV")||""}catch(e){return""}})(),PREV="p36"+EDV,PREC="dr-pre-"+PREV; /* মালিকের সম্পাদনা (✂ কাস্টমাইজ) বদলালে drEdV বদলায় — তাই জমানো অডিও/PDF নতুন করে তৈরি হয় */
+/* বিল্ড-নম্বর: APK বিল্ডে CI "__BUILD_ID__"-র জায়গায় রান-নম্বর বসায়; ওয়েবে/স্থানীয়ে নম্বর না বসলে স্ক্রিপ্টের ?v= নম্বর। প্রতি নতুন বিল্ডে জমানো অডিও/PDF-এর ভাণ্ডারের নাম বদলে যায়, তাই সব নতুন করে তৈরি হয় */
+const BLD=(()=>{const b="__BUILD_ID__";if(b.charAt(0)!=="_")return b;try{const m=((document.currentScript&&document.currentScript.src)||"").match(/[?&]v=(\d+)/);return m?m[1]:"0"}catch(e){return"0"}})();
+const EDV=(()=>{try{return localStorage.getItem("drEdV")||""}catch(e){return""}})(),PREV="p36"+EDV+"b"+BLD,PREC="dr-pre-"+PREV; /* মালিকের সম্পাদনা (✂ কাস্টমাইজ) বদলালে drEdV বদলায় — তাই জমানো অডিও/PDF নতুন করে তৈরি হয় */
 const preUrl=(t,k)=>"https://dr.local/pre/"+t+"/"+encodeURIComponent(k);
 const PRE={
  async get(t,k){try{const c=await caches.open(PREC),r=await c.match(preUrl(t,k));if(!r)return null;const m=await c.match(preUrl(t,k)+"/meta");let meta={};try{meta=m?await m.json():{}}catch(e){}return{blob:await r.blob(),meta}}catch(e){return null}},

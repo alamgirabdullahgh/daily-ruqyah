@@ -121,3 +121,7 @@ bash /home/claude/claude-skills/install.sh
 
 ## সফটওয়্যার-কাজের স্কিল
 `tools/skills/README.md` (superpowers, unslop-ui, impeccable, graphify, rea)। বড় ফিচারে superpowers-এর প্ল্যান→টেস্ট ক্রম; UI-তে impeccable+unslop-ui; অপরিচিত বড় রিপোতে আগে `graphify update .`।
+
+# 🔁 প্রতি বিল্ডে অডিও/PDF নতুন করে (মালিকের নির্দেশ, ২০২৬-১২-১৫)
+- জমানো অডিও/PDF-এর ভাণ্ডারের নাম `dr-pre-p36<EDV>b<BLD>`; `BLD` = APK বিল্ডে CI-র রান-নম্বর (`build-apk.yml` `__BUILD_ID__` বদলায়), ওয়েবে/স্থানীয়ে স্ক্রিপ্টের `?v=` নম্বর। নতুন বিল্ডে অ্যাপ চালু হলে পুরনো ভাণ্ডার মুছে (`PRE.gc`) সব নতুন করে তৈরি হয়। `__BUILD_ID__` লেখাটি app.js-এ রেখে দাও।
+- এছাড়া ফোনের কাস্টমাইজ (drEd/drDgEd/drGdEd) বদলালেও অডিওর কী বদলায় (`mkSig`)।
