@@ -33,6 +33,7 @@ function paint(box,ws,port,hit){box.textContent="";let seg=null;
 /* ref = {s,a,f,t,w}: f–t = মৌলিক অংশ (আরবি শব্দ-নম্বর, ১ থেকে), w = মিলে যাওয়া একটি শব্দ */
 async function verseCard(ref,isBase){const{s,a,w}=ref;let{f,t}=ref;
  if(!ref.ck&&window.__drMk){const mk=window.__drMk("ax|"+(ref.cn||""),s,a);if(mk){if(mk.f){f=mk.f;t=mk.t}if(mk.bn)ref=Object.assign({},ref,{bn:mk.bn})}}
+ if(!ref.ck){const hk="hd|ax|"+(ref.cn||""),hid=(EDO().cells||{})[hk]||{};if(hid[s+":"+a]){const hb=el("div","rs-vi ax-vi");hb.append(el("span",null,"আয়াত "+bn2(s)+":"+bn2(a)+" বাদ দেওয়া হয়েছে  "));const rb=el("button","ed-btn","↩ ফেরান");rb.type="button";rb.onclick=()=>{const ed=EDO();ed.cells=ed.cells||{};if(ed.cells[hk]){delete ed.cells[hk][s+":"+a];if(!Object.keys(ed.cells[hk]).length)delete ed.cells[hk]}edSave(ed)};hb.append(rb);return hb}}
  const[A,B]=await Promise.all([chunk("a",s),chunk("b",s)]);const at=(A||[])[a-1];if(at==null)return null;
  const aw=at.split(" "),bw=String((B||[])[a-1]||"").split(" ");let al=null;try{al=((await chunk("m",s))||[])[a-1]}catch(e){}
  const box=el("div","rs-vi ax-vi"+(isBase?" ax-base":""));
@@ -44,8 +45,8 @@ async function verseCard(ref,isBase){const{s,a,w}=ref;let{f,t}=ref;
  const ft=el("div","rs-vf"),rf=el("div","rs-vr");rf.append("সূরা ",el("span","rs-ar",SN[s-1])," — "+bn2(s)+":"+bn2(a));ft.append(rf);
  if(ref.ck&&window.__drEditOpen&&document.body.classList.contains("dr-cust")){const eb=el("button","ed-btn","✂ কাস্টমাইজ");eb.type="button";eb.onclick=()=>window.__drEditOpen({s,a,f:f||0,t:t||0,ck:ref.ck,id:ref.id,aw,bw,al,bn:ref.bn||null,bAuto,cn:ref.cn});ft.append(eb);
   const xb=el("button","ed-btn","🗑 বাদ");xb.type="button";xb.onclick=()=>{if(!confirm("এই আয়াতটি এই ঘর থেকে বাদ দেবেন?"))return;const ed=EDO();ed.cells=ed.cells||{};(ed.cells[ref.ck]=ed.cells[ref.ck]||{})["x|"+ref.id]=[0,0];edSave(ed)};ft.append(xb)}
- else if(window.__drMkBtn&&document.body.classList.contains("dr-cust")){ft.append(window.__drMkBtn("ax|"+(ref.cn||""),s,a,{f:f||0,t:t||0,cn:ref.cn,after:()=>verseCard(ref,isBase).then(nb=>{if(nb)box.replaceWith(nb)})}))}
-  if(window.__drSelBox)ft.append(window.__drSelBox(s,a,{h:ref.cn||"সাত-অক্ষের চার্ট",ctx:null,f:f||0,t:t||0}));
+ else if(window.__drMkBtn&&document.body.classList.contains("dr-cust")){ft.append(window.__drMkBtn("ax|"+(ref.cn||""),s,a,{f:f||0,t:t||0,cn:ref.cn,after:()=>verseCard(ref,isBase).then(nb=>{if(nb)box.replaceWith(nb)})}));if(!isBase){const xb2=el("button","ed-btn","🗑 বাদ");xb2.type="button";xb2.onclick=()=>{if(!confirm("এই আয়াতটি এই তালিকা থেকে বাদ দেবেন? (পরে ↩ ফেরান দিয়ে ফেরানো যাবে)"))return;const ed=EDO();ed.cells=ed.cells||{};const hk="hd|ax|"+(ref.cn||"");(ed.cells[hk]=ed.cells[hk]||{})[s+":"+a]=1;edSave(ed)};ft.append(xb2)}}
+  if(window.__drSelBox)ft.append(window.__drSelBox(s,a,{h:ref.cn||"সাত-অক্ষের চার্ট",ctx:ref.ck?null:"ax|"+(ref.cn||""),f:f||0,t:t||0}));
   box.append(tx,tb,ft);return box}
 
 let DATA=null;
@@ -339,8 +340,8 @@ setTimeout(()=>load().catch(()=>{}),300);
   const b64=s=>btoa(unescape(encodeURIComponent(s))),un64=s=>decodeURIComponent(escape(atob(String(s).replace(/\s/g,""))));
   const cnt=o=>Object.values((o&&o.cells)||{}).reduce((q,c)=>q+Object.keys(c).length,0);
   async function ghPush(){
-   if(!ghTok()&&!ghAsk())return"টোকেন ছাড়া পাঠানো যায় না";
-   const H={Authorization:"Bearer "+ghTok(),Accept:"application/vnd.github+json"},U="https://api.github.com/repos/"+GH.repo+"/contents/"+GH.path;
+   let TK=ghTok()||await window.__drLoginTok();if(!TK&&ghAsk())TK=ghTok();if(!TK)return"টোকেন ছাড়া পাঠানো যায় না";
+   const H={Authorization:"Bearer "+TK,Accept:"application/vnd.github+json"},U="https://api.github.com/repos/"+GH.repo+"/contents/"+GH.path;
    let sha=null,remote=null;
    const g=await fetch(U+"?ref="+GH.br,{headers:H,cache:"no-store"});
    if(g.status===200){const j=await g.json();sha=j.sha;try{remote=JSON.parse(un64(j.content))}catch(e){remote=null}}
@@ -372,6 +373,9 @@ setTimeout(()=>load().catch(()=>{}),300);
  window.__drMkReady=(async()=>{try{const r=await fetch(BASE+"app-edits.json?_c="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();MKR=(j&&j.cells)||{};try{localStorage.setItem("drMkRepo",JSON.stringify(MKR))}catch(e){}}catch(e){try{MKR=JSON.parse(localStorage.getItem("drMkRepo")||"{}")||{}}catch(x){MKR={}}}})();
  const mkPick=(ck,id)=>{const L=(EDO().cells||{})[ck]||{},R=MKR[ck]||{};return(id in L)?L[id]:R[id]};
  const mkOk=x=>Array.isArray(x)&&x.length===2&&x[0]>=1&&x[1]>=x[0];
+  const b64d=x=>{const r=atob(x),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a};
+  /* মালিকের লগইনের চাবি (drBk) দিয়ে ttstok.enc.js খুলে টোকেন; লগইন থাকলে আলাদা টোকেন চাওয়া হয় না */
+  window.__drLoginTok=async()=>{try{const E=window.__drTtsTokEnc,k=localStorage.getItem("drBk");if(!E||!k||!window.crypto||!crypto.subtle)return"";const K=await crypto.subtle.importKey("raw",b64d(k),"AES-GCM",false,["decrypt"]);return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(E.n)},K,b64d(E.c)))}catch(e){return""}};
  window.__drMk=(ctx,s,a)=>{const ck="mk|"+ctx,id="b|"+s+":"+a,v=mkPick(ck,id),n=mkPick(ck,"n|"+id);if(!mkOk(v)&&!mkOk(n))return null;return{f:mkOk(v)?v[0]:0,t:mkOk(v)?v[1]:0,bn:mkOk(n)?n:null}};
  /* ctx = জায়গার নাম; d = {f,t: এখনকার মূল মার্ক (১ থেকে, না থাকলে 0), cn: শিরোনাম, after: সংরক্ষণের পর আবার আঁকার ফাংশন} */
  window.__drMkBtn=(ctx,s,a,d)=>{d=d||{};const eb=el("button","ed-btn","✂ কাস্টমাইজ");eb.type="button";

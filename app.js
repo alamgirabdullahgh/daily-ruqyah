@@ -382,7 +382,7 @@ async function shareBlob(blob,name){
 // ---------- আয়াতের অডিও থেকে অংশ কাটা ----------
 const CUT=new Map(); // "সূরা:আয়াত" → [শুরু সেকেন্ড, শেষ সেকেন্ড]
 /* বাছাই-বারের মার্জের জন্য: প্রতিটি আয়াতের সঙ্গে মার্ক (✂ কাস্টমাইজ বা বিষয়ের নির্দিষ্ট অংশ) যায়, যাতে শুধু মার্ক-করা অংশই কাটা হয় */
-const selListM=()=>[...SELV].map(k=>{const[s,a]=k.split(":").map(Number),m=SELM.get(k);let f=0,t=0;if(m){let mk=null;if(m.ctx)mk=xmGet(m.ctx,s,a);if(mk&&mk.f){f=mk.f;t=mk.t}else if(m.f){f=m.f;t=m.t}}return f>0&&t>=f&&!(f===1&&t>=999)?[s,a,0,f,t]:[s,a]}).sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
+const selListM=()=>[...SELV].map(k=>{const[s,a]=k.split(":").map(Number),m=SELM.get(k);let f=0,t=0;if(m){let mk=null;if(m.ctx)mk=xmGet(m.ctx,s,a);if(!mk&&m.h){for(const c of ["ax|"+m.h,"dg|"+m.h,"tr|"+m.h]){mk=xmGet(c,s,a);if(mk&&mk.f)break;mk=null}}if(mk&&mk.f){f=mk.f;t=mk.t}else if(m.f){f=m.f;t=m.t}}return f>0&&t>=f&&!(f===1&&t>=999)?[s,a,0,f,t]:[s,a]}).sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
 const selHead=l=>{const hs=[];l.forEach(k=>{const m=SELM.get(k[0]+":"+k[1]),h=(m&&m.h)||"";if(h&&!hs.includes(h))hs.push(h)});return hs};
 const selList=()=>[...SELV].map(k=>k.split(":").map(Number)).sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
 /* ───── সব পাতার সম্মিলিত "বাছাই" বার: যেকোনো পাতায় আয়াতের নিচের “বাছাই” বক্সে টিক দিলে নিচে ভেসে ওঠে; বাছাই করা আয়াত একসাথে মার্জ অডিও বা PDF ───── */
@@ -1128,6 +1128,7 @@ function dgTools(id,part,E,redraw){const w=el("div","dg-ad"),R=dgRec(E,id)[part]
  R.del.forEach(key=>w.appendChild(mkBtn("↩ "+bn2(key)+" ফেরান",()=>dgSave(id,part,p=>{p.del=p.del.filter(y=>y!==key)}).then(ok=>ok&&redraw()))));
  return w}
 async function dgPush(){let tok="";try{tok=localStorage.getItem("drGhTok")||""}catch(e){}
+ if(!tok&&window.__drLoginTok)tok=await window.__drLoginTok();
  if(!tok){tok=(prompt("GitHub টোকেন দিন (শুধু এই রিপোর, Contents: Read and write)। এটা শুধু এই ফোনে থাকবে।")||"").trim();if(!tok)return"টোকেন ছাড়া পাঠানো যায় না";localStorage.setItem("drGhTok",tok)}
  const loc=dgJ("drDgEd").cats||{},n=Object.keys(loc).length;if(!n)return"পাঠানোর মতো কোনো বদল নেই";
  const H={Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"},U="https://api.github.com/repos/alamgirabdullahgh/daily-ruqyah/contents/"+DG_PATH;
