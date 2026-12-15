@@ -34,6 +34,10 @@ jobs:
                 --write-info-json --write-auto-subs --sub-langs "bn.*,en.*" "$u" >> "res/$id/ytdlp.log" 2>&1 || true
               [ -f "work/$id.mp4" ] && break
             done
+            if [ ! -f "work/$id.mp4" ]; then
+              echo "--- fallback: invidious/piped mirrors" >> "res/$id/ytdlp.log"
+              python3 tools/media/bin/yt-mirror-dl "$id" "work/$id.mp4" >> "res/$id/ytdlp.log" 2>&1 || true
+            fi
             if [ -f "work/$id.mp4" ]; then
               python3 tools/media/bin/vid-analyze "work/$id.mp4" "res/$id" || echo "analyze failed $id"
               cp work/$id.info.json "res/$id/" 2>/dev/null || true

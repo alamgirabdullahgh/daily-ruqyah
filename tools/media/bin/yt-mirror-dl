@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""yt-dlp ব্লক হলে: Invidious/Piped মিরর থেকে mp4 নামানোর চেষ্টা। ব্যবহার: yt-mirror-dl VIDEO_ID out.mp4"""
+import sys, json, urllib.request, shutil
+vid, out = sys.argv[1], sys.argv[2]
+UA = {"User-Agent": "Mozilla/5.0"}
+def get(u, t=25):
+    return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t)
+inst = []
+try:
+    for host, meta in json.load(get("https://api.invidious.io/instances.json?sort_by=health")):
+        if meta.get("api") and meta.get("type") == "https": inst.append(meta["uri"].rstrip("/"))
+except Exception as e: print("instances list fail", e)
+inst += ["https://yewtu.be", "https://inv.nadeko.net", "https://invidious.nerdvpn.de", "https://invidious.f5.si"]
+for b in dict.fromkeys(inst):
+    for path in (f"/latest_version?id={vid}&itag=18&local=true", f"/latest_version?id={vid}&itag=22&local=true"):
+        try:
+            r = get(b + path, 60)
+            if r.status == 200 and "video" in (r.headers.get("content-type") or ""):
+                with open(out, "wb") as f: shutil.copyfileobj(r, f)
+                print("OK", b, path); sys.exit(0)
+            print("skip", b, r.status)
+        except Exception as e: print("fail", b, str(e)[:80])
+# Piped
+for b in ["https://pipedapi.kavin.rocks", "https://pipedapi.adminforge.de", "https://api.piped.private.coffee"]:
+    try:
+        d = json.load(get(f"{b}/streams/{vid}"))
+        for s in d.get("videoStreams", []):
+            if not s.get("videoOnly") and s.get("mimeType","").startswith("video/mp4"):
+                with open(out, "wb") as f: shutil.copyfileobj(get(s["url"], 120), f)
+                print("OK piped", b); sys.exit(0)
+    except Exception as e: print("fail piped", b, str(e)[:80])
+sys.exit(1)
