@@ -289,9 +289,9 @@ def cmd_mix(a):
     if os.path.exists(sfx):
         ins += ["-i", sfx]
         fc = (f"[1:a]atrim=0:{dur},asetpts=N/SR/TB,{AUDIO_CLEAN}[v];[2:a]volume={cfg.get('sfx_mix', 0.5)}[s];"
-              f"[v][s]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95,{fade}[a]")
+              f"[v][s]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95,apad=whole_dur={dur},{fade}[a]")
     else:
-        fc = f"[1:a]atrim=0:{dur},asetpts=N/SR/TB,{AUDIO_CLEAN},{fade}[a]"
+        fc = f"[1:a]atrim=0:{dur},asetpts=N/SR/TB,{AUDIO_CLEAN},apad=whole_dur={dur},{fade}[a]"
     out = cfg.get("out") or os.path.join(cfg["work"], "final.mp4")
     sh(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy",
         "-c:a", "aac", "-b:a", "160k", "-t", str(dur), "-movflags", "+faststart", out])
