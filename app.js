@@ -403,7 +403,8 @@ function xmBtn(ctx,s,a,d){return window.__drMkBtn?window.__drMkBtn(ctx,s,a,d||{}
 function xmGet(ctx,s,a){try{return window.__drMk?window.__drMk(ctx,s,a):null}catch(e){return null}}
 /* ✂ অডিওতে কাস্টমাইজ মার্ক: [s,a] তালিকাকে [s,a,rp,f,t]-তে বদলায় (ctx = জায়গার নাম, বা তালিকা, বা কী→ctx ফাংশন); মার্ক না থাকলে বা আগেই কাট-সীমা থাকলে যেমন ছিল তেমন। mergeAudio-তে {forceCut:true} দিলে ঠিক ওই অংশটুকুই কেটে জোড়া লাগে */
 function mkList(list,ctxs){return list.map(k=>{if(k[3])return k;const cl=typeof ctxs==="function"?ctxs(k):ctxs,cs=Array.isArray(cl)?cl:[cl];for(const c of cs){if(!c)continue;const m=xmGet(c,k[0],k[1]);if(m&&m.f>0&&m.t>=m.f&&!(m.f===1&&m.t>=999))return[k[0],k[1],k[2]||0,m.f,m.t,1]}return k})}
-const mkSig=()=>{try{const o=(JSON.parse(localStorage.getItem("drEd")||"{}")||{}).cells||{},x=[];for(const ck in o)if(ck.indexOf("mk|")===0)x.push(ck+JSON.stringify(o[ck]));return x.length?tHash(x.sort().join("|")):""}catch(e){return""}};
+/* কাস্টমাইজ-ছাপ: ফোনের যেকোনো কাস্টমাইজ (মার্ক, বাদ, যোগ) বদলালে ছাপ বদলায়; জমানো/মনে-রাখা অডিওর কী-তে যোগ হয়, ফলে বদলের পর পুরনো অডিও না এসে নতুন তৈরি হয় */
+const mkSig=()=>{try{const x=(localStorage.getItem("drEd")||"")+"|"+(localStorage.getItem("drDgEd")||"")+"|"+(localStorage.getItem("drGdEd")||"");return x.length>6?tHash(x):""}catch(e){return""}};window.__drEdSig=mkSig;
 /* অর্থের মার্ক (বাংলা শব্দ-নম্বর ১ থেকে) সোনালি করে আঁকা */
 function xmBnPaint(box,text,r){const ws=String(text||"").split(" ");paintBn(box,ws,[]);setBnPort(box,[r[0]-1,Math.min(r[1],ws.length)-1])}
 (()=>{let bar=null,out,note,cnt,lst,sig="";
@@ -980,8 +981,8 @@ function homePdf(kind,cat,say){const td=kind==="x"?TDOC.get(cat):null,k=kind+"|"
  if(say)e.say=say;return e.p}
 /* জোড়া অডিওও আগে থেকে বানানো থাকে: ফোনে অফলাইন অডিও নামানো থাকলে (সব আয়াত) ব্যাকগ্রাউন্ডে প্রতিটি ক্যাটাগরির ফাইল জোড়া হয়ে বসে; বোতাম চাপলে সাথে সাথে বাজে ও ডাউনলোড/শেয়ার করা যায় */
 const HAUD=new Map();
-function homeAudio(kind,cat,say){const k=kind+"|"+cat;let e=HAUD.get(k);
- if(!e){e={say:()=>{},out:el("div")};e.p=(async()=>{const{rep,set}=homeRep(kind,cat);e.rep=rep;e.set=set;const oc=kind==="x"&&ORGCAT(cat),ak=(oc?"v2|"+k:k)+(mkSig()?"|m"+mkSig():"");const hit=await PRE.get("aud",audKey(ak));if(hit&&hit.blob&&hit.blob.size>2048){e.n=(hit.meta&&hit.meta.n)||0;preAudioInto(e.out,hit.blob,homeTitle(kind,cat));e.cached=true;e.done=true;return e}
+function homeAudio(kind,cat,say){const k=kind+"|"+cat+(mkSig()?"|m"+mkSig():"");let e=HAUD.get(k);
+ if(!e){e={say:()=>{},out:el("div")};e.p=(async()=>{const{rep,set}=homeRep(kind,cat);e.rep=rep;e.set=set;const oc=kind==="x"&&ORGCAT(cat),ak="v3|"+(oc?"v2|"+k:k);const hit=await PRE.get("aud",audKey(ak));if(hit&&hit.blob&&hit.blob.size>2048){e.n=(hit.meta&&hit.meta.n)||0;preAudioInto(e.out,hit.blob,homeTitle(kind,cat));e.cached=true;e.done=true;return e}
    const list=oc?await orgList(cat):await homeKeys(kind,cat);if(!list.length)throw new Error("empty");e.n=list.length;const st={};
    await mergeAudio(list,e.out,t=>e.say(t),{rep,set,memo:true,noplay:true,name:homeTitle(kind,cat),stat:st});e.done=true;
    try{const a=e.out.querySelector("audio");if(a&&st.ok&&!st.bad){const b=await(await fetch(a.src)).blob();if(b.size>2048)PRE.put("aud",audKey(ak),b,{n:list.length})}}catch(x){console.error(x)}return e})().catch(err=>{HAUD.delete(k);throw err});HAUD.set(k,e)}
@@ -1036,7 +1037,7 @@ window.__drHomePdf=(kind,cat,host)=>{const key=kind+"|"+cat;return window.__drDo
 /* অডিও: চাপলেই সাথে সাথে বাজে (আয়াত একটার পর একটা, নির্ধারিত পুনরাবৃত্তিসহ); পাশাপাশি পেছনে একটি ফাইল জোড়া হয় — তৈরি হলে নিচে প্লেয়ার, শেয়ার ও ডাউনলোড আসে */
 /* একটি হেডিংয়ের সব ঘরের আয়াত একটাই অডিও ফাইলে (প্রতিটি ঘরের আয়াত পরপর, প্রতিটি ৩ বার); cb তে প্রতিটি আয়াতের শেষ-সময় (সেকেন্ড) আসে, যাতে বাজার সময় কোন ঘর চলছে বোঝা যায় */
 const AXM=new Map(); /* আয়াত→এনকোড-করা MP3 টুকরো: ঘর, সারি ও হেডিংয়ের অডিও একই আয়াত বারবার এনকোড করে না */
-window.__drGroupAudio=async(list,out,note,name,cb,rep)=>{const k=audKey((/অঙ্গভিত্তিক/.test(String(name))?"g2|":"g|")+name),hit=await PRE.get("aud",k);
+window.__drGroupAudio=async(list,out,note,name,cb,rep)=>{const sg=mkSig(),k=audKey((/অঙ্গভিত্তিক/.test(String(name))?"g2|":"g|")+"v3|"+name+(sg?"|m"+sg:"")),hit=await PRE.get("aud",k);
  if(hit&&hit.blob&&hit.blob.size>2048&&hit.meta&&hit.meta.marks){preAudioInto(out,hit.blob,name);try{cb&&cb(hit.meta.marks)}catch(e){}return}
  let marks=null;const st={};await mergeAudio(list,out,note,{rep:rep||(/^অক্ষ /.test(String(name))?3:11),set:1,noplay:true,name,onmarks:m=>{marks=m;if(cb)cb(m)},memo:true,memoMap:AXM,stat:st});
  try{const a=out.querySelector("audio");if(a&&marks&&st.ok&&!st.bad){const b=await(await fetch(a.src)).blob();if(b.size>2048)PRE.put("aud",k,b,{marks})}}catch(e){console.error(e)}};

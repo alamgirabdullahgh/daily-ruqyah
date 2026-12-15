@@ -219,7 +219,7 @@ function stopPlay(R){const st=R&&R.__pl;if(!st)return;st.stop=true;R.__pl=null;t
  R.querySelectorAll(".ax-au.on").forEach(b=>{b.classList.remove("on");b.textContent=AUL})}
 /* একবার জোড়া হলে মনে থাকে: দ্বিতীয়বার সাথে সাথে বাজে */
 const GM={};
-function gMerge(id,sc){const gk=id+"|"+sc.acat;if(GM[gk])return GM[gk];
+function gMerge(id,sc){const gk=id+"|"+sc.acat+"|"+(window.__drEdSig?window.__drEdSig():"");if(GM[gk])return GM[gk];
  const ent={out:el("div"),marks:null,note:()=>{}};
  ent.p=(async()=>{await window.__drGroupAudio(sc.list,ent.out,t=>ent.note(t),sc.acat,m=>{ent.marks=m},sc.rep);if(!ent.out.querySelector("audio"))throw new Error("noaudio");return ent})().catch(e=>{delete GM[gk];throw e});
  GM[gk]=ent;return ent}
