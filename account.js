@@ -56,7 +56,7 @@
   function errMsg(code, fallback) {
     code = String(code || "");
     var k = code.split(" ")[0].split(":")[0];
-    if (/^WEAK_PASSWORD/.test(code)) return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+    if (/^WEAK_PASSWORD/.test(code)) return "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।";
     return ERR[k] || fallback || ("ত্রুটি: " + code);
   }
   function jfetch(url, opt) {
@@ -176,6 +176,7 @@
     "#drAcctM .am{width:min(100%,380px);max-height:92vh;overflow:auto;background:var(--card-bg);color:var(--text-main);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-pop);padding:18px 18px 16px;font-family:var(--font-main);position:relative}" +
     "#drAcctM h3{margin:0 0 4px;font-size:19px;color:var(--primary)}#drAcctM p{margin:6px 0;font-size:14px;color:var(--text-sub);line-height:1.6}" +
     "#drAcctM .tabs{display:flex;gap:6px;margin:10px 0 12px}#drAcctM .tabs button{flex:1;padding:9px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text-sub);font:inherit;font-weight:700;cursor:pointer}#drAcctM .tabs button.on{background:var(--primary);border-color:var(--primary);color:#fff}" +
+    "#drAcctM .pww{position:relative}#drAcctM .pww input{padding-right:46px}#drAcctM .pww .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:none;font-size:19px;cursor:pointer;padding:0;color:var(--text-muted)}" +
     "#drAcctM input{width:100%;margin:5px 0;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text-main);font:inherit;font-size:16px;direction:ltr;text-align:left}" +
     "#drAcctM .pb{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:0;background:var(--primary);color:#fff;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer}#drAcctM .pb.sec{background:var(--primary-light);color:var(--primary);border:1px solid var(--border)}#drAcctM .pb.dg{background:var(--danger-light);color:var(--danger);border:1px solid var(--border)}#drAcctM .pb:disabled{opacity:.6}" +
     "#drAcctM .lk{background:none;border:0;color:var(--info);font:inherit;font-size:13.5px;margin-top:8px;cursor:pointer;padding:4px 0}" +
@@ -219,9 +220,12 @@
     t1.type = t2.type = "button"; t1.onclick = function () { render(box, "login"); }; t2.onclick = function () { render(box, "signup"); };
     tabs.appendChild(t1); tabs.appendChild(t2); box.appendChild(tabs);
     var em = el("input"); em.type = "email"; em.placeholder = "ইমেইল"; em.autocomplete = "email"; em.setAttribute("inputmode", "email");
-    var pw = el("input"); pw.type = "password"; pw.placeholder = "পাসওয়ার্ড" + (signup ? " (কমপক্ষে ৬ অক্ষর)" : ""); pw.autocomplete = signup ? "new-password" : "current-password";
-    box.appendChild(em); box.appendChild(pw);
-    var pw2 = null; if (signup) { pw2 = el("input"); pw2.type = "password"; pw2.placeholder = "পাসওয়ার্ড আবার লিখুন"; pw2.autocomplete = "new-password"; box.appendChild(pw2); }
+    var pw = el("input"); pw.type = "password"; pw.placeholder = "পাসওয়ার্ড" + (signup ? " (কমপক্ষে ৮ অক্ষর)" : ""); pw.autocomplete = signup ? "new-password" : "current-password";
+    var pww = el("div", "pww"), eye = el("button", "eye", "👁"); eye.type = "button"; eye.setAttribute("aria-label", "পাসওয়ার্ড দেখান");
+    eye.onclick = function () { var sh = pw.type === "password"; pw.type = sh ? "text" : "password"; eye.textContent = sh ? "🙈" : "👁"; eye.setAttribute("aria-label", sh ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখান"); };
+    pww.appendChild(pw); pww.appendChild(eye);
+    box.appendChild(em); box.appendChild(pww);
+    var pw2 = null;
     var go = el("button", "pb", signup ? "অ্যাকাউন্ট খুলুন" : "লগইন করুন"); go.type = "button"; box.appendChild(go);
     if (!signup) {
       var fg = el("button", "lk", "পাসওয়ার্ড ভুলে গেছেন?"); fg.type = "button";
@@ -236,7 +240,7 @@
     function submit() {
       var e = em.value.trim(), p = pw.value;
       if (!e || !p) { msgBox(box, "er", "ইমেইল ও পাসওয়ার্ড দুটোই লিখুন।"); return; }
-      if (signup && p !== pw2.value) { msgBox(box, "er", "দুটো পাসওয়ার্ড মেলেনি।"); return; }
+      if (signup && p.length < 8) { msgBox(box, "er", "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।"); return; }
       go.disabled = true; msgBox(box, "ok", "অপেক্ষা করুন…");
       idt(signup ? "signUp" : "signInWithPassword", { email: e, password: p, returnSecureToken: true }).then(function (j) {
         store(j); paintBtn(); return afterLogin();
