@@ -1,5 +1,11 @@
-ELEVENLABS_API_KEY -> ব্যর্থ ✗ HTTP 401 | quota_exceeded
-ELEVENLABS_API_KEY_2 -> ব্যর্থ ✗ HTTP 401 | missing_permissions
-ELEVENLABS_API_KEY_3 -> ব্যর্থ ✗ HTTP 401 | missing_permissions
-ELEVENLABS_API_KEY_4 -> ব্যর্থ ✗ HTTP 401 | missing_permissions
-ELEVENLABS_API_KEY_5 -> সিক্রেট নেই
+ALAMGIRABDULLAHMAIL_EL -> ব্যর্থ ✗ HTTP 401 | quota_exceeded
+ABRAR2001FAHAD_EL -> চলে ✓ (HTTP 200 , অডিও 18851 বাইট)
+ALAMGIRABDULLAHOFFICIAL_EL -> চলে ✓ (HTTP 200 , অডিও 15089 বাইট)
+TALABAH2022_EL -> চলে ✓ (HTTP 200 , অডিও 12581 বাইট)
+RUQYAHMEDICALCENTER_EL -> চলে ✓ (HTTP 200 , অডিও 10074 বাইট)
+RAQIALAMGIRABDULLAH_EL -> চলে ✓ (HTTP 200 , অডিও 11327 বাইট)
+NOORFASHIONKNITWEAR_EL -> চলে ✓ (HTTP 200 , অডিও 12581 বাইট)
+NOORFASHIONKNITWEARMAIL_EL -> চলে ✓ (HTTP 200 , অডিও 12581 বাইট)
+ELEVENLABS_API_KEY_2 -> ব্যর্থ ✗ HTTP 401 | invalid_api_key
+ELEVENLABS_API_KEY_3 -> ব্যর্থ ✗ HTTP 401 | invalid_api_key
+ELEVENLABS_API_KEY_4 -> ব্যর্থ ✗ HTTP 401 | invalid_api_key
