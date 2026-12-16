@@ -1,17 +1,5 @@
 {
- "tasks": [
-  {
-   "id": 66,
-   "text": "youtube অ্যাপস ওপেন কর",
-   "status": "queued",
-   "agent": "",
-   "target": "claude",
-   "progress": 0,
-   "note": "",
-   "created": "2026-12-16 20:30",
-   "updated": "2026-12-16 20:30"
-  }
- ],
+ "tasks": [],
  "agents": {
   "claude": {
    "state": "limit",
@@ -28,6 +16,10 @@
   {
    "t": "2026-12-16 20:30",
    "msg": "নতুন কাজ #66 → claude: youtube অ্যাপস ওপেন কর"
+  },
+  {
+   "t": "2026-12-16 20:32",
+   "msg": "কাজ #66 বাতিল করা হলো"
   }
  ],
  "seq": 66,
