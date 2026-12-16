@@ -6,18 +6,24 @@ jobs:
   check:
     runs-on: ubuntu-latest
     env:
-      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ALAMGIRABDULLAHMAIL_EL: ${{ secrets.ELEVENLABS_API_KEY }}
+      ABRAR2001FAHAD_EL: ${{ secrets.ABRAR2001FAHAD_EL }}
+      ALAMGIRABDULLAHOFFICIAL_EL: ${{ secrets.ALAMGIRABDULLAHOFFICIAL_EL }}
+      TALABAH2022_EL: ${{ secrets.TALABAH2022_EL }}
+      RUQYAHMEDICALCENTER_EL: ${{ secrets.RUQYAHMEDICALCENTER_EL }}
+      RAQIALAMGIRABDULLAH_EL: ${{ secrets.RAQIALAMGIRABDULLAH_EL }}
+      NOORFASHIONKNITWEAR_EL: ${{ secrets.NOORFASHIONKNITWEAR_EL }}
+      NOORFASHIONKNITWEARMAIL_EL: ${{ secrets.NOORFASHIONKNITWEARMAIL_EL }}
       ELEVENLABS_API_KEY_2: ${{ secrets.ELEVENLABS_API_KEY_2 }}
       ELEVENLABS_API_KEY_3: ${{ secrets.ELEVENLABS_API_KEY_3 }}
       ELEVENLABS_API_KEY_4: ${{ secrets.ELEVENLABS_API_KEY_4 }}
-      ELEVENLABS_API_KEY_5: ${{ secrets.ELEVENLABS_API_KEY_5 }}
     steps:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p keycheck
           python3 - <<'PY' | tee keycheck/result.txt
           import os, json, urllib.request, urllib.error
-          names = ["ELEVENLABS_API_KEY"] + [f"ELEVENLABS_API_KEY_{i}" for i in range(2, 6)]
+          names = ["ALAMGIRABDULLAHMAIL_EL", "ABRAR2001FAHAD_EL", "ALAMGIRABDULLAHOFFICIAL_EL", "TALABAH2022_EL", "RUQYAHMEDICALCENTER_EL", "RAQIALAMGIRABDULLAH_EL", "NOORFASHIONKNITWEAR_EL", "NOORFASHIONKNITWEARMAIL_EL", "ELEVENLABS_API_KEY_2", "ELEVENLABS_API_KEY_3", "ELEVENLABS_API_KEY_4"]
           for n in names:
               k = os.environ.get(n, "").strip()
               if not k: print(n, "-> সিক্রেট নেই"); continue

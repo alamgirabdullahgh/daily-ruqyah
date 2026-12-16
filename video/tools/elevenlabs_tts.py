@@ -8,8 +8,18 @@ _idx = 0  # চালু কী-র ক্রম; কোটা শেষ হল�
 
 
 def load_keys():
-    """ELEVENLABS_API_KEY, ELEVENLABS_API_KEY_2, _3 ... ক্রমে (ফাঁকা বাদ, একই কী দুবার নয়)। কী কখনো প্রিন্ট হয় না"""
-    names = ["ELEVENLABS_API_KEY"] + [f"ELEVENLABS_API_KEY_{i}" for i in range(2, 21)]
+    """অ্যাকাউন্টের নাম অনুযায়ী ক্রমে (ফাঁকা বাদ, একই কী দুবার নয়)। কী কখনো প্রিন্ট হয় না।
+    ALAMGIRABDULLAHMAIL_EL আসে ELEVENLABS_API_KEY সিক্রেট থেকে (ওয়ার্কফ্লোতে ম্যাপ করা)"""
+    names = [
+        "ALAMGIRABDULLAHMAIL_EL",
+        "ABRAR2001FAHAD_EL",
+        "ALAMGIRABDULLAHOFFICIAL_EL",
+        "TALABAH2022_EL",
+        "RUQYAHMEDICALCENTER_EL",
+        "RAQIALAMGIRABDULLAH_EL",
+        "NOORFASHIONKNITWEAR_EL",
+        "NOORFASHIONKNITWEARMAIL_EL",
+    ] + [f"ELEVENLABS_API_KEY_{i}" for i in range(2, 21)] + ["ELEVENLABS_API_KEY"]
     keys = []
     for n in names:
         v = os.environ.get(n, "").strip()
@@ -81,7 +91,7 @@ def main():
     model = sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] else "eleven_v3"
     speed = float(sys.argv[5]) if len(sys.argv) > 5 and sys.argv[5] else 1.0
     key = load_keys()
-    if not key: sys.exit("ELEVENLABS_API_KEY সিক্রেট পাওয়া যায়নি")
+    if not key: sys.exit("কোনো ElevenLabs কী সিক্রেট পাওয়া যায়নি")
     print(f"ElevenLabs কী: {len(key)}টি", flush=True)
     if not voice_id: sys.exit("voice_id দিতে হবে")
     scenes = json.load(open(scenes_path, encoding="utf-8"))
