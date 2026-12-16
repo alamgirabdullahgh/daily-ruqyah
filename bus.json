@@ -1,5 +1,17 @@
 {
- "tasks": [],
+ "tasks": [
+  {
+   "id": 63,
+   "text": "@gemini",
+   "status": "queued",
+   "agent": "",
+   "target": "claude",
+   "progress": 0,
+   "note": "",
+   "created": "2026-12-16 20:10",
+   "updated": "2026-12-16 20:10"
+  }
+ ],
  "agents": {
   "claude": {
    "state": "limit",
@@ -12,8 +24,13 @@
    "seen": "2026-11-17 16:39"
   }
  },
- "events": [],
- "seq": 62,
+ "events": [
+  {
+   "t": "2026-12-16 20:10",
+   "msg": "নতুন কাজ #63 → claude: @gemini"
+  }
+ ],
+ "seq": 63,
  "sites_backup": [
   {
    "id": "s1794132254333",
