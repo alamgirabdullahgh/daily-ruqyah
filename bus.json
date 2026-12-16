@@ -1,5 +1,17 @@
 {
- "tasks": [],
+ "tasks": [
+  {
+   "id": 66,
+   "text": "youtube অ্যাপস ওপেন কর",
+   "status": "queued",
+   "agent": "",
+   "target": "claude",
+   "progress": 0,
+   "note": "",
+   "created": "2026-12-16 20:30",
+   "updated": "2026-12-16 20:30"
+  }
+ ],
  "agents": {
   "claude": {
    "state": "limit",
@@ -12,8 +24,13 @@
    "seen": "2026-11-17 16:39"
   }
  },
- "events": [],
- "seq": 65,
+ "events": [
+  {
+   "t": "2026-12-16 20:30",
+   "msg": "নতুন কাজ #66 → claude: youtube অ্যাপস ওপেন কর"
+  }
+ ],
+ "seq": 66,
  "sites_backup": [
   {
    "id": "s1794132254333",
