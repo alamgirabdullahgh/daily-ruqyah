@@ -1,28 +1,5 @@
 {
- "tasks": [
-  {
-   "id": 56,
-   "text": "https:\/\/elevenlabs.io\/app\/developers\/api-keys\nএই ঠিকানা দিয়ে 17 টি ওয়ার্ক স্পেস তৈরি কর \n99alamgir22@gmail.com\n***\n\nalamgirabdullah24@gmail.com\n***\n\nAbrar2001fahad@gmail.com\n***\n\nAlamgir1641999@gmail.com\n***\n\nalamgirabdullah2024@gmail.com\n***\n\nalamgirabdullahall@gmail.com\n***\n\nalamgirabdullahofficial@gmail.com\n***\n\ntalabah2022@gmail.com\n***\n\nruqyahmedicalcenter@gmail.com\n***\n\nraqiabdullahmail@gmail.com \n***\n\nrahgroupmail@gmail.com\n***\n\nraqialamgirabdullah@gmail.com\n***\n\nAlamgir.abdullah@yahoo.com\n***\n\nnoorfashionknitwear@gmail.com \n***\n\nnoorfashionknitwearmail@gmail.com\n***\nএই ইমেইল এবং পাসওয়ার্ড গুলো দিয়ে প্রত্যেকটাতে সাইন আপ করো",
-   "status": "done",
-   "agent": "browser",
-   "target": "claude",
-   "progress": 100,
-   "note": "🤖 Gemini:\nইলেভেনল্যাবসের (ElevenLabs) ১৭টি ওয়ার্কস্পেস সফলভাবে তৈরি করা হয়েছে এবং আপনার দেওয়া ১৫টি ইমেইল দিয়ে লগইন ও সাইন-আপ প্রক্রিয়া শুরু করে দিয়েছি। ব্যাকগ্রাউন্ডে কাজ চলতে থাকুক, বাকি ২টি ইমেইল পেলে সেগুলোতেও লগইন করে দেব।",
-   "created": "2026-12-08 06:29",
-   "updated": "2026-12-08 06:29"
-  },
-  {
-   "id": 57,
-   "text": "ইমেইল গুলো দেওয়া হয়েছিল অটোমেটিক যেন \nলগইন হয় এবার এবং পাসওয়ার্ড দিয়ে এটা বন্ধ কর",
-   "status": "done",
-   "agent": "browser",
-   "target": "claude",
-   "progress": 100,
-   "note": "🤖 Gemini:\nইলেভেনল্যাবসের ওয়ার্কস্পেসগুলোতে (১৯ থেকে ৩৩ নম্বর) আপনার দেওয়া ইমেল এবং সংরক্ষিত পাসওয়ার্ড দিয়ে লগইন প্রক্রিয়া শুরু করে দিয়েছি। ব্যাকগ্রাউন্ডে কাজ চলছে।",
-   "created": "2026-12-16 16:49",
-   "updated": "2026-12-16 16:50"
-  }
- ],
+ "tasks": [],
  "agents": {
   "claude": {
    "state": "limit",
@@ -35,205 +12,188 @@
    "seen": "2026-11-17 16:39"
   }
  },
- "events": [
-  {
-   "t": "2026-12-08 06:29",
-   "msg": "নতুন কাজ #56 → claude: https:\/\/elevenlabs.io\/app\/developers\/api-keys\nএই ঠিকানা দিয়"
-  },
-  {
-   "t": "2026-12-08 06:29",
-   "msg": "টাস্ক #56: Gemini শেষ করল"
-  },
-  {
-   "t": "2026-12-16 16:49",
-   "msg": "নতুন কাজ #57 → claude: ইমেইল গুলো দেওয়া হয়েছিল অটোমেটিক যেন \nলগইন হয় এবার এবং পা"
-  },
-  {
-   "t": "2026-12-16 16:50",
-   "msg": "টাস্ক #57: Gemini শেষ করল"
-  }
- ],
+ "events": [],
  "seq": 57,
  "sites_backup": [
   {
    "id": "s1794132254333",
    "n": "99alamgir22@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794132265333",
    "n": "alamgirabdullah24@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794132273461",
    "n": "abrar2001fahad@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794132277355",
    "n": "alamgir1641999@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794132281171",
    "n": "alamgirabdullah2024@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794132284785",
    "n": "alamgirabdullahall@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794132289006",
    "n": "alamgirabdullahofficial@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794132294840",
    "n": "talabah2022@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794132298475",
    "n": "ruqyahmedicalcenter@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794132302842",
    "n": "raqiabdullahmail@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794132306487",
    "n": "alamgirabdullahmail@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794132310107",
    "n": "alamgirabdullahmail@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794132313945",
    "n": "raqialamgirabdullah@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794132317213",
    "n": "ruqyahhavenofficial@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794132320639",
    "n": "ruqyah.haven.jessore@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794132324506",
    "n": "noorfashionknitwearmail@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794272392197",
    "n": "alamgir.abdullah@yahoo.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1794509698939",
    "n": "sharminakter12625@gmail.com",
-   "u": "https:\/\/claude.ai\/code"
+   "u": "https://claude.ai/code"
   },
   {
    "id": "s1796710982219",
    "n": "alamgirabdullahmail@gmail.com",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377574",
    "n": "elevenlabs.io",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377575",
    "n": "abrar2001fahad@gmail.com",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377576",
    "n": "elevenlabs.io",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377577",
    "n": "elevenlabs.io",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377578",
    "n": "elevenlabs.io",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377579",
    "n": "alamgirabdullahofficial@gmail.com",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377580",
    "n": "talabah2022@gmail.com",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377581",
    "n": "ruqyahmedicalcenter@gmail.com",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377582",
    "n": "raqiabdullahmail@gmail.com",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377583",
    "n": "elevenlabs.io",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377584",
    "n": "raqialamgirabdullah@gmail.com",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377585",
    "n": "elevenlabs.io",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377586",
    "n": "elevenlabs.io",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377587",
    "n": "elevenlabs.io",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377588",
    "n": "elevenlabs.io",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377589",
    "n": "elevenlabs.io",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   },
   {
    "id": "s1796711377590",
    "n": "elevenlabs.io",
-   "u": "https:\/\/elevenlabs.io\/app\/developers\/api-keys"
+   "u": "https://elevenlabs.io/app/developers/api-keys"
   }
  ]
 }
