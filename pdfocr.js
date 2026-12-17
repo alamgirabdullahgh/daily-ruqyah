@@ -405,7 +405,7 @@
   function vwRefresh() {
     var v = $(".po-view"); if (!v || run) return; vwClear();
     var f = pickedFiles(), tok = vw.tok, isI = f.length && /^image\//.test(f[0].type || "");
-    if (!f.length) { v.innerHTML = '<div class="po-ph">নিচের “PDF বা ছবি বাছুন” চেপে ফাইল বাছুন।<br>বাছা ফাইল এখানে দেখা যাবে</div>'; return; }
+    if (!f.length) { v.innerHTML = '<div class="po-ph">নিচের “PDF / IMAGE” চেপে ফাইল বাছুন।<br>বাছা ফাইল এখানে দেখা যাবে</div>'; return; }
     if (isI) {
       vw.kind = "img"; vw.total = f.length; v.className = "po-view po-strip" + (f.length > 1 ? "" : " one");
       f.forEach(function (x, i) { var u = URL.createObjectURL(x), d = document.createElement("div"); vw.urls.push(u); d.className = "po-pgbox"; d.setAttribute("data-p", i + 1); d.innerHTML = '<img decoding="async" alt=""><span class="po-pn">' + bn(i + 1) + "</span>"; d.firstChild.src = u; v.appendChild(d); });
@@ -582,7 +582,7 @@
     box = document.getElementById("drPdfOcr"); if (!box) return;
     box.innerHTML = '<div class="po-card">' +
       '<div class="po-vwrap"><div class="po-view"></div><div class="po-pc" hidden></div></div>' +
-      '<div class="po-dock"><div class="po-row"><input class="po-file" type="file" accept="application/pdf,.pdf,image/*" multiple hidden><button type="button" class="po-pick">📄 PDF বা ছবি বাছুন</button></div><div class="po-fn"></div>' +
+      '<div class="po-dock"><div class="po-row"><input class="po-file" type="file" accept="application/pdf,.pdf,image/*" multiple hidden><button type="button" class="po-pick">📄 PDF / IMAGE</button></div><div class="po-fn"></div>' +
       '<div class="po-opt"><label>কোন পৃষ্ঠা</label><div class="po-sc">' +
       '<div class="po-rd po-rdall"><label><input type="radio" name="poScope" value="all" checked> পুরো বই</label></div>' +
       '<div class="po-rd po-rdone"><label><input type="radio" name="poScope" value="one"> ১ পৃষ্ঠা</label><input class="po-num po-s1" type="number" inputmode="numeric" min="1" placeholder="নং"></div>' +
