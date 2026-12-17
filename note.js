@@ -157,6 +157,49 @@
     document.body.appendChild(i); i.click();
   }
   function readText(f) { return f.text ? f.text() : new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsText(f); }); }
+  /* ---------- স্ক্যান-আবর্জনা ও বাড়তি স্পেস পরিষ্কার (মালিকের নির্দেশ ২০২৬-১২-১৭) ---------- */
+  var JUNK = /camscanner|ক্যামেরা\s*স্ক্যানার|ক্যাম\s*স্ক্যানার|scanned\s+with/i;
+  function nrmLine(l) { return l.replace(/[0-9\u09E6-\u09EF]+/g, "").replace(/\s+/g, " ").trim(); }
+  function stripMark(t) { return String(t || "").replace(/\\x0c/gi, "").replace(/\f/g, ""); }
+  function repeatedHeads(text) {   // একই লাইন (সংখ্যা বাদে) ৪+ বার = পাতার মাথার লেখক/বইয়ের নাম
+    var cnt = {}, out = {};
+    stripMark(text).split(/\r?\n/).forEach(function (l) { var k = nrmLine(l); if (k.length >= 8 && k.length <= 140) cnt[k] = (cnt[k] || 0) + 1; });
+    Object.keys(cnt).forEach(function (k) { if (cnt[k] >= 4) out[k] = cnt[k]; });
+    return out;
+  }
+  function cleanText(text, heads) {
+    var lines = stripMark(text).split(/\r?\n/), out = [], blank = 0;
+    lines.forEach(function (l) {
+      if (JUNK.test(l)) return;
+      if (heads && heads[nrmLine(l)]) return;
+      l = l.replace(/[ \t\u00a0\u200b\u200c\u200d]+/g, " ").replace(/\s+([\u0964,;:!?])/g, "$1").trim();
+      if (!l) { if (++blank > 1) return; } else blank = 0;
+      out.push(l);
+    });
+    return out.join("\n").replace(/^\n+|\n+$/g, "");
+  }
+  function cleanAll() {
+    rawMeta().then(function (ms) {
+      ms = ms.filter(function (m) { return !m.trash; });
+      if (!ms.length) return toast("No notes");
+      return Promise.all(ms.map(function (m) { return getBody(m.id).then(function (t) { return { m: m, t: t, h: repeatedHeads(t) }; }); })).then(function (rows) {
+        var seen = {}; rows.forEach(function (r) { Object.keys(r.h).forEach(function (k) { seen[k] = (seen[k] || 0) + r.h[k]; }); });
+        var ks = Object.keys(seen), sample = ks.slice(0, 6).map(function (k) { return "• " + k.slice(0, 70); }).join("\n");
+        var msg = "Clean " + ms.length + " notes?\n\nRemoves: CamScanner / ক্যামেরা স্ক্যানার lines, extra spaces, extra blank lines" +
+          (ks.length ? "\nand these repeated page-header lines (author / book name):\n" + sample + (ks.length > 6 ? "\n…+" + (ks.length - 6) + " more" : "") : "") +
+          "\n\nTip: Export a backup first. Continue?";
+        if (!confirm(msg)) return;
+        var changed = 0;
+        return rows.reduce(function (p, r) {
+          return p.then(function () {
+            var c = cleanText(r.t, r.h);
+            if (c === r.t) return;
+            changed++; return putNote(r.m, c);
+          });
+        }, Promise.resolve()).then(function () { toast(changed + " note(s) cleaned"); renderList(); });
+      });
+    });
+  }
   function importTexts() {
     pickFiles(".txt,.md,text/plain", true, function (fs) {
       Promise.all(fs.map(function (f) {
@@ -252,7 +295,7 @@
         if (L.trash) return pop([["Select all notes", selectAll], ["Empty trash", function () {
           allMeta().then(function (ms) { if (!ms.length || !confirm("Delete all " + ms.length + " notes in trash forever?")) return; delForever(ms.map(function (m) { return m.id; })).then(renderList); });
         }]]);
-        pop([["Select all notes", selectAll], ["Import text files", importTexts], ["Export notes to text files", function () {
+        pop([["Select all notes", selectAll], ["Import text files", importTexts], ["Clean scanner lines & spaces", cleanAll], ["Export notes to text files", function () {
           var ids = lastList.map(function (m) { return m.id; }); if (ids.length) exportNotes(ids); else toast("No notes");
         }]]);
       };
