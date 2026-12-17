@@ -494,6 +494,107 @@
     ta.focus(); ta.setSelectionRange(i, i + q.length);
     var lines = ta.value.slice(0, i).split("\n").length; ta.scrollTop = Math.max(0, (lines - 3) * 26);
   }
+  /* ---------- AI সহায়ক: নোটের লেখা এডিট/লেখানো/অনুবাদ/সংক্ষেপ — সব ধরনের কাজ (মালিকের নির্দেশ ২০২৬-১২-১৭) ---------- */
+  var AIP = {
+    gemini: { name: "Gemini", model: "gemini-2.5-flash" },
+    anthropic: { name: "Claude", model: "claude-sonnet-5-5" },
+    openai: { name: "OpenAI / OpenRouter / Groq (compatible)", model: "gpt-4o-mini", base: "https://api.openai.com/v1" }
+  };
+  var AISYS = "You are a text editing and writing assistant inside a notes app. Do exactly what the user instruction says with the given text. " +
+    "Keep the text's language and its line breaks unless told otherwise. Return ONLY the resulting text: no explanations, no quotes, no markdown code fences. " +
+    "If the instruction is a question about the text, answer it briefly in the language of the instruction.";
+  function aiCfg() { return lsGet("dr-ai", {}); }
+  function aiErr(r, j) { return (j && j.error && (j.error.message || j.error)) || ("HTTP " + r.status); }
+  function aiCall(c, user) {
+    var P = AIP[c.p] || AIP.gemini, model = c.model || P.model, f;
+    if (c.p === "anthropic") {
+      f = fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": c.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+        body: JSON.stringify({ model: model, max_tokens: 8192, system: AISYS, messages: [{ role: "user", content: user }] }) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(aiErr(r, j)); return (j.content || []).map(function (x) { return x.text || ""; }).join(""); }); });
+    } else if (c.p === "openai") {
+      f = fetch((c.base || P.base).replace(/\/+$/, "") + "/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + c.key },
+        body: JSON.stringify({ model: model, temperature: 0.3, messages: [{ role: "system", content: AISYS }, { role: "user", content: user }] }) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(aiErr(r, j)); return ((j.choices || [])[0] || {}).message ? j.choices[0].message.content : ""; }); });
+    } else {
+      f = fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(c.key), { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: AISYS }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 8192 } }) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(aiErr(r, j)); var cd = (j.candidates || [])[0] || {}; return ((cd.content || {}).parts || []).map(function (x) { return x.text || ""; }).join(""); }); });
+    }
+    return f.then(function (t) { return String(t || "").replace(/^```[a-z]*\n?/i, "").replace(/\n?```\s*$/, ""); });
+  }
+  function aiChunks(t, max) {
+    var out = [], cur = "";
+    t.split(/(\n{2,})/).forEach(function (part) {
+      if (cur.length + part.length > max && cur) { out.push(cur); cur = ""; }
+      while (part.length > max) { out.push(part.slice(0, max)); part = part.slice(max); }
+      cur += part;
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
+  function aiPanel() {
+    var ta = $("ntTx"); if (!ta) return;
+    var ss = ta.selectionStart, se = ta.selectionEnd, hasSel = se > ss;
+    closePop(); var old = host.querySelector(".nt-ai"); if (old) old.remove();
+    var d = document.createElement("div"); d.className = "nt-ai";
+    d.innerHTML = '<div class="nt-aic"><div class="nt-aih"><b>AI</b><button type="button" id="aiGear">Settings</button><button type="button" id="aiX">\u2715</button></div>' +
+      '<div id="aiSet" hidden><label>Provider<select id="aiP"></select></label><label>Model<input id="aiM" autocomplete="off" spellcheck="false"></label>' +
+      '<label id="aiBW" hidden>Base URL<input id="aiB" autocomplete="off" spellcheck="false"></label><label>API key<input id="aiK" type="password" autocomplete="off" spellcheck="false" placeholder="paste key"></label>' +
+      '<button type="button" id="aiSave" class="nt-aib">Save key</button><div class="nt-ain">The key stays only on this phone.</div></div>' +
+      '<div id="aiMain"><label>Apply to<select id="aiScope"><option value="all">Whole note</option>' + (hasSel ? '<option value="sel" selected>Selected text</option>' : '') + '</select></label>' +
+      '<div class="nt-aich"></div><textarea id="aiIn" dir="auto" placeholder="Tell AI what to do (any language)\u2026" rows="3"></textarea>' +
+      '<label id="aiPW" hidden class="nt-aick"><input type="checkbox" id="aiPart" checked> Long note: process in parts (edit / translate tasks; turn off for summaries)</label>' +
+      '<button type="button" id="aiRun" class="nt-aib">Run</button><div id="aiSt" class="nt-ain"></div>' +
+      '<textarea id="aiOut" dir="auto" hidden rows="8"></textarea><div id="aiAct" class="nt-aiact" hidden><button type="button" id="aiRep" class="nt-aib">Replace</button><button type="button" id="aiIns" class="nt-aib">Insert below</button><button type="button" id="aiCp" class="nt-aib">Copy</button></div></div></div>';
+    root().appendChild(d);
+    var g = function (i) { return d.querySelector("#" + i); }, c = aiCfg();
+    g("aiX").onclick = function () { d.remove(); };
+    d.addEventListener("click", function (e) { if (e.target === d) d.remove(); });
+    var ps = g("aiP"); Object.keys(AIP).forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = AIP[k].name; ps.appendChild(o); });
+    function showP() { var P = AIP[ps.value]; g("aiM").placeholder = P.model; g("aiBW").hidden = ps.value !== "openai"; g("aiB").placeholder = P.base || ""; }
+    ps.value = c.p || "gemini"; g("aiM").value = c.model || ""; g("aiB").value = c.base || ""; g("aiK").value = c.key || ""; showP(); ps.onchange = showP;
+    var setOpen = function (on) { g("aiSet").hidden = !on; g("aiMain").hidden = on; };
+    setOpen(!c.key);
+    g("aiGear").onclick = function () { setOpen(g("aiSet").hidden); };
+    g("aiSave").onclick = function () {
+      var k = g("aiK").value.trim(); if (!k) return toast("Enter the API key");
+      lsSet("dr-ai", { p: ps.value, model: g("aiM").value.trim(), base: g("aiB").value.trim(), key: k }); c = aiCfg(); setOpen(false); toast("AI key saved");
+    };
+    var chips = [["Fix spelling & spacing", "Fix spelling, punctuation and extra spaces. Do not change the meaning or wording otherwise."],
+      ["Remove author/book lines", "Remove the author name, book name and scanner/camera-scanner lines that repeat as page headers. Keep everything else unchanged."],
+      ["Translate to English", "Translate to English."], ["Translate to Bangla", "Translate to Bangla."], ["Summarize", "Summarize in short bullet points."],
+      ["Make it formal", "Rewrite in a clear, formal tone."]];
+    chips.forEach(function (ch) { var b = document.createElement("button"); b.type = "button"; b.textContent = ch[0]; b.onclick = function () { g("aiIn").value = ch[1]; g("aiIn").focus(); }; d.querySelector(".nt-aich").appendChild(b); });
+    function scopeText() { return g("aiScope").value === "sel" ? ta.value.slice(ss, se) : ta.value; }
+    function chk() { g("aiPW").hidden = scopeText().length <= 7000; }
+    g("aiScope").onchange = chk; chk();
+    var res = "";
+    g("aiRun").onclick = function () {
+      var ins = g("aiIn").value.trim(), txt = scopeText(), c2 = aiCfg();
+      if (!c2.key) return setOpen(true);
+      if (!ins) return toast("Write an instruction");
+      var parts = (txt.length > 7000 && g("aiPart").checked) ? aiChunks(txt, 5000) : [txt], i = 0, acc = [];
+      g("aiRun").disabled = true; g("aiOut").hidden = true; g("aiAct").hidden = true;
+      (function next() {
+        g("aiSt").textContent = "Working\u2026 " + (parts.length > 1 ? (i + 1) + "/" + parts.length : "");
+        var u = "Instruction: " + ins + (parts.length > 1 ? "\n(This is part " + (i + 1) + " of " + parts.length + " of a longer text; process only this part and keep it self-contained.)" : "") + "\n\n---TEXT---\n" + parts[i];
+        aiCall(c2, u).then(function (r) {
+          acc.push(r); i++;
+          if (i < parts.length) return next();
+          res = acc.join(parts.length > 1 ? "" : ""); g("aiOut").value = res; g("aiOut").hidden = false; g("aiAct").hidden = false; g("aiSt").textContent = "Done. Check the result, edit it if needed, then choose.";
+          g("aiRun").disabled = false;
+        }).catch(function (e) { g("aiSt").textContent = "Failed: " + (e && e.message || e); g("aiRun").disabled = false; });
+      })();
+    };
+    function apply(mode) {
+      var out = g("aiOut").value, v = ta.value, sel = g("aiScope").value === "sel";
+      if (mode === "rep") ta.value = sel ? v.slice(0, ss) + out + v.slice(se) : out;
+      else { var at = sel ? se : v.length; ta.value = v.slice(0, at) + (at && v.charAt(at - 1) !== "\n" ? "\n\n" : "") + out + v.slice(at); }
+      ta.dispatchEvent(new Event("input")); d.remove(); toast(mode === "rep" ? "Replaced (UNDO available)" : "Inserted");
+    }
+    g("aiRep").onclick = function () { apply("rep"); }; g("aiIns").onclick = function () { apply("ins"); };
+    g("aiCp").onclick = function () { try { navigator.clipboard.writeText(g("aiOut").value); toast("Copied"); } catch (e) {} };
+  }
   function editMenu() {
     var ta = $("ntTx"), ti = $("ntTi"), isCheck = /^\s*[☐☑] /m.test(ta.value);
     pop([
@@ -509,6 +610,7 @@
         clearTimeout(saveT); cur.meta.trash = Date.now(); dirty = true;
         (cur.saved || cur.text.trim() || cur.t.trim() ? flush() : Promise.resolve()).then(function () { dirty = false; cur = null; location.hash = "#note"; });
       }],
+      ["AI assistant", aiPanel],
       ["Search", function () { $("ntFind").hidden = false; $("ntFq").focus(); }],
       ["Export to a text file", function () {
         var n = safeName(cur.t || disp(cur.meta, cur.text)); saveFiles([mkFile(n + ".txt", (cur.t ? cur.t + "\n\n" : "") + ta.value)]);
