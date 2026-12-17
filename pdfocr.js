@@ -51,28 +51,56 @@
   function sane(t) { t = cleanName(t); return t.length > 2 && !/^(untitled|microsoft word|document|scan|img|image)/i.test(t) && !/^[\w-]{25,}$/.test(t) ? t : ""; }
 
   /* ---------- PDF আনা ---------- */
-  function getBytes(src) {
-    if (src.file) return src.file.arrayBuffer().then(function (b) { return { buf: b, name: cleanName(src.file.name) }; });
-    var url = directUrl(src.url), pf = plug("PdfFetch"), C = window.Capacitor;
+  var WEBPAGE = "এই লিংকটা সরাসরি PDF নয়, একটা ওয়েবপাতা। ব্রাউজারে পাতাটা খুলে PDF ফোনে নামান, তারপর এখানে “PDF বা ছবি বাছুন” চাপুন।";
+  function isPdf(b) { return String.fromCharCode.apply(null, new Uint8Array(b.slice(0, 5))) === "%PDF-"; }
+  /* পাতায় ঠিক একটা সরাসরি .pdf বা Drive ফাইলের লিংক থাকলে সেটা */
+  function pageLink(html, base) {
+    var found = [];
+    new DOMParser().parseFromString(html, "text/html").querySelectorAll("a[href]").forEach(function (a) {
+      try {
+        var u = new URL(a.getAttribute("href"), base);
+        if (/^https?:$/.test(u.protocol) && (driveId(u.href) || /\.pdf$/i.test(u.pathname)) && found.indexOf(u.href) < 0) found.push(u.href);
+      } catch (e) {}
+    });
+    return found.length === 1 ? found[0] : "";
+  }
+  /* PDF না এলে: পাতার ভেতরের লিংক একবার অনুসরণ, না পেলে কারণ জানানো */
+  function notPdf(b, url, deeper) {
+    var html = new TextDecoder().decode(b.slice(0, 2000000));
+    if (driveId(url) || /drive\.(usercontent\.)?google\.com/.test(url)) throw new Error("Drive থেকে PDF আসেনি (ফাইলটা “যাদের লিংক আছে তারা দেখতে পারবে” করা আছে কি?)");
+    if (!/<(!doctype html|html|head|body)/i.test(html)) throw new Error("এই লিংকের ফাইলটা PDF নয়");
+    var next = deeper ? pageLink(html, url) : "";
+    if (!next) throw new Error(WEBPAGE);
+    return loadUrl(directUrl(next), false);
+  }
+  function loadUrl(url, deeper) {
+    var pf = plug("PdfFetch"), C = window.Capacitor;
+    status("PDF নামানো হচ্ছে…");
     if (pf && C && C.convertFileSrc) {
-      status("PDF নামানো হচ্ছে…");
       return pf.fetch({ url: url }).then(function (r) {
         if (r.size < 100) throw new Error("ফাইল ফাঁকা এল");
-        return fetch(C.convertFileSrc("file://" + r.path)).then(function (x) { return x.arrayBuffer(); }).then(function (b) {
-          var head = new Uint8Array(b.slice(0, 5)), isPdf = String.fromCharCode.apply(null, head) === "%PDF-";
-          if (!isPdf) throw new Error("এই লিংক থেকে PDF আসেনি (ফাইলটা “যাদের লিংক আছে তারা দেখতে পারবে” করা আছে কি?)");
-          var nm = dispName(r.disposition) || decodeURIComponent((r.url || url).split("?")[0].split("/").pop() || "");
+        return fetch(C.convertFileSrc("file://" + r.path), { cache: "no-store" }).then(function (x) { return x.arrayBuffer(); }).then(function (b) {
+          var at = r.url || url;
+          if (!isPdf(b)) return notPdf(b, at, deeper);
+          var nm = dispName(r.disposition) || at.split("?")[0].split("/").pop() || "";
           return { buf: b, name: cleanName(nm) };
         });
       });
     }
-    status("PDF নামানো হচ্ছে…");
     return fetch(url).then(function (x) {
       if (!x.ok) throw new Error("সার্ভার জবাব: " + x.status);
-      return x.arrayBuffer().then(function (b) { return { buf: b, name: cleanName(dispName(x.headers.get("content-disposition")) || url.split("?")[0].split("/").pop()) }; });
-    }).catch(function (e) {
+      return x.arrayBuffer().then(function (b) {
+        var at = x.url || url;
+        if (!isPdf(b)) return notPdf(b, at, deeper);
+        return { buf: b, name: cleanName(dispName(x.headers.get("content-disposition")) || at.split("?")[0].split("/").pop()) };
+      });
+    }, function (e) {
       throw new Error("এই লিংক সরাসরি নামানো যায়নি (ব্রাউজার আটকাচ্ছে)। অ্যাপ (APK) থেকে চেষ্টা করুন, অথবা PDF ফোনে নামিয়ে “ফোন থেকে PDF বাছুন” চাপুন। (" + e.message + ")");
     });
+  }
+  function getBytes(src) {
+    if (src.file) return src.file.arrayBuffer().then(function (b) { return { buf: b, name: cleanName(src.file.name) }; });
+    return new Promise(function (ok) { ok(directUrl(src.url)); }).then(function (u) { return loadUrl(u, true); });
   }
 
   /* ---------- মূল কাজ ---------- */
