@@ -494,31 +494,56 @@
     ta.focus(); ta.setSelectionRange(i, i + q.length);
     var lines = ta.value.slice(0, i).split("\n").length; ta.scrollTop = Math.max(0, (lines - 3) * 26);
   }
-  /* ---------- AI সহায়ক: নোটের লেখা এডিট/লেখানো/অনুবাদ/সংক্ষেপ — সব ধরনের কাজ (মালিকের নির্দেশ ২০২৬-১২-১৭) ---------- */
-  var AIP = {
-    gemini: { name: "Gemini", model: "gemini-2.5-flash" },
-    anthropic: { name: "Claude", model: "claude-sonnet-5-5" },
-    openai: { name: "OpenAI / OpenRouter / Groq (compatible)", model: "gpt-4o-mini", base: "https://api.openai.com/v1" }
-  };
+  /* ---------- AI সহায়ক: নোটের লেখা এডিট/লেখানো/অনুবাদ/সংক্ষেপ — সব ধরনের কাজ ---------- */
+  /* একটাই ঘর: API কী বসালে কোন AI তা কী-র শুরু দেখে নিজেই চেনে, মডেলও নিজে বেছে নেয় */
   var AISYS = "You are a text editing and writing assistant inside a notes app. Do exactly what the user instruction says with the given text. " +
     "Keep the text's language and its line breaks unless told otherwise. Return ONLY the resulting text: no explanations, no quotes, no markdown code fences. " +
     "If the instruction is a question about the text, answer it briefly in the language of the instruction.";
   function aiCfg() { return lsGet("dr-ai", {}); }
-  function aiErr(r, j) { return (j && j.error && (j.error.message || j.error)) || ("HTTP " + r.status); }
+  function aiErr(r, j) { var e = j && j.error; return (e && (e.message || (typeof e === "string" ? e : ""))) || ("HTTP " + r.status); }
+  function aiJson(url, opt) { return fetch(url, opt).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(aiErr(r, j)); return j; }); }); }
+  function aiDetect(k) {
+    if (/^sk-ant-/.test(k)) return { p: "anthropic", name: "Claude" };
+    if (/^sk-or-/.test(k)) return { p: "oa", name: "OpenRouter", base: "https://openrouter.ai/api/v1" };
+    if (/^gsk_/.test(k)) return { p: "oa", name: "Groq", base: "https://api.groq.com/openai/v1" };
+    if (/^xai-/.test(k)) return { p: "oa", name: "Grok", base: "https://api.x.ai/v1" };
+    if (/^AIza/.test(k)) return { p: "gemini", name: "Gemini" };
+    if (/^sk-/.test(k)) return { p: "oa", name: "OpenAI", base: "https://api.openai.com/v1" };
+    return null;
+  }
+  function aiVer(id) { var m = /(\d+(?:\.\d+)?)/.exec(id); return m ? parseFloat(m[1]) : 0; }
+  function aiPick(d, k) {   // কী যাচাই করে সবচেয়ে ভালো চালু মডেল বেছে নেয়
+    if (d.p === "gemini") return aiJson("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=" + encodeURIComponent(k)).then(function (j) {
+      var ms = (j.models || []).filter(function (m) { return (m.supportedGenerationMethods || []).indexOf("generateContent") >= 0; }).map(function (m) { return m.name.replace(/^models\//, ""); });
+      var fl = ms.filter(function (n) { return /^gemini-[\d.]+-flash$/.test(n); }).sort(function (x, y) { return aiVer(y) - aiVer(x); });
+      return fl[0] || ms.filter(function (n) { return /flash/.test(n) && !/lite|preview|exp/.test(n); })[0] || ms[0] || "gemini-2.5-flash";
+    });
+    if (d.p === "anthropic") return aiJson("https://api.anthropic.com/v1/models?limit=100", { headers: { "x-api-key": k, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" } }).then(function (j) {
+      var ids = (j.data || []).map(function (m) { return m.id; });
+      return ids.filter(function (n) { return /sonnet/.test(n); })[0] || ids[0] || "claude-sonnet-4-5";
+    });
+    if (d.name === "OpenRouter") return aiJson("https://openrouter.ai/api/v1/auth/key", { headers: { authorization: "Bearer " + k } }).then(function () { return "google/gemini-2.5-flash"; });
+    return aiJson(d.base + "/models", { headers: { authorization: "Bearer " + k } }).then(function (j) {
+      var ids = (j.data || []).map(function (m) { return m.id; });
+      var pref = d.name === "Groq" ? ["llama-3.3-70b-versatile"] : d.name === "Grok" ? ["grok-3-mini", "grok-3"] : ["gpt-4o-mini", "gpt-4.1-mini"];
+      for (var i = 0; i < pref.length; i++) if (ids.indexOf(pref[i]) >= 0) return pref[i];
+      return ids.filter(function (n) { return /^(gpt-|grok-|llama)/.test(n) && !/audio|realtime|image|tts|whisper|embed/.test(n); })[0] || ids[0];
+    });
+  }
   function aiCall(c, user) {
-    var P = AIP[c.p] || AIP.gemini, model = c.model || P.model, f;
+    var f;
     if (c.p === "anthropic") {
-      f = fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": c.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
-        body: JSON.stringify({ model: model, max_tokens: 8192, system: AISYS, messages: [{ role: "user", content: user }] }) })
-        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(aiErr(r, j)); return (j.content || []).map(function (x) { return x.text || ""; }).join(""); }); });
-    } else if (c.p === "openai") {
-      f = fetch((c.base || P.base).replace(/\/+$/, "") + "/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + c.key },
-        body: JSON.stringify({ model: model, temperature: 0.3, messages: [{ role: "system", content: AISYS }, { role: "user", content: user }] }) })
-        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(aiErr(r, j)); return ((j.choices || [])[0] || {}).message ? j.choices[0].message.content : ""; }); });
-    } else {
-      f = fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(c.key), { method: "POST", headers: { "content-type": "application/json" },
+      f = aiJson("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": c.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+        body: JSON.stringify({ model: c.model, max_tokens: 8192, system: AISYS, messages: [{ role: "user", content: user }] }) })
+        .then(function (j) { return (j.content || []).map(function (x) { return x.text || ""; }).join(""); });
+    } else if (c.p === "gemini") {
+      f = aiJson("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(c.model) + ":generateContent?key=" + encodeURIComponent(c.key), { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: AISYS }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 8192 } }) })
-        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(aiErr(r, j)); var cd = (j.candidates || [])[0] || {}; return ((cd.content || {}).parts || []).map(function (x) { return x.text || ""; }).join(""); }); });
+        .then(function (j) { var cd = (j.candidates || [])[0] || {}; return ((cd.content || {}).parts || []).map(function (x) { return x.text || ""; }).join(""); });
+    } else {
+      f = aiJson(c.base.replace(/\/+$/, "") + "/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + c.key },
+        body: JSON.stringify({ model: c.model, temperature: 0.3, messages: [{ role: "system", content: AISYS }, { role: "user", content: user }] }) })
+        .then(function (j) { return ((j.choices || [])[0] || {}).message ? j.choices[0].message.content : ""; });
     }
     return f.then(function (t) { return String(t || "").replace(/^```[a-z]*\n?/i, "").replace(/\n?```\s*$/, ""); });
   }
@@ -537,10 +562,9 @@
     var ss = ta.selectionStart, se = ta.selectionEnd, hasSel = se > ss;
     closePop(); var old = host.querySelector(".nt-ai"); if (old) old.remove();
     var d = document.createElement("div"); d.className = "nt-ai";
-    d.innerHTML = '<div class="nt-aic"><div class="nt-aih"><b>AI</b><button type="button" id="aiGear">Settings</button><button type="button" id="aiX">\u2715</button></div>' +
-      '<div id="aiSet" hidden><label>Provider<select id="aiP"></select></label><label>Model<input id="aiM" autocomplete="off" spellcheck="false"></label>' +
-      '<label id="aiBW" hidden>Base URL<input id="aiB" autocomplete="off" spellcheck="false"></label><label>API key<input id="aiK" type="password" autocomplete="off" spellcheck="false" placeholder="paste key"></label>' +
-      '<button type="button" id="aiSave" class="nt-aib">Save key</button><div class="nt-ain">The key stays only on this phone.</div></div>' +
+    d.innerHTML = '<div class="nt-aic"><div class="nt-aih"><b id="aiT">AI</b><button type="button" id="aiGear">API key</button><button type="button" id="aiX">\u2715</button></div>' +
+      '<div id="aiSet" hidden><label>API key<input id="aiK" type="password" autocomplete="off" spellcheck="false" placeholder="Paste API key here"></label>' +
+      '<button type="button" id="aiSave" class="nt-aib">Save</button><div id="aiKs" class="nt-ain">The AI is detected automatically from the key. The key stays only on this phone.</div></div>' +
       '<div id="aiMain"><label>Apply to<select id="aiScope"><option value="all">Whole note</option>' + (hasSel ? '<option value="sel" selected>Selected text</option>' : '') + '</select></label>' +
       '<div class="nt-aich"></div><textarea id="aiIn" dir="auto" placeholder="Tell AI what to do (any language)\u2026" rows="3"></textarea>' +
       '<label id="aiPW" hidden class="nt-aick"><input type="checkbox" id="aiPart" checked> Long note: process in parts (edit / translate tasks; turn off for summaries)</label>' +
@@ -550,15 +574,17 @@
     var g = function (i) { return d.querySelector("#" + i); }, c = aiCfg();
     g("aiX").onclick = function () { d.remove(); };
     d.addEventListener("click", function (e) { if (e.target === d) d.remove(); });
-    var ps = g("aiP"); Object.keys(AIP).forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = AIP[k].name; ps.appendChild(o); });
-    function showP() { var P = AIP[ps.value]; g("aiM").placeholder = P.model; g("aiBW").hidden = ps.value !== "openai"; g("aiB").placeholder = P.base || ""; }
-    ps.value = c.p || "gemini"; g("aiM").value = c.model || ""; g("aiB").value = c.base || ""; g("aiK").value = c.key || ""; showP(); ps.onchange = showP;
+    function title() { var dd = c.key ? aiDetect(c.key) : null; g("aiT").textContent = c.key ? "AI \u00b7 " + (dd ? dd.name : "") + (c.model ? " \u00b7 " + c.model : "") : "AI"; }
     var setOpen = function (on) { g("aiSet").hidden = !on; g("aiMain").hidden = on; };
-    setOpen(!c.key);
+    g("aiK").value = c.key || ""; title(); setOpen(!c.key);
     g("aiGear").onclick = function () { setOpen(g("aiSet").hidden); };
     g("aiSave").onclick = function () {
-      var k = g("aiK").value.trim(); if (!k) return toast("Enter the API key");
-      lsSet("dr-ai", { p: ps.value, model: g("aiM").value.trim(), base: g("aiB").value.trim(), key: k }); c = aiCfg(); setOpen(false); toast("AI key saved");
+      var k = g("aiK").value.trim(), ks = g("aiKs"); if (!k) return toast("Paste the API key");
+      var dd = aiDetect(k); if (!dd) { ks.textContent = "Could not recognise this key. It should start like AIza\u2026, sk-\u2026, sk-ant-\u2026, sk-or-\u2026, gsk_\u2026 or xai-\u2026"; return; }
+      g("aiSave").disabled = true; ks.textContent = "Detected " + dd.name + ". Checking the key\u2026";
+      aiPick(dd, k).then(function (model) {
+        lsSet("dr-ai", { p: dd.p, key: k, base: dd.base || "", model: model }); c = aiCfg(); title(); setOpen(false); g("aiSave").disabled = false; toast(dd.name + " ready");
+      }).catch(function (e) { g("aiSave").disabled = false; ks.textContent = "Key not accepted by " + dd.name + ": " + (e && e.message || e); });
     };
     var chips = [["Fix spelling & spacing", "Fix spelling, punctuation and extra spaces. Do not change the meaning or wording otherwise."],
       ["Remove author/book lines", "Remove the author name, book name and scanner/camera-scanner lines that repeat as page headers. Keep everything else unchanged."],
@@ -571,7 +597,7 @@
     var res = "";
     g("aiRun").onclick = function () {
       var ins = g("aiIn").value.trim(), txt = scopeText(), c2 = aiCfg();
-      if (!c2.key) return setOpen(true);
+      if (!c2.key || !c2.model) return setOpen(true);
       if (!ins) return toast("Write an instruction");
       var parts = (txt.length > 7000 && g("aiPart").checked) ? aiChunks(txt, 5000) : [txt], i = 0, acc = [];
       g("aiRun").disabled = true; g("aiOut").hidden = true; g("aiAct").hidden = true;
@@ -581,7 +607,7 @@
         aiCall(c2, u).then(function (r) {
           acc.push(r); i++;
           if (i < parts.length) return next();
-          res = acc.join(parts.length > 1 ? "" : ""); g("aiOut").value = res; g("aiOut").hidden = false; g("aiAct").hidden = false; g("aiSt").textContent = "Done. Check the result, edit it if needed, then choose.";
+          res = acc.join(""); g("aiOut").value = res; g("aiOut").hidden = false; g("aiAct").hidden = false; g("aiSt").textContent = "Done. Check the result, edit it if needed, then choose.";
           g("aiRun").disabled = false;
         }).catch(function (e) { g("aiSt").textContent = "Failed: " + (e && e.message || e); g("aiRun").disabled = false; });
       })();
