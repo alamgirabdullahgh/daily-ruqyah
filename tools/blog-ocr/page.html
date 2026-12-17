@@ -1,0 +1,59 @@
+<div id="bo" style="max-width:680px;margin:0 auto;padding:12px;font-family:system-ui,sans-serif;color:#1a2e22">
+<style>
+#bo *{box-sizing:border-box}#bo h2{margin:0 0 4px;color:#1a4731;font-size:20px}#bo p{margin:4px 0;font-size:13px;color:#555}
+#bo .c{background:#fff;border:1px solid #d6e5da;border-radius:12px;padding:12px;margin:10px 0}
+#bo button,#bo label.b{display:inline-block;background:#1a4731;color:#fff;border:0;border-radius:9px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;margin:3px 3px 3px 0}
+#bo button.s{background:#e8f0ea;color:#1a4731}#bo button:disabled{opacity:.5}
+#bo select,#bo input[type=number]{padding:8px;border:1px solid #c5d6ca;border-radius:8px;font-size:14px}
+#bo textarea{width:100%;min-height:240px;border:1px solid #c5d6ca;border-radius:8px;padding:8px;font-size:15px;line-height:1.6}
+#bo #bo-log{font:12px/1.5 monospace;background:#0f1d15;color:#b8f0c8;padding:8px;border-radius:8px;max-height:160px;overflow:auto;white-space:pre-wrap}
+#bo #bo-th{display:flex;gap:6px;overflow-x:auto}#bo #bo-th img{height:70px;border:1px solid #ccc;border-radius:4px}
+</style>
+<h2>PDF / ছবি থেকে লেখা</h2>
+<p>ফাইল আপনার ফোনেই খোলে। PDF-এর পাতা ছবি (JPG) হয়, সেখান থেকে লেখা বের হয়।</p>
+<div class="c">
+<label class="b" for="bo-f">📄 PDF / IMAGE</label><input id="bo-f" type="file" accept="application/pdf,image/*" multiple hidden>
+<span id="bo-fn" style="font-size:13px"></span>
+<div style="margin-top:8px;font-size:13px">পাতা: <input id="bo-a" type="number" min="1" value="1" style="width:70px"> থেকে <input id="bo-z" type="number" min="1" value="1" style="width:70px"> <span id="bo-tot"></span></div>
+<div style="margin-top:8px;font-size:13px">পদ্ধতি:
+<select id="bo-e"><option value="auto">স্বয়ংক্রিয় (অনলাইন, না হলে ফোনে)</option><option value="site">শুধু অনলাইন সাইট (imagetotext.my)</option><option value="tess">শুধু ফোনে/ব্রাউজারে (Tesseract)</option></select></div>
+<div style="margin-top:8px"><button id="bo-jpg" class="s" disabled>পাতা → JPG</button><button id="bo-go" disabled>লেখা বের করুন</button><button id="bo-t" class="s">সংযোগ পরীক্ষা</button></div>
+<div id="bo-th"></div>
+</div>
+<div class="c"><textarea id="bo-o" placeholder="এখানে লেখা আসবে"></textarea>
+<button id="bo-cp" class="s">কপি</button><button id="bo-dl" class="s">.txt নামান</button></div>
+<div class="c"><div id="bo-log">প্রস্তুত।</div></div>
+<script>
+(function(){
+var B="https://imagetotext.my",$=function(i){return document.getElementById(i)},files=[],pdf=null,imgs=[],busy=false;
+function log(m){var l=$("bo-log");l.textContent+="\n"+m;l.scrollTop=l.scrollHeight}
+function ld(u){return new Promise(function(r,j){var s=document.createElement("script");s.src=u;s.onload=r;s.onerror=function(){j(new Error("লোড হয়নি: "+u))};document.head.appendChild(s)})}
+var pj=null;function getPdf(){if(!pj)pj=ld("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js").then(function(){window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";return window.pdfjsLib});return pj}
+$("bo-f").onchange=async function(e){files=[].slice.call(e.target.files);if(!files.length)return;$("bo-fn").textContent=files.map(function(f){return f.name}).join(", ");pdf=null;imgs=[];$("bo-th").innerHTML="";
+ try{var f=files[0];if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){var L=await getPdf();pdf=await L.getDocument({data:await f.arrayBuffer()}).promise;$("bo-tot").textContent="(মোট "+pdf.numPages+")";$("bo-z").value=Math.min(pdf.numPages,3);$("bo-a").value=1;log("PDF খুলেছে, "+pdf.numPages+" পাতা")}else{$("bo-tot").textContent="(ছবি "+files.length+"টি)";log("ছবি: "+files.length+"টি")}
+ $("bo-jpg").disabled=false;$("bo-go").disabled=false}catch(x){log("ফাইল খোলা যায়নি: "+x.message)}};
+async function render(){imgs=[];$("bo-th").innerHTML="";
+ if(pdf){var a=Math.max(1,+$("bo-a").value||1),z=Math.min(pdf.numPages,+$("bo-z").value||a);for(var n=a;n<=z;n++){var p=await pdf.getPage(n),v=p.getViewport({scale:2}),c=document.createElement("canvas");c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise;var bl=await new Promise(function(r){c.toBlob(r,"image/jpeg",.85)});imgs.push({n:n,blob:bl,name:"page-"+n+".jpg"});add(bl);log("পাতা "+n+" → JPG ("+Math.round(bl.size/1024)+" KB)")}}
+ else{files.forEach(function(f,i){imgs.push({n:i+1,blob:f,name:f.name});add(f)})}}
+function add(b){var i=document.createElement("img");i.src=URL.createObjectURL(b);$("bo-th").appendChild(i)}
+$("bo-jpg").onclick=async function(){if(busy)return;busy=true;try{await render();imgs.forEach(function(m){var a=document.createElement("a");a.href=URL.createObjectURL(m.blob);a.download=m.name;a.click()})}catch(x){log("ত্রুটি: "+x.message)}busy=false};
+async function pf(p,b){var r=await fetch(B+p,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:b,credentials:"include"});var t=await r.text(),j;try{j=JSON.parse(t)}catch(e){throw new Error("সাইটের জবাব JSON নয় (HTTP "+r.status+")")}if(j.success===false)throw new Error(j.message||j.error||"HTTP "+r.status);return j}
+async function site(m){var pre=await pf("/api/ocr.php?op=upload","file_name="+encodeURIComponent(m.name));var up=pre.upload_url||pre.presigned_url,key=pre.file_key||pre.key;if(!up||!key)throw new Error("আপলোডের লিংক পাওয়া যায়নি");
+ var pr=await fetch(up,{method:"PUT",headers:{"Content-Type":pre.content_type||"image/jpeg"},body:m.blob});if(!pr.ok)throw new Error("আপলোড হয়নি (HTTP "+pr.status+")");
+ var tk=await pf("/api/ocr.php?op=create-task","file_key="+encodeURIComponent(key)),fid=tk.file_id||key,t0=Date.now();
+ while(Date.now()-t0<300000){await new Promise(function(r){setTimeout(r,2000)});var r=await fetch(B+"/api/ocr.php?op=status&action=check_task_status&file_id="+encodeURIComponent(fid)+"&filename="+encodeURIComponent(key),{credentials:"include"}),j;try{j=await r.json()}catch(e){continue}var d=j.data||j,st=String(d.status||d.state||"").toLowerCase();
+  if(st==="completed"){var x=d.result||d;return String(x.ocr_text||x.text||x.content||"")}if(/fail|error/.test(st))throw new Error("সাইট OCR করতে পারেনি")}
+ throw new Error("সাইট সময়মতো জবাব দেয়নি")}
+var tj=null;function tess(m){if(!tj)tj=ld("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");return tj.then(function(){return window.Tesseract.recognize(m.blob,"ben+eng",{logger:function(x){if(x.status==="recognizing text")$("bo-fn").textContent="Tesseract: "+Math.round(x.progress*100)+"%"}})}).then(function(r){return r.data.text})}
+$("bo-go").onclick=async function(){if(busy)return;busy=true;$("bo-go").disabled=true;var out=[],mode=$("bo-e").value;
+ try{await render();for(var i=0;i<imgs.length;i++){var m=imgs[i],t="",how="";
+  if(mode!=="tess"){try{log("পাতা "+m.n+": অনলাইন সাইটে পাঠানো হচ্ছে…");t=await site(m);how="সাইট"}catch(e){log("পাতা "+m.n+": সাইট ব্যর্থ — "+(e.message==="Failed to fetch"?"ব্রাউজার আটকেছে (CORS)":e.message));if(mode==="site")throw e}}
+  if(!t&&mode!=="site"){log("পাতা "+m.n+": Tesseract দিয়ে (প্রথমবার ভাষা-ফাইল নামাতে সময় লাগে)…");t=await tess(m);how="Tesseract"}
+  out.push((imgs.length>1?"--- পাতা "+m.n+" ---\n":"")+t.trim());$("bo-o").value=out.join("\n\n");log("পাতা "+m.n+" সম্পন্ন ("+how+")")}
+ }catch(x){log("ত্রুটি: "+x.message)}$("bo-go").disabled=false;busy=false};
+$("bo-t").onclick=async function(){log("পরীক্ষা: "+B+" এ অনুরোধ…");try{var j=await pf("/api/ocr.php?op=upload","file_name=test.jpg");log("✅ ব্রাউজার ঢুকতে পেরেছে। উত্তরের চাবি: "+Object.keys(j).join(", "))}catch(e){log("❌ "+(e.message==="Failed to fetch"?"আটকেছে: CORS বা নেটওয়ার্ক (Console-এ কারণ লেখা আছে)":e.message))}};
+$("bo-cp").onclick=function(){var o=$("bo-o");o.select();try{navigator.clipboard.writeText(o.value)}catch(e){document.execCommand("copy")}};
+$("bo-dl").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("bo-o").value],{type:"text/plain"}));a.download="ocr.txt";a.click()};
+})();
+</script>
+</div>

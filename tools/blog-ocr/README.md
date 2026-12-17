@@ -1,0 +1,1 @@
+ব্লগার পাতা (PDF/ছবি → JPG/টেক্সট)। ব্লগ Alamgir Abdullah (id 4213894411094397555), পেজ https://alamgirabdullahblog.blogspot.com/p/pdf.html। প্রকাশ: Daily-Automation upsert-page.yml (title 'PDF / ছবি থেকে লেখা', kind pages); মিনিফাই করে (নতুন লাইন বাদ) base64 করে পাঠাতে হয়।
