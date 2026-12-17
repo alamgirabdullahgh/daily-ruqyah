@@ -325,6 +325,8 @@
     CATS.forEach(function (c) { it("folder", c, function () { L.cat = c; L.trash = false; }, L.cat === c && !L.trash); });
     it("listplus", "Edit categories", function () { catEdit(); });
     items.push('<div class="nt-dsep"></div>');
+    IC.ai = IC.ai || "M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z";
+    it("ai", "AI assistant", function () { aiPanel(); });
     it("backup", "Backup", function () { pop([["Backup all notes to a file", backupOut], ["Restore from backup file", backupIn]]); });
     it("trash", "Trash", function () { L.trash = true; L.cat = ""; }, L.trash);
     items.push('<div class="nt-dsep"></div>');
@@ -557,19 +559,36 @@
     if (cur) out.push(cur);
     return out;
   }
+  var aiUndoBulk = null;   // সর্বশেষ বাল্ক কাজের আগের লেখা (এই সেশনে ফেরানো যায়)
+  function aiProcess(c, ins, txt, chunkOn, prog) {
+    var parts = (txt.length > 7000 && chunkOn) ? aiChunks(txt, 5000) : [txt], i = 0, acc = [];
+    return new Promise(function (ok, no) {
+      (function next() {
+        if (prog) prog(i + 1, parts.length);
+        var u = "Instruction: " + ins + (parts.length > 1 ? "\n(This is part " + (i + 1) + " of " + parts.length + " of a longer text; process only this part and keep it self-contained.)" : "") + "\n\n---TEXT---\n" + parts[i];
+        aiCall(c, u).then(function (r) { acc.push(r); i++; if (i < parts.length) return next(); ok(acc.join("")); }).catch(no);
+      })();
+    });
+  }
+  /* সম্পাদকের ভেতর থেকে খুললে এই নোট/নির্বাচিত অংশ; বার্গার মেনু থেকে খুললে নোট বেছে/সব নোটে */
   function aiPanel() {
-    var ta = $("ntTx"); if (!ta) return;
-    var ss = ta.selectionStart, se = ta.selectionEnd, hasSel = se > ss;
+    var ta = $("ntTx"), LM = !ta;
+    var ss = ta ? ta.selectionStart : 0, se = ta ? ta.selectionEnd : 0, hasSel = se > ss;
+    var selIds = LM && L.selMode ? Object.keys(L.sel || {}) : [], pool = LM ? lastList.slice() : [];
     closePop(); var old = host.querySelector(".nt-ai"); if (old) old.remove();
     var d = document.createElement("div"); d.className = "nt-ai";
+    var scopeOpts = LM ? ((selIds.length ? '<option value="sel">Selected notes (' + selIds.length + ')</option>' : '') + '<option value="one">One note</option><option value="all">All notes in this list (' + pool.length + ')</option>')
+      : ('<option value="all">Whole note</option>' + (hasSel ? '<option value="sel" selected>Selected text</option>' : ''));
     d.innerHTML = '<div class="nt-aic"><div class="nt-aih"><b id="aiT">AI</b><button type="button" id="aiGear">API key</button><button type="button" id="aiX">\u2715</button></div>' +
       '<div id="aiSet" hidden><label>API key<input id="aiK" type="password" autocomplete="off" spellcheck="false" placeholder="Paste API key here"></label>' +
       '<button type="button" id="aiSave" class="nt-aib">Save</button><div id="aiKs" class="nt-ain">The AI is detected automatically from the key. The key stays only on this phone.</div></div>' +
-      '<div id="aiMain"><label>Apply to<select id="aiScope"><option value="all">Whole note</option>' + (hasSel ? '<option value="sel" selected>Selected text</option>' : '') + '</select></label>' +
+      '<div id="aiMain"><label>Apply to<select id="aiScope">' + scopeOpts + '</select></label>' +
+      (LM ? '<label id="aiNW">Note<select id="aiNote"></select></label>' : '') +
       '<div class="nt-aich"></div><textarea id="aiIn" dir="auto" placeholder="Tell AI what to do (any language)\u2026" rows="3"></textarea>' +
       '<label id="aiPW" hidden class="nt-aick"><input type="checkbox" id="aiPart" checked> Long note: process in parts (edit / translate tasks; turn off for summaries)</label>' +
       '<button type="button" id="aiRun" class="nt-aib">Run</button><div id="aiSt" class="nt-ain"></div>' +
-      '<textarea id="aiOut" dir="auto" hidden rows="8"></textarea><div id="aiAct" class="nt-aiact" hidden><button type="button" id="aiRep" class="nt-aib">Replace</button><button type="button" id="aiIns" class="nt-aib">Insert below</button><button type="button" id="aiCp" class="nt-aib">Copy</button></div></div></div>';
+      '<textarea id="aiOut" dir="auto" hidden rows="8"></textarea><div id="aiAct" class="nt-aiact" hidden><button type="button" id="aiRep" class="nt-aib">Replace</button><button type="button" id="aiIns" class="nt-aib">Insert below</button><button type="button" id="aiCp" class="nt-aib">Copy</button></div>' +
+      '<div id="aiUW" class="nt-aiact" hidden><button type="button" id="aiUn" class="nt-aib">Undo the last bulk change</button></div></div></div>';
     root().appendChild(d);
     var g = function (i) { return d.querySelector("#" + i); }, c = aiCfg();
     g("aiX").onclick = function () { d.remove(); };
@@ -591,29 +610,67 @@
       ["Translate to English", "Translate to English."], ["Translate to Bangla", "Translate to Bangla."], ["Summarize", "Summarize in short bullet points."],
       ["Make it formal", "Rewrite in a clear, formal tone."]];
     chips.forEach(function (ch) { var b = document.createElement("button"); b.type = "button"; b.textContent = ch[0]; b.onclick = function () { g("aiIn").value = ch[1]; g("aiIn").focus(); }; d.querySelector(".nt-aich").appendChild(b); });
+    if (LM) {
+      var ns = g("aiNote"); pool.forEach(function (m) { var o = document.createElement("option"); o.value = m.id; o.textContent = (m.title || "Untitled").slice(0, 60); ns.appendChild(o); });
+      var upd = function () { var v = g("aiScope").value; g("aiNW").hidden = v !== "one"; g("aiPW").hidden = true; g("aiIns").hidden = v !== "one"; g("aiRep").hidden = v !== "one"; };
+      g("aiScope").onchange = upd; upd();
+      if (aiUndoBulk) g("aiUW").hidden = false;
+    }
     function scopeText() { return g("aiScope").value === "sel" ? ta.value.slice(ss, se) : ta.value; }
-    function chk() { g("aiPW").hidden = scopeText().length <= 7000; }
-    g("aiScope").onchange = chk; chk();
-    var res = "";
+    function chk() { if (!LM) g("aiPW").hidden = scopeText().length <= 7000; }
+    if (!LM) { g("aiScope").onchange = chk; chk(); }
+    var oneM = null, oneT = "";
+    function done(st) { g("aiSt").textContent = st; g("aiRun").disabled = false; }
     g("aiRun").onclick = function () {
-      var ins = g("aiIn").value.trim(), txt = scopeText(), c2 = aiCfg();
+      var ins = g("aiIn").value.trim(), c2 = aiCfg(), chunk = g("aiPart").checked;
       if (!c2.key || !c2.model) return setOpen(true);
       if (!ins) return toast("Write an instruction");
-      var parts = (txt.length > 7000 && g("aiPart").checked) ? aiChunks(txt, 5000) : [txt], i = 0, acc = [];
-      g("aiRun").disabled = true; g("aiOut").hidden = true; g("aiAct").hidden = true;
-      (function next() {
-        g("aiSt").textContent = "Working\u2026 " + (parts.length > 1 ? (i + 1) + "/" + parts.length : "");
-        var u = "Instruction: " + ins + (parts.length > 1 ? "\n(This is part " + (i + 1) + " of " + parts.length + " of a longer text; process only this part and keep it self-contained.)" : "") + "\n\n---TEXT---\n" + parts[i];
-        aiCall(c2, u).then(function (r) {
-          acc.push(r); i++;
-          if (i < parts.length) return next();
-          res = acc.join(""); g("aiOut").value = res; g("aiOut").hidden = false; g("aiAct").hidden = false; g("aiSt").textContent = "Done. Check the result, edit it if needed, then choose.";
-          g("aiRun").disabled = false;
-        }).catch(function (e) { g("aiSt").textContent = "Failed: " + (e && e.message || e); g("aiRun").disabled = false; });
-      })();
+      g("aiOut").hidden = true; g("aiAct").hidden = true;
+      var prog = function (i, n) { g("aiSt").textContent = "Working\u2026 " + (n > 1 ? i + "/" + n : ""); };
+      if (!LM) {
+        g("aiRun").disabled = true;
+        aiProcess(c2, ins, scopeText(), chunk, prog).then(function (r) { g("aiOut").value = r; g("aiOut").hidden = false; g("aiAct").hidden = false; done("Done. Check the result, edit it if needed, then choose."); })
+          .catch(function (e) { done("Failed: " + (e && e.message || e)); });
+        return;
+      }
+      var v = g("aiScope").value;
+      if (v === "one") {
+        var id = g("aiNote").value; if (!id) return toast("No note");
+        g("aiRun").disabled = true;
+        Promise.all([getMeta(id), getBody(id)]).then(function (r) { oneM = r[0]; oneT = r[1]; return aiProcess(c2, ins, oneT, chunk, prog); })
+          .then(function (out) { g("aiOut").value = out; g("aiOut").hidden = false; g("aiAct").hidden = false; done("Done. Check the result, edit it if needed, then choose."); })
+          .catch(function (e) { done("Failed: " + (e && e.message || e)); });
+        return;
+      }
+      var ids = v === "sel" ? selIds : pool.map(function (m) { return m.id; });
+      if (!ids.length) return toast("No notes");
+      if (!confirm("Run this on " + ids.length + " notes and overwrite them?\n\nYou can undo the last bulk change from this same panel in this session. Exporting a backup first is safer. Continue?")) return;
+      g("aiRun").disabled = true; var saved = [], n = 0;
+      ids.reduce(function (pr, id) {
+        return pr.then(function () {
+          return Promise.all([getMeta(id), getBody(id)]).then(function (r) {
+            var m = r[0], t = r[1]; if (!m) return;
+            g("aiSt").textContent = "Working\u2026 note " + (n + 1) + "/" + ids.length;
+            return aiProcess(c2, ins, t, chunk).then(function (out) { saved.push({ m: JSON.parse(JSON.stringify(m)), t: t }); n++; return putNote(m, out); });
+          });
+        });
+      }, Promise.resolve()).then(function () { aiUndoBulk = saved; g("aiUW").hidden = !saved.length; renderList(); done("Done: " + n + " note(s) changed."); })
+        .catch(function (e) { if (saved.length) { aiUndoBulk = saved; g("aiUW").hidden = false; } renderList(); done("Stopped after " + n + " note(s): " + (e && e.message || e)); });
+    };
+    if (LM) g("aiUn").onclick = function () {
+      var u = aiUndoBulk; if (!u || !u.length) return;
+      if (!confirm("Restore " + u.length + " notes to how they were before the last bulk change?")) return;
+      u.reduce(function (pr, x) { return pr.then(function () { return putNote(x.m, x.t); }); }, Promise.resolve()).then(function () { aiUndoBulk = null; g("aiUW").hidden = true; renderList(); toast("Restored"); });
     };
     function apply(mode) {
-      var out = g("aiOut").value, v = ta.value, sel = g("aiScope").value === "sel";
+      var out = g("aiOut").value;
+      if (LM) {
+        if (!oneM) return;
+        var nt = mode === "rep" ? out : oneT + (oneT && !/\n$/.test(oneT) ? "\n\n" : "") + out;
+        putNote(oneM, nt).then(function () { d.remove(); renderList(); toast(mode === "rep" ? "Replaced" : "Inserted"); });
+        return;
+      }
+      var v = ta.value, sel = g("aiScope").value === "sel";
       if (mode === "rep") ta.value = sel ? v.slice(0, ss) + out + v.slice(se) : out;
       else { var at = sel ? se : v.length; ta.value = v.slice(0, at) + (at && v.charAt(at - 1) !== "\n" ? "\n\n" : "") + out + v.slice(at); }
       ta.dispatchEvent(new Event("input")); d.remove(); toast(mode === "rep" ? "Replaced (UNDO available)" : "Inserted");
