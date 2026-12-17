@@ -20,6 +20,15 @@ jobs:
         with: { node-version: 20 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
+      # Gradle-এর ডাউনলোড (গ্র্যাডল নিজে, AGP, Kotlin, লাইব্রেরি) প্রতি বিল্ডে নতুন করে না নামিয়ে জমিয়ে রাখা: বিল্ডের সবচেয়ে বড় সময় (~৮০ সেকেন্ড) এখানেই যেত
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-v1-${{ hashFiles('.github/workflows/build-apk.yml') }}
+          restore-keys: |
+            gradle-v1-
       - name: Prepare web files
         run: |
           mkdir www
@@ -113,7 +122,11 @@ jobs:
           PY
           grep -n "versionCode\|versionName\|signingConfig" android/app/build.gradle
       - name: Build release APK (same fixed key, no code shrinking)
-        run: cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+        run: |
+          cd android && chmod +x gradlew
+          # সমান্তরাল বিল্ড, বিল্ড-ক্যাশ, আর Kotlin আলাদা ডেমন না চালিয়ে একই প্রসেসে (ডেমন চালু করতেই কয়েক সেকেন্ড যায়)
+          printf 'org.gradle.parallel=true\norg.gradle.caching=true\nkotlin.compiler.execution.strategy=in-process\norg.gradle.jvmargs=-Xmx3g -XX:+UseParallelGC\nandroid.enableJetifier=false\n' >> gradle.properties
+          ./gradlew assembleRelease --no-daemon --build-cache
       - name: Publish APK to Releases
         env:
           GH_TOKEN: ${{ github.token }}
