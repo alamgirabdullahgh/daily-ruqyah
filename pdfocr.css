@@ -146,3 +146,10 @@ html:has(#drPdfOcr:not([hidden])) body{overflow:hidden}
 .po-rdrng .po-arw{flex:0 0 auto;gap:3px}
 .po-card .po-sc .po-rdrng .po-ar{width:24px;flex:0 0 24px}
 .po-sc .po-rdrng label{flex:0 0 auto}
+/* ইংরেজি "All Page" আগের বাক্সের মাপেই আঁটানো */
+.po-card .po-sc .po-rdall{padding-left:3px;padding-right:3px;width:69px;box-sizing:border-box}
+.po-card .po-sc .po-rdall label{font-size:11.5px}
+.po-card .po-sc .po-rdall input[type=radio]{margin:0}
+.po-card .po-sc .po-rdone{width:90px;box-sizing:border-box}
+.po-card .po-sc input.po-num::placeholder{font-size:9.5px;font-weight:700}
+.po-card .po-sc input.po-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
