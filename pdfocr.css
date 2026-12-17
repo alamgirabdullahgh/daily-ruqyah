@@ -173,3 +173,14 @@ html:has(#drPdfOcr:not([hidden])) body{overflow:hidden}
 .po-meth .po-mb{flex:1 1 0;margin:0;padding:11px 8px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg);color:var(--text-main);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .po-card .po-meth .po-mb:active{background:var(--primary-light);border-color:var(--primary);color:var(--primary)}
 .po-card .po-meth .po-mb:disabled{opacity:.4;cursor:default;background:var(--bg);color:var(--text-sub)}
+
+/* v22: Page লেখা ১/৩ + ফিল্ড ২/৩ (বাম বাক্সের ভেতর); প্রগ্রেস বার দুই সারির মাঝে; পদ্ধতি বোতাম সবুজ, চাপলে/চলার সময় আগের হালকা রঙ */
+.po-card .po-sc .po-rdlist{gap:8px;padding:4px 8px}
+.po-card .po-sc .po-pt{flex:1 1 0;min-width:0;text-align:center;font-size:14.5px;font-weight:700;color:var(--text-main)}
+.po-card .po-sc input.po-pl{flex:2 1 0;width:0}
+.po-dock .po-bar{margin:10px 0}
+.po-meth{margin-top:0}
+.po-card .po-meth .po-mb{background:var(--primary);color:#fff;border-color:var(--primary)}
+.po-card .po-meth .po-mb:active,.po-card .po-meth .po-mb.run{background:var(--primary-light);color:var(--primary);border-color:var(--border)}
+.po-card .po-meth .po-mb:disabled:not(.run){background:var(--bg);color:var(--text-sub);border-color:var(--border);opacity:.5}
+.po-card .po-meth .po-mb.run:disabled{opacity:1}

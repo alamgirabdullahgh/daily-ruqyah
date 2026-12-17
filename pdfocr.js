@@ -462,6 +462,8 @@
     var nav = document.querySelector(".dr-bnav"), nh = nav && getComputedStyle(nav).display !== "none" ? Math.round(nav.getBoundingClientRect().height) : 0;
     var top = box.getBoundingClientRect().top + (window.pageYOffset || 0), h = (window.innerHeight || document.documentElement.clientHeight) - top - nh - 6;
     if (h >= 220) box.style.height = Math.round(h) + "px";
+    /* প্রিভিউ ঘর আগের উচ্চতার ২/৩ */
+    var w = $(".po-vwrap"); if (w) { w.style.maxHeight = ""; var h0 = w.offsetHeight; if (h0 > 150) w.style.maxHeight = Math.round(h0 * 2 / 3) + "px"; }
   }
   var sel = [];
   /* পদ্ধতির বোতাম: চলার সময় সব বন্ধ; ছবি বাছা থাকলে "PDF to JPG" ধূসর (ছবি তো আগে থেকেই JPG) */
@@ -509,7 +511,7 @@
     function awake(on, t) { try { keep && keep.prebuild({ on: on, text: t || "Making note from PDF" }); } catch (e) {} }
     var wl = null; try { navigator.wakeLock && navigator.wakeLock.request("screen").then(function (l) { wl = l; }, function () {}); } catch (e) {}
     awake(true);
-    function finish() { pref = ""; awake(false); try { wl && wl.release(); } catch (e) {} run = null; $(".po-stop").hidden = true; $(".po-reset").hidden = false; mBtns(false); }
+    function finish() { pref = ""; awake(false); try { wl && wl.release(); } catch (e) {} run = null; Array.prototype.forEach.call(box.querySelectorAll(".po-mb"), function (x) { x.classList.remove("run"); }); $(".po-stop").hidden = true; $(".po-reset").hidden = false; mBtns(false); }
     status("Preparing…");
 
     /* একটি বই (PDF/ছবির সেট) প্রক্রিয়া; ফল r ফেরত */
@@ -615,12 +617,13 @@
     box.innerHTML = '<div class="po-card">' +
       '<div class="po-vwrap"><div class="po-view"></div><div class="po-pc" hidden></div></div>' +
       '<div class="po-dock"><div class="po-row"><input class="po-file" type="file" accept="application/pdf,.pdf,image/*" multiple hidden></div><div class="po-fn"></div>' +
-            '<div class="po-opt"><label>Which Page</label><div class="po-sc">' +
-      '<div class="po-rd po-rdlist"><input class="po-pl" type="text" inputmode="tel" autocomplete="off" placeholder="5, 10-25, 2, 7"></div>' +
+            '<div class="po-opt"><div class="po-sc">' +
+      '<div class="po-rd po-rdlist"><span class="po-pt">Page</span><input class="po-pl" type="text" inputmode="tel" autocomplete="off" placeholder="5, 10-25, 2, 7"></div>' +
       '<button type="button" class="po-reset">🔄 Reset</button><button type="button" class="po-stop" hidden>⏹ Stop & Save</button>' +
       '</div>' +
-      '<label>Method</label><div class="po-meth"><button type="button" class="po-mb" data-m="img">PDF to JPG</button><button type="button" class="po-mb" data-m="jpg">PDF/JPG to TEXT</button></div></div>' +
-      '<div class="po-bar"><i></i></div><div class="po-st"></div>' +
+      '<div class="po-bar"><i></i></div>' +
+      '<div class="po-meth"><button type="button" class="po-mb" data-m="img">PDF to JPG</button><button type="button" class="po-mb" data-m="jpg">PDF/JPG to TEXT</button></div></div>' +
+      '<div class="po-st"></div>' +
       '<button type="button" class="po-open" hidden>📝 Open Note</button><button type="button" class="po-zip" hidden>🗜 Save as ZIP too</button>' +
 '</div></div>';
     $(".po-view").onclick = function () { if (!run) $(".po-file").click(); };
@@ -635,7 +638,7 @@
     $(".po-file").onchange = function () { picked(this); };
     try { localStorage.removeItem("drPoGk"); localStorage.removeItem("drPoEng"); } catch (e) {}
     $(".po-pl").oninput = function () { pvUpdate(); };
-    Array.prototype.forEach.call(box.querySelectorAll(".po-mb"), function (b) { b.onclick = function () { if (!b.disabled) start(b.getAttribute("data-m")); }; });
+    Array.prototype.forEach.call(box.querySelectorAll(".po-mb"), function (b) { b.onclick = function () { if (!b.disabled) { start(b.getAttribute("data-m")); if (run) b.classList.add("run"); } }; });
     pvUpdate();
     /* রিসেট: বাছাই-করা ফাইল, অগ্রগতি, ফল সব সাফ; চলার সময় নয় */
     $(".po-reset").onclick = function () {
