@@ -17,11 +17,11 @@ import java.io.FileNotFoundException;
 public class ApkShareProvider extends ContentProvider {
     public static final String NAME = "Daily Ruqyah.apk";
 
-    // নামের সাথে সাইজ: "Daily Ruqyah 18.4MB.apk" (ব্রাকেট নেই, সংখ্যা ও MB লাগানো)
+    // সাইজ দশমিক MB (১০০০×১০০০) — WhatsApp/শেয়ার-শিটও এভাবেই দেখায়, তাই নাম ও দেখানো সাইজ মেলে। নামের সাথে সাইজ: "Daily Ruqyah 18.4MB.apk" (ব্রাকেট নেই, সংখ্যা ও MB লাগানো)
     static String displayName(Context c) {
         long len = new File(c.getApplicationInfo().sourceDir).length();
         if (len <= 0) return NAME;
-        double mb = len / 1048576.0;
+        double mb = len / 1000000.0;
         String size = mb >= 100 ? String.valueOf(Math.round(mb)) : String.format(java.util.Locale.US, "%.1f", mb);
         return "Daily Ruqyah " + size + "MB.apk";
     }
