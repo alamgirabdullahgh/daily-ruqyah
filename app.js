@@ -159,7 +159,7 @@ async function offDownload(){
  let c;try{c=await caches.open(OFFC)}catch(e){OFFRUN=false;OFFSAY("অফলাইন অডিও: এই ফোনে সংরক্ষণ চালু করা যায়নি");return}
  const have=new Set((await c.keys()).map(r=>r.url)),todo=[];for(let n=1;n<=OFFN;n++)if(!have.has(OFFU(n)))todo.push(n);
  let done=OFFN-todo.length,i=0,bytes=0,stop=false,full="",lastErr="",hi=0;const base=done;
- const show=()=>{const mb=bytes/1048576,est=done>base?Math.round(mb/(done-base)*todo.length):0;OFFSAY("📥 অফলাইন অডিও নামছে "+bn2(done)+"/"+bn2(OFFN)+(est?" · আনুমানিক মোট "+bn2(est)+" MB":"")+(hi?" · ১২৮kbps: "+bn2(hi):""),done*100/OFFN)};
+ const show=()=>{const mb=bytes/1e6,est=done>base?Math.round(mb/(done-base)*todo.length):0;OFFSAY("📥 অফলাইন অডিও নামছে "+bn2(done)+"/"+bn2(OFFN)+(est?" · আনুমানিক মোট "+bn2(est)+" MB":"")+(hi?" · ১২৮kbps: "+bn2(hi):""),done*100/OFFN)};
  const work=async()=>{while(!stop&&i<todo.length){const n=todo[i++];let ok=false;const sa=offRev(n);
    for(const u of offSrc(sa[0],sa[1])){let b;try{const r=await fetch(u);if(!r.ok){lastErr="HTTP "+r.status;continue}b=await r.arrayBuffer()}catch(e){lastErr=String(e&&e.message||e).slice(0,30);continue}
     try{await offPut(n,b);bytes+=b.byteLength;ok=true;if(u.indexOf("128kbps")>=0||u.indexOf("/audio/128/")>=0)hi++}catch(e){stop=true;full="📥 অফলাইন অডিও: ফোনের জায়গা শেষ — কিছু ফাইল মুছুন"}break}
@@ -176,7 +176,7 @@ async function offNative(p){
  const kick=async()=>{lastStart=Date.now();try{await p.start()}catch(e){}};
  await kick();
  const poll=async()=>{
-  try{const r=await p.status();NADIR=r.dir||NADIR;const mb=Math.round(r.bytes/1048576);
+  try{const r=await p.status();NADIR=r.dir||NADIR;const mb=Math.round(r.bytes/1e6);
    if(r.done>=r.total){OFFSAY("✅ অফলাইন অডিও সম্পূর্ণ (সব "+bn2(r.total)+"টি আয়াত · "+bn2(mb)+" MB)",100);try{caches.delete(OFFC)}catch(e){}return}
    OFFSAY("📥 অফলাইন অডিও "+bn2(r.done)+"/"+bn2(r.total)+" · "+bn2(mb)+" MB"+(r.running?" — ব্যাকগ্রাউন্ডেও নামছে":" — থেমে আছে, নেট এলে নিজে চলবে")+(!r.running&&r.last?" ("+String(r.last).slice(0,30)+")":""),r.done*100/r.total);
    if(!r.running&&Date.now()-lastStart>30000)await kick()}catch(e){}
