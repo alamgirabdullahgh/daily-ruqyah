@@ -36,7 +36,7 @@
   var dli=function(label,list,kind,cat,live,cls){var h=dli0(label,list,kind,cat,live,cls);return h}; /* রোগভিত্তিক বাটনে অডিও আগে, PDF পরে */
   /* শুধু দুই বোতাম: শারীরিক ও মানসিক দুটোই একসাথে (উপরের ট্যাব নেই) */
   var dailyCard=function(){var bt=function(n,l){return dli(n+' চিকিৎসা',l,'x','শারীরিক ও মানসিক '+n,true).replace('>'+n+' চিকিৎসা</a>','><span>'+n+'<br>চিকিৎসা</span></a>')};
-   return '<section class="drq-card drq-tabcard drq-daily"><ul class="drq-opts drq-two">'+bt('অঙ্গভিত্তিক','both@organ')+bt('রোগভিত্তিক','both@disease')+'</ul><div class="drq-live" hidden></div></section>'};
+   return '<section class="drq-card drq-tabcard drq-daily"><h3 class="drq-tabs"><span class="drq-tab on" style="pointer-events:none;grid-column:1/-1;justify-content:flex-start">শারীরিক · মানসিক</span></h3><ul class="drq-opts drq-two">'+bt('অঙ্গভিত্তিক','both@organ')+bt('রোগভিত্তিক','both@disease')+'</ul><div class="drq-live" hidden></div></section>'};
   /* ===== লাইভ অডিও: অঙ্গভিত্তিক/রোগভিত্তিক বাটনে চাপলে এই কার্ডেই বাজে; নিচে নামের তালিকা, যে অঙ্গ/রোগের আয়াত চলছে সেটি জ্বলে ===== */
   var AUH='🔊<span class="drq-bl"> অডিও</span>',LV=null;
   var bn=function(n){return String(n).replace(/\d/g,function(d){return "০১২৩৪৫৬৭৮৯"[d]})};
