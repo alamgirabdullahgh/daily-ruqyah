@@ -596,7 +596,7 @@ async function symPdfBuild(cat,say){
  const f=(w,px)=>w+" "+px+"px "+BNF;
  say("⏳ প্রস্তুত হচ্ছে…");
  try{await Promise.all([document.fonts.load(f(400,26),"আয়াত"),document.fonts.load(f(700,26),"আয়াত")])}catch(e){}
- if(!window.__drLkd)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="lkd.js?v=3";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});window.__drLkd($("drLkd"));
+ if(!window.__drLkd)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="lkd.js?v=4";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});window.__drLkd($("drLkd"));
  const secs=window.__drLkdDoc(),title=homeTitle("sym",cat);
  const mc=document.createElement("canvas").getContext("2d");
  const wrap=(text,font,maxW)=>{mc.font=font;const ws=String(text||"").split(/\s+/).filter(Boolean),out=[];let cur="";
@@ -1680,7 +1680,7 @@ function drShell(){
   else if(p[0]==="treat"&&ax){key="treat";box.hidden=true;rd.hidden=true;ax.hidden=false;window.__drAxes&&window.__drAxes(p[1]||"","চিকিৎসা","treat");window.scrollTo(0,0)}
   else if(p[0]==="amal"||p[0]==="amol"){location.replace("#home");return}
   else if((p[0]==="resp"||p[0]==="home")&&hm){key=p[0];box.hidden=true;rd.hidden=true;hm.hidden=false;window.__drHome&&window.__drHome();window.__drHomeF&&window.__drHomeF(p[0]==="resp"?p[1]:"");window.scrollTo(0,0)}
-  else if(p[0]==="lkd"&&lk){key="lkd";box.hidden=true;rd.hidden=true;lk.hidden=false;{const go=()=>window.__drLkd&&window.__drLkd(lk);if(window.__drLkd)go();else if(!window.__drLkdLoading){window.__drLkdLoading=1;const sc=document.createElement("script");sc.src="lkd.js?v=3";sc.onload=go;sc.onerror=()=>{window.__drLkdLoading=0;lk.textContent="এই পাতা লোড করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।"};document.head.appendChild(sc)}}window.scrollTo(0,0)}
+  else if(p[0]==="lkd"&&lk){key="lkd";box.hidden=true;rd.hidden=true;lk.hidden=false;{const go=()=>window.__drLkd&&window.__drLkd(lk);if(window.__drLkd)go();else if(!window.__drLkdLoading){window.__drLkdLoading=1;const sc=document.createElement("script");sc.src="lkd.js?v=4";sc.onload=go;sc.onerror=()=>{window.__drLkdLoading=0;lk.textContent="এই পাতা লোড করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।"};document.head.appendChild(sc)}}window.scrollTo(0,0)}
   else if(p[0]==="diag"&&sy){key="diag";box.hidden=true;rd.hidden=true;sy.hidden=false;if(window.__drSymInit&&!window.__drSymDone){window.__drSymDone=1;window.__drSymInit()}window.__drSymF&&window.__drSymF(p[1]||"");window.scrollTo(0,0)}
   else if(p[0]==="quran"&&qn){key="quran";box.hidden=true;rd.hidden=true;qn.hidden=false;if(!qn.firstChild)qn.innerHTML='<div class="drq-grid"><a class="dr-nav" href="#mushaf"><i class="ar">١٥</i><span class="nv"><b>১৫ লাইনের কুরআন</b><small>হাফেজি মুসহাফ, পাতা উল্টে পড়ুন</small></span><u aria-hidden="true">›</u></a><a class="dr-nav" href="#read/arbn"><i class="ar">عب</i><span class="nv"><b>সম্পূর্ণ কুরআন</b><small>আরবি ও বাংলা অনুবাদসহ</small></span><u aria-hidden="true">›</u></a></div>';window.scrollTo(0,0)}
   else if(p[0]==="sys"&&sx){key="sys/"+(+p[1]||0);box.hidden=true;rd.hidden=true;sx.hidden=false;window.__drSysPage&&window.__drSysPage(p[1]||0);window.scrollTo(0,0)}

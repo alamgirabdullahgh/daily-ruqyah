@@ -2119,11 +2119,6 @@ function showEffectResult(){
   if(sub) sub.textContent = info.name + ' | ' + dateStr;
   var body = document.getElementById('effResultBody');
   var html = '';
-  /* ─── গুরুত্বপূর্ণ সতর্কতা ─── */
-  html += '<div style="background:#fff3e0;border:1.5px solid #ff9800;border-radius:10px;padding:10px 13px;margin-bottom:12px;">';
-  html += '<div style="font-size:11px;font-weight:700;color:#e65100;margin-bottom:5px;">&#x26A0;&#xFE0F; জরুরি জ্ঞাতব্য</div>';
-  html += '<div style="font-size:11px;color:#444;line-height:1.7;">• প্রতিক্রিয়া না হওয়া মানেই সমস্যা নেই — এমন নয়। শক্তিশালী জিন, অধিক গুনাহ বা ওষুধের প্রভাবে প্রতিক্রিয়া কম হতে পারে।<br>• প্রতিক্রিয়া হলেই নিশ্চিত নয় — কিছু প্রতিক্রিয়া মনস্তাত্ত্বিকও হতে পারে।<br>• <strong>চূড়ান্ত নিশ্চিতকরণের জন্য একজন অভিজ্ঞ রাকির সাথে সশরীরে সেশন করুন।</strong></div>';
-  html += '</div>';
   html += '<div style="background:#e8f5eb;border:1px solid #b2dbb9;border-radius:10px;padding:12px 14px;margin-bottom:12px;">';
   html += '<div style="font-size:12px;font-weight:700;color:#1a5c3a;text-transform:uppercase;margin-bottom:8px;">&#x1F4CA; ইফেক্ট স্কোর বিশ্লেষণ</div>';
   var fullMsg = '&#x1F3AF; *ইফেক্ট ডায়াগনোসিস রিপোর্ট*\n';
