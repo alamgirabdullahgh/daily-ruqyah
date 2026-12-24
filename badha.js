@@ -86,13 +86,13 @@
   var g=D[GH.k];return'<h2 class="bd-h">🔓 বাধা দূর করার রুকইয়াহ</h2><div class="bd-g">'+Object.keys(D).filter(function(k){return k!==GH.k}).map(function(k){var d=D[k];return'<div class="bd-cell"><a class="bd-bt" href="#badha/'+k+'"><i>'+d.icon+'</i><b>'+esc(short(d.t))+'</b></a>'+acts(k)+'</div>'}).join("")+(g?'<div class="bd-cell"><a class="bd-bt" href="#badha/'+GH.k+'"><i>'+g.icon+'</i><b>'+esc(g.t)+'</b></a><span class="bd-acts">'+BTN("au",GH.k,null,SVG.au,"অডিও")+'</span></div>':'')+'</div>';
  }
  function pageGH(){var g=D[GH.k];if(!g)return list();
-  return'<a class="bd-back" href="#badha">← বাধা দূর করার রুকইয়াহ</a><h2 class="bd-h"><i>'+g.icon+'</i> '+esc(g.t)+'</h2><div class="bd-top"><span class="bd-acts">'+BTN("au",GH.k,null,SVG.au,"সম্পূর্ণ অডিও")+'</span></div>'+
+  return'<h2 class="bd-h"><i>'+g.icon+'</i> '+esc(g.t)+'</h2><div class="bd-top"><span class="bd-acts">'+BTN("au",GH.k,null,SVG.au,"সম্পূর্ণ অডিও")+'</span></div>'+
    '<section class="bd-c"><h3>অডিওর ক্রম</h3>'+UL(g.lines||[])+'</section>';
  }
  function page(k){
   if(k===GH.k)return pageGH();
   var d=D[k];if(!d)return list();
-  var h='<a class="bd-back" href="#badha">← বাধা দূর করার রুকইয়াহ</a><h2 class="bd-h"><i>'+d.icon+'</i> '+esc(d.t)+'</h2><div class="bd-top">'+topActs(k)+'</div>'+rows(k);
+  var h='<h2 class="bd-h"><i>'+d.icon+'</i> '+esc(d.t)+'</h2><div class="bd-top">'+topActs(k)+'</div>'+rows(k);
   h+='<section class="bd-c"><h3>আলামত</h3>'+d.sym.map(function(s){return'<h4>'+esc(s.h)+'</h4>'+UL(s.l)}).join("")+'</section>';
   h+='<section class="bd-c bd-when"><b>'+esc(d.when)+'</b></section>';
   d.steps.forEach(function(s){
