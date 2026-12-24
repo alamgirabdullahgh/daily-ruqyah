@@ -930,6 +930,7 @@ const groupKeys=cat=>window.__drGroupItems(cat).then(items=>{const seen=new Set(
 let ORGP=null;window.__drOrgans=()=>ORGP||(ORGP=(async()=>{const out=[];for(const o of ORG){const t=TOPICS.find(x=>x.name===o[0]);if(!t)continue;const keys=await topicKeys(t);let base=null;/* অঙ্গের মূল (মৌলিক) আয়াত: অঙ্গের প্রধান (প্রথম) শব্দ-রুটে সরাসরি মেলা আয়াতগুলোর মধ্যে কুরআনের ক্রমে প্রথমটি; না মিললে অঙ্গের তালিকার প্রথম আয়াত */try{const k1=await topicKeys({terms:[o[2][0]]});base=k1[0]||null}catch(e){}out.push({name:o[0],keys,base:base||keys[0]||null})}return out})().catch(e=>{ORGP=null;throw e}));
 const homeKeys=(kind,cat)=>kind==="x"&&(GRPN[cat]||GRPC[cat])?groupKeys(cat):kind==="x"?Promise.resolve().then(()=>{const v=XKEYS.get(cat);return typeof v==="function"?v():(v||[])}):kind==="resp"?respKeys(cat):kind==="phys"?bodyKeys(DISEASE.file):kind==="ment"?bodyKeys(MENTAL.file):treatKeys(cat);
 const homeTitle=(kind,cat)=>{const c=String(cat==null?"":cat),all=c==="সব"?"বদনজর জাদু জিন":c;
+ if(kind==="x"&&GRPC[c])return c.replace("শারীরিক ও মানসিক ","")+" চিকিৎসা";
  if(kind==="x"){if(/^বাধা\|/.test(c))return c.slice(5).replace(/ · সম্পূর্ণ আমল$/,"").replace(/ · /g," ");if(/^(শারীরিক রোগ|মানসিক সমস্যা)\|/.test(c))return c.split("|").slice(1).join(" ");return c.replace("|"," ")}
  if(kind==="sym")return"সিমটম ডায়াগনোসিস "+all;
  if(kind==="resp")return"প্রতিক্রিয়া ভিত্তিক রোগ নির্ণয় "+all;

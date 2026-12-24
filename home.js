@@ -34,9 +34,9 @@
   var DL=[["শারীরিক",[["অঙ্গভিত্তিক","physical@organ","শারীরিক অঙ্গভিত্তিক"],["রোগভিত্তিক","physical@disease","শারীরিক রোগভিত্তিক"]],["physical","phys"]],["মানসিক",[["অঙ্গভিত্তিক","mentalmain@organ","মানসিক অঙ্গভিত্তিক"],["রোগভিত্তিক","mentalmain@disease","মানসিক রোগভিত্তিক"]],["mentalmain","ment"]]];
   var dli0=function(label,list,kind,cat,live,cls){var c=esc(cat),l=esc(label),al=esc(cat==="দৈনন্দিন"?label:cat);return '<li class="drq-ai'+(cls?' '+cls:'')+'"><div class="drq-air"><a href="#search" data-list="'+list+'">'+l+'</a><span class="drq-bt"><button type="button" class="drq-pd" data-au="'+kind+'" data-c="'+c+'" aria-label="'+al+' — PDF"><span class="drq-bi">📄</span><span class="drq-bl"> PDF</span></button><button type="button" class="drq-au'+(live?' drq-lv':'')+'" data-au="'+kind+'" data-c="'+c+'" aria-label="'+al+' — অডিও">🔊<span class="drq-bl"> অডিও</span></button></span></div><div class="drq-aup" data-k="pdf" hidden></div>'+(live?'':'<div class="drq-aup" data-k="au" hidden></div>')+'</li>'};
   var dli=function(label,list,kind,cat,live,cls){var h=dli0(label,list,kind,cat,live,cls);return h}; /* রোগভিত্তিক বাটনে অডিও আগে, PDF পরে */
-  var dailyCard=function(title){var r='<section class="drq-card drq-tabcard drq-daily"><h3 class="drq-tabs drq-dtabs" role="tablist">'+DL.map(function(d,i){return '<button type="button" role="tab" class="drq-tab'+(i?'':' on')+'" data-t="'+i+'" aria-selected="'+(i?'false':'true')+'">'+esc(d[0])+'</button>'}).join('')+'<button type="button" role="tab" class="drq-tab drq-tab-all" data-t="2" aria-selected="false" aria-label="দুইটি একসাথে"><span>২টি একসাথে</span></button></h3>';
-   DL.forEach(function(d,i){r+='<ul class="drq-opts drq-two" data-pane="'+i+'"'+(i?' hidden':'')+'>'+dli(d[1][0][0],d[1][0][1],'x',d[1][0][2],true)+dli(d[1][1][0],d[1][1][1],'x',d[1][1][2],true)+'</ul>'});
-   r+='<ul class="drq-opts drq-two" data-pane="2" hidden>'+dli('অঙ্গভিত্তিক','both@organ','x','শারীরিক ও মানসিক অঙ্গভিত্তিক',true)+dli('রোগভিত্তিক','both@disease','x','শারীরিক ও মানসিক রোগভিত্তিক',true)+'</ul>';return r+'<div class="drq-live" hidden></div></section>'};
+  /* শুধু দুই বোতাম: শারীরিক ও মানসিক দুটোই একসাথে (উপরের ট্যাব নেই) */
+  var dailyCard=function(){var bt=function(n,l){return dli(n+' চিকিৎসা',l,'x','শারীরিক ও মানসিক '+n,true).replace('>'+n+' চিকিৎসা</a>','><span>'+n+'<br>চিকিৎসা</span></a>')};
+   return '<section class="drq-card drq-tabcard drq-daily"><ul class="drq-opts drq-two">'+bt('অঙ্গভিত্তিক','both@organ')+bt('রোগভিত্তিক','both@disease')+'</ul><div class="drq-live" hidden></div></section>'};
   /* ===== লাইভ অডিও: অঙ্গভিত্তিক/রোগভিত্তিক বাটনে চাপলে এই কার্ডেই বাজে; নিচে নামের তালিকা, যে অঙ্গ/রোগের আয়াত চলছে সেটি জ্বলে ===== */
   var AUH='🔊<span class="drq-bl"> অডিও</span>',LV=null;
   var bn=function(n){return String(n).replace(/\d/g,function(d){return "০১২৩৪৫৬৭৮৯"[d]})};
@@ -76,7 +76,7 @@
    upd()};
   G.forEach(function(g,gi){
    if(gi>=TS&&gi<=TE)return; /* বদনজর·জাদু·জিন ট্যাব-কার্ড আপাতত বাদ (archive/middle-card ব্রাঞ্চে আছে) */
-   if(gi===0){h+=dailyCard(g[0]);return}
+   if(gi===0){h+=dailyCard();return}
    h+='<section class="drq-card"><h3>'+esc(g[0])+'</h3>'+ulOf(g,'',gi===0?'drq-two':'',gi===0?'দৈনন্দিন':'')+'</section>';
   });
   H.innerHTML=h+'</div>';
