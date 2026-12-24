@@ -1358,3 +1358,7 @@ body:not(.dr-cust) .dg-ci{display:none!important}
 .rs-va .rs-ic.rs-ic{min-width:32px;padding:0 5px}
 .rs-va .rs-num-s{width:34px;min-width:0;padding-left:2px;padding-right:2px}
 .rs-va label{gap:3px!important}
+.rs-va .ed-btn:not(.rs-ic){margin:0;height:34px;padding:0 10px;font-size:12px;white-space:nowrap}
+/* লেখাসহ বোতামও দুই সারিতে ধরবে */
+.rs-va1:has(.rs-ic){gap:3px;padding-left:4px;padding-right:4px}
+.rs-va1 .ed-btn.ed-btn:not(.rs-ic),.rs-va1 .rs-wb.dg-ci:not(.rs-ic){padding:0 7px;font-size:11.5px;height:34px}
