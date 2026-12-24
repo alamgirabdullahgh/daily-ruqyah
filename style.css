@@ -1348,3 +1348,13 @@ body.is-home .drq-support.drq-hero::before,.drq-support.drq-hero::before{content
 .dr-ay.wordm .rs-wm{font-size:14px;max-width:none}
 .dr-ay.wordm .rs-we{font-size:12.5px;max-width:none}
 .rs-wc.hl .rs-we,.rs-wc.hl .rs-wp{color:#fff}
+
+/* আইকন-বোতাম: লেখার বদলে ছোট আইকন */
+.rs-wb.rs-ic,.ed-btn.rs-ic{flex:0 0 auto;min-width:36px;height:34px;margin:0;padding:0 8px;font-size:15px;line-height:1}
+body:not(.dr-cust) .dg-ci{display:none!important}
+/* কার্ডের সব আইকন এক সারিতে */
+.rs-va:has(.rs-ic){gap:4px}
+.rs-va:has(.rs-ic) .rs-wb:not(.rs-ic){padding-left:9px;padding-right:9px}
+.rs-va .rs-ic.rs-ic{min-width:32px;padding:0 5px}
+.rs-va .rs-num-s{width:34px;min-width:0;padding-left:2px;padding-right:2px}
+.rs-va label{gap:3px!important}
