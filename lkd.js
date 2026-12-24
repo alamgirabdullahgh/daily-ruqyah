@@ -1,8 +1,8 @@
 /* লক্ষণ ভিত্তিক ডায়াগনোসিস (আলামত বেছে পূর্ণ ডায়াগনোসিস) — diagnosis_only ফাইল থেকে, অ্যাপের #lkd পাতায় সরাসরি বসানো; স্টাইল #drLkd-এর ভেতরে সীমাবদ্ধ, স্ক্রিপ্ট আলাদা ফাংশনে (অ্যাপের নামের সাথে সংঘাত নেই) */
 window.__drLkd=function(host){if(!host||host.getAttribute("data-ok"))return;
 if(!document.getElementById("lkdFA")){var l=document.createElement("link");l.id="lkdFA";l.rel="stylesheet";l.href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css";document.head.appendChild(l)}
-if(!document.getElementById("lkdCss")){var s=document.createElement("style");s.id="lkdCss";s.textContent="\n#drLkd *{box-sizing:border-box;margin:0;padding:0;}\n#drLkd,#drLkd{background:transparent!important;font-family:Arial,sans-serif;overflow-x:hidden;}\n\n\n#drLkd #app{margin:0 auto;width:100%;max-width:500px;background:transparent;padding:8px 8px 24px;}\n\n/* ===== SITE HEADER ===== */\n#drLkd .site-header{background:#12372d;border-bottom:1px solid rgba(231,200,115,0.15);max-width:500px;margin:0 auto;}\n#drLkd .site-header-top{background:#12372d;padding:12px 0;position:sticky;top:0;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,0.4);}\n#drLkd .site-header-container{width:95%;max-width:500px;margin:0 auto;display:flex;align-items:center;}\n#drLkd .site-logo-block{display:flex;align-items:center;gap:12px;width:100%;}\n#drLkd .site-logo-block img{width:48px;height:48px;border-radius:50%;border:2px solid #e7c873;object-fit:cover;flex-shrink:0;}\n#drLkd .site-logo-block h1{font-size:20px;font-weight:700;color:#e7c873;margin:0;letter-spacing:0.5px;white-space:nowrap;flex:1;font-family:Arial,sans-serif;}\n#drLkd .site-header-img{width:100%;max-height:180px;object-fit:cover;display:block;}\n\n/* ===== DIAGNOSIS PANEL ===== */\n#drLkd .diag-panel-card{background:#fff;border-radius:12px;width:100%;max-width:500px;margin:0 auto;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,0.4);}\n#drLkd .diag-panel-header{background:#1a5c3a;color:#fff;padding:16px 16px 12px;}\n#drLkd .diag-panel-title{font-size:16px;font-weight:700;}\n#drLkd .diag-panel-sub{font-size:11px;opacity:0.85;margin-top:3px;}\n\n/* ===== FORM FIELDS ===== */\n#drLkd .fg{display:flex;flex-direction:column;gap:2px;}\n#drLkd .fg label{font-size:9px;font-weight:700;color:#777;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}\n#drLkd .fg input,#drLkd .fg select,#drLkd .fg textarea{padding:5px 7px;border:1px solid #ddd;border-radius:6px;font-size:13px;color:#222;background:#fff;outline:none;font-family:Arial,sans-serif;width:100%;}\n#drLkd .fg input:focus,#drLkd .fg select:focus{border-color:#1a5c3a;}\n\n/* ===== POPUP OVERLAY ===== */\n#drLkd .popup-overlay{display:none;position:fixed;top:0;left:0;right:0;margin:0 auto;width:100%;max-width:500px;height:100%;background:rgba(0,0,0,0.7);z-index:999999;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:16px 12px 40px;}\n#drLkd .popup-overlay.open{display:block;}\n#drLkd .popup-card{background:#fff;border-radius:14px;width:100%;max-width:500px;margin:0 auto;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.5);}\n#drLkd .popup-header{background:#1a5c3a;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;}\n#drLkd .popup-header-title{font-size:15px;font-weight:700;line-height:1.3;}\n#drLkd .popup-header-sub{font-size:11px;opacity:0.85;margin-top:3px;}\n#drLkd .popup-close{background:rgba(255,255,255,0.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}\n#drLkd .popup-body{padding:12px 14px;}\n#drLkd .popup-count{font-size:12px;color:#1a5c3a;font-weight:700;background:#e8f5eb;border-radius:6px;padding:6px 10px;margin-bottom:10px;text-align:center;}\n\n/* ===== CHECKBOX ITEMS ===== */\n#drLkd .chk-item{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:8px;margin-bottom:6px;cursor:pointer;border:1.5px solid #e8f0e9;transition:all 0.15s;-webkit-tap-highlight-color:transparent;}\n#drLkd .chk-item:active{background:#f0faf2;}\n#drLkd .chk-item.checked{background:#e8f5eb;border-color:#1a5c3a;}\n#drLkd .chk-box{width:22px;height:22px;min-width:22px;border:2px solid #bbb;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;background:#fff;transition:all 0.15s;margin-top:1px;}\n#drLkd .chk-item.checked .chk-box{background:#1a5c3a;border-color:#1a5c3a;}\n#drLkd .chk-num{font-size:11px;font-weight:700;color:#888;min-width:20px;margin-top:3px;}\n#drLkd .chk-item.checked .chk-num{color:#1a5c3a;}\n#drLkd .chk-text{font-size:13px;color:#333;line-height:1.5;}\n#drLkd .chk-item.checked .chk-text{color:#1a5c3a;font-weight:600;}\n\n/* ===== POPUP FOOTER ===== */\n#drLkd .popup-footer{padding:10px 14px 16px;border-top:1px solid #e8f0e9;}\n#drLkd .popup-submit{width:100%;padding:13px;background:#e7c873;color:#000;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:Arial,sans-serif;}\n#drLkd .popup-submit:active{opacity:0.85;}\n#drLkd .popup-clear{width:100%;padding:9px;background:none;color:#e53935;border:1px solid #e53935;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;margin-top:8px;font-family:Arial,sans-serif;}\n#drLkd .popup-clear:active{opacity:0.7;}\n\n/* ===== RESULT POPUP ===== */\n#drLkd .result-overlay{display:none;position:fixed;top:0;left:0;right:0;margin:0 auto;width:100%;max-width:500px;height:100%;background:rgba(0,0,0,0.75);z-index:9999999;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:16px 12px 40px;}\n#drLkd .result-overlay.open{display:block;}\n#drLkd .result-card{background:#fff;border-radius:14px;width:100%;max-width:500px;margin:0 auto;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.5);}\n#drLkd .result-header{padding:16px;display:flex;align-items:center;justify-content:space-between;}\n#drLkd .result-header-title{font-size:16px;font-weight:800;color:#fff;line-height:1.3;}\n#drLkd .result-header-sub{font-size:11px;color:rgba(255,255,255,0.85);margin-top:3px;}\n#drLkd .result-body{padding:14px;}\n#drLkd .result-section{background:#f8fdf9;border:1px solid #d0e8d8;border-radius:10px;padding:12px;margin-bottom:10px;}\n#drLkd .result-section-title{font-size:12px;font-weight:700;color:#1a5c3a;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;}\n#drLkd .result-prob-row{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:#fff;border-radius:7px;margin-bottom:6px;border:1px solid #e0ede3;}\n#drLkd .result-prob-row:last-child{margin-bottom:0;}\n#drLkd .result-prob-name{font-size:14px;font-weight:700;color:#222;}\n#drLkd .result-prob-badge{font-size:12px;font-weight:700;color:#fff;background:#1a5c3a;border-radius:20px;padding:3px 10px;}\n#drLkd .result-prob-badge.low{background:#e7c873;color:#000;}\n#drLkd .result-next-btn{width:100%;padding:12px;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:Arial,sans-serif;margin-bottom:8px;color:#fff;}\n#drLkd .result-next-btn:active{opacity:0.85;}\n#drLkd .result-appt-box{background:#e8f5eb;border:1px solid #b2dbb9;border-radius:10px;padding:12px;margin-bottom:10px;}\n#drLkd .result-appt-title{font-size:14px;font-weight:700;color:#1a5c3a;margin-bottom:6px;}\n#drLkd .result-appt-text{font-size:13px;color:#333;line-height:1.6;}\n#drLkd .result-wa-btn{width:100%;padding:13px;background:#25D366;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:Arial,sans-serif;}\n#drLkd .result-wa-btn:active{opacity:0.85;}\n#drLkd .result-close-btn{width:100%;padding:9px;background:none;color:#888;border:1px solid #ddd;border-radius:9px;font-size:13px;cursor:pointer;margin-top:8px;font-family:Arial,sans-serif;}\n\n/* ===== EFFECT DIAGNOSIS OVERLAY ===== */\n#drLkd .effect-overlay{display:none;position:fixed;top:0;left:0;right:0;margin:0 auto;width:100%;max-width:500px;height:100%;background:rgba(0,0,0,0.82);z-index:99999999;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:16px 12px 40px;}\n#drLkd .effect-overlay.open{display:block;}\n#drLkd .effect-card{background:#fff;border-radius:14px;width:100%;max-width:500px;margin:0 auto;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.6);}\n#drLkd .effect-header{padding:14px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}\n#drLkd .effect-header-icon{font-size:28px;line-height:1;flex-shrink:0;}\n#drLkd .effect-header-text{flex:1;}\n#drLkd .effect-header-title{font-size:15px;font-weight:800;color:#fff;line-height:1.3;}\n#drLkd .effect-header-sub{font-size:11px;color:rgba(255,255,255,0.82);margin-top:3px;}\n#drLkd .effect-step-bar{display:flex;gap:4px;padding:0 14px 12px;background:inherit;}\n#drLkd .effect-step-dot{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,0.25);transition:background 0.3s;}\n#drLkd .effect-step-dot.active{background:#e7c873;}\n#drLkd .effect-step-dot.done{background:rgba(255,255,255,0.6);}\n#drLkd .effect-body{padding:14px;}\n#drLkd .effect-ayat-box{background:#f0faf2;border:1.5px solid #1a5c3a;border-radius:10px;padding:12px 14px;margin-bottom:12px;}\n#drLkd .effect-ayat-title{font-size:11px;font-weight:700;color:#1a5c3a;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}\n#drLkd .effect-ayat-arabic{font-size:18px;color:#1a3a5c;line-height:2;text-align:right;direction:rtl;margin-bottom:6px;font-weight:600;}\n#drLkd .effect-ayat-bangla{font-size:12px;color:#555;line-height:1.7;margin-bottom:4px;}\n#drLkd .effect-ayat-ref{font-size:10px;color:#1a5c3a;font-weight:700;}\n#drLkd .effect-count-box{background:#fff3e0;border:1px solid #ffcc80;border-radius:8px;padding:8px 12px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}\n#drLkd .effect-count-icon{font-size:20px;}\n#drLkd .effect-count-text{font-size:13px;color:#e65100;font-weight:700;}\n#drLkd .effect-count-sub{font-size:11px;color:#bf360c;margin-top:1px;}\n#drLkd .effect-inst{font-size:12px;color:#333;background:#f8f8f8;border-radius:8px;padding:10px 12px;margin-bottom:12px;line-height:1.7;border-left:3px solid #1a5c3a;}\n#drLkd .effect-q{font-size:13px;font-weight:700;color:#1a3a5c;margin-bottom:10px;line-height:1.5;}\n#drLkd .effect-opt{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:8px;margin-bottom:7px;cursor:pointer;border:1.5px solid #e0e0e0;transition:all 0.15s;-webkit-tap-highlight-color:transparent;background:#fff;}\n#drLkd .effect-opt:active{opacity:0.8;}\n#drLkd .effect-opt.sel{background:#e8f5eb;border-color:#1a5c3a;}\n#drLkd .effect-opt.sel-neg{background:#fdecea;border-color:#c0392b;}\n#drLkd .effect-opt-dot{width:20px;height:20px;min-width:20px;border:2px solid #bbb;border-radius:50%;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;transition:all 0.15s;}\n#drLkd .effect-opt.sel .effect-opt-dot{background:#1a5c3a;border-color:#1a5c3a;}\n#drLkd .effect-opt.sel-neg .effect-opt-dot{background:#c0392b;border-color:#c0392b;}\n#drLkd .effect-opt-label{font-size:13px;color:#333;line-height:1.5;flex:1;}\n#drLkd .effect-opt.sel .effect-opt-label{color:#1a5c3a;font-weight:600;}\n#drLkd .effect-opt.sel-neg .effect-opt-label{color:#c0392b;font-weight:600;}\n#drLkd .effect-opt-badge{font-size:9px;font-weight:700;color:#fff;border-radius:3px;padding:1px 5px;margin-left:5px;flex-shrink:0;vertical-align:middle;}\n#drLkd .effect-footer{padding:10px 14px 16px;border-top:1px solid #eee;}\n#drLkd .effect-next-btn{width:100%;padding:13px;background:#1a5c3a;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:Arial,sans-serif;}\n#drLkd .effect-next-btn:active{opacity:0.85;}\n#drLkd .effect-skip-btn{width:100%;padding:9px;background:none;color:#888;border:1px solid #ddd;border-radius:9px;font-size:12px;cursor:pointer;margin-top:7px;font-family:Arial,sans-serif;}\n\n/* ===== EFFECT RESULT ===== */\n#drLkd .eff-result-overlay{display:none;position:fixed;top:0;left:0;right:0;margin:0 auto;width:100%;max-width:500px;height:100%;background:rgba(0,0,0,0.85);z-index:999999999;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:16px 12px 40px;}\n#drLkd .eff-result-overlay.open{display:block;}\n#drLkd .eff-result-card{background:#fff;border-radius:14px;width:100%;max-width:500px;margin:0 auto;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.6);}\n#drLkd .eff-gauge-wrap{padding:16px 14px 8px;text-align:center;}\n#drLkd .eff-gauge-title{font-size:12px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;}\n#drLkd .eff-gauge-ring{width:120px;height:120px;margin:0 auto 10px;position:relative;}\n#drLkd .eff-gauge-ring svg{width:120px;height:120px;}\n#drLkd .eff-gauge-pct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:26px;font-weight:800;color:#1a5c3a;}\n#drLkd .eff-gauge-label{font-size:14px;font-weight:700;margin-bottom:4px;}\n#drLkd .eff-gauge-sub{font-size:12px;color:#666;line-height:1.5;}\n#drLkd .eff-detail-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:7px;margin-bottom:5px;border:1px solid #e8e8e8;}\n#drLkd .eff-detail-name{font-size:13px;color:#333;font-weight:600;}\n#drLkd .eff-detail-badge{font-size:11px;font-weight:700;color:#fff;border-radius:12px;padding:3px 10px;}\n\n#drLkd.rs-box{background:transparent!important;border:0!important;box-shadow:none!important;padding:0 0 24px!important;border-radius:0!important}\n";document.head.appendChild(s)}
-host.innerHTML="<div id='app'>\n\n  \n\n  <!-- ===== DIAGNOSIS PANEL ===== -->\n  <div style='padding-top:14px;'>\n    <div class='diag-panel-card'>\n      <div class='diag-panel-header'>\n        <div style='display:flex;align-items:center;gap:10px;'>\n          \n          <div>\n            <div class='diag-panel-title'>&#128297; সিমটম ডায়াগনোসিস</div>\n            <div class='diag-panel-sub'>সমস্যার ধরন অনুযায়ী ডায়াগনোসিস করুন</div>\n          </div>\n        </div>\n      </div>\n\n      <!-- STEP 1: রোগীর তথ্য ফর্ম -->\n      <div id='diagInfoForm' style='padding:14px;'>\n        <div style='font-size:12px;font-weight:700;color:#1a5c3a;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;'>&#x1F464; রোগীর তথ্য পূরণ করুন</div>\n\n        <!-- Step 1: কার জন্য + বয়স গ্রুপ -->\n        <div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;'>\n          <div style='display:flex;flex-direction:column;gap:3px;'>\n            <label style='font-size:10px;font-weight:700;color:#777;text-transform:uppercase;'>কার জন্য?</label>\n            <select id='diagFor' onchange='onDiagForChange()' style='padding:8px 10px;border:1.5px solid #d0e8d8;border-radius:7px;font-size:13px;outline:none;font-family:Arial,sans-serif;appearance:none;-webkit-appearance:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M0 0l5 6 5-6z%27 fill=%27%231a5c3a%27/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px;'>\n              <option value=''>-- সিলেক্ট --</option>\n              <option value='self'>নিজের জন্য</option>\n              <option value='other'>অন্যের জন্য</option>\n            </select>\n          </div>\n          <div style='display:flex;flex-direction:column;gap:3px;'>\n            <label style='font-size:10px;font-weight:700;color:#777;text-transform:uppercase;'>বয়স গ্রুপ</label>\n            <select id='diagAgeSelect' onchange='onDiagAgeSelectChange()' style='padding:8px 10px;border:1.5px solid #d0e8d8;border-radius:7px;font-size:13px;outline:none;font-family:Arial,sans-serif;appearance:none;-webkit-appearance:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M0 0l5 6 5-6z%27 fill=%27%231a5c3a%27/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px;'>\n              <option value=''>-- সিলেক্ট --</option>\n              <option value='infant'>&#x1F37C; ০ – ২ বছর</option>\n              <option value='child'>&#x1F9D2; ২ – ১২ বছর</option>\n              <option value='adult'>&#x1F9D1; ১২+ বছর</option>\n            </select>\n          </div>\n        </div>\n\n        <!-- নাম -->\n        <div style='display:flex;flex-direction:column;gap:3px;margin-bottom:10px;'>\n          <label style='font-size:10px;font-weight:700;color:#777;text-transform:uppercase;'>নাম (Name) *</label>\n          <input id='diagName' type='text' placeholder='পূর্ণ নাম লিখুন' style='padding:8px 10px;border:1.5px solid #d0e8d8;border-radius:7px;font-size:13px;outline:none;font-family:Arial,sans-serif;'/>\n        </div>\n\n        <!-- WhatsApp নম্বর -->\n        <div style='display:flex;flex-direction:column;gap:3px;margin-bottom:10px;'>\n          <label style='font-size:10px;font-weight:700;color:#777;text-transform:uppercase;'>WhatsApp নম্বর *</label>\n          <input id='diagPhone' type='tel' placeholder='01XXXXXXXXX' style='padding:8px 10px;border:1.5px solid #d0e8d8;border-radius:7px;font-size:13px;outline:none;font-family:Arial,sans-serif;'/>\n        </div>\n\n        <!-- Hidden state fields -->\n        <input type='hidden' id='diagAge' value=''/>\n        <input type='hidden' id='diagPersonType' value=''/>\n        <input type='hidden' id='diagChildAge' value=''/>\n        <input type='hidden' id='diagOtherAge' value=''/>\n\n        <!-- Hidden fields used by sendDiagnosis/PDF (compatibility) -->\n        <input type='hidden' id='cName' value=''/>\n        <input type='hidden' id='cPhone' value=''/>\n        <input type='hidden' id='cAge' value=''/>\n        <input type='hidden' id='cGender' value=''/>\n        <input type='hidden' id='issueDate' value=''/>\n        <input type='hidden' id='bizName' value=''/>\n        <input type='hidden' id='centerPhone' value=''/>\n        <input type='hidden' id='apptBizWA' value=''/>\n        <input type='hidden' id='logoImg' value=''/>\n\n        <!-- শুরু করুন বাটন -->\n        <button onclick='startDiagnosis()' style='width:100%;padding:13px;background:#1a5c3a;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:Arial,sans-serif;' type='button'>\n          <i class='fas fa-stethoscope'></i>\n          ডায়াগনোসিস শুরু করুন\n        </button>\n      </div>\n    </div>\n  </div>\n\n</div><!-- #app -->\n\n<!-- ===== RESULT OVERLAY ===== -->\n<div class='result-overlay' id='resultOverlay'>\n <div class='result-card'>\n  <div class='result-header' id='resultHeader' style='background:#1a5c3a;'>\n   <div>\n    <div class='result-header-title' id='resultTitle'>ডায়াগনোসিস ফলাফল</div>\n    <div class='result-header-sub' id='resultSub'></div>\n   </div>\n   <button onclick='closeResult()' style='background:rgba(255,255,255,0.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;' type='button'>&#x2715;</button>\n  </div>\n  <div class='result-body' id='resultBody'></div>\n </div>\n</div>\n\n<!-- ===== DIAGNOSIS POPUP ===== -->\n<div class='popup-overlay' id='diagPopup'>\n <div class='popup-card'>\n  <div class='popup-header' id='popupHeader'>\n   <div>\n    <div class='popup-header-title' id='popupTitle'></div>\n    <div class='popup-header-sub' id='popupStepInfo'>আপনার যে সমস্যাগুলো আছে সেগুলো মার্ক করুন</div>\n   </div>\n   <button class='popup-close' onclick='closeDiagnosis()' type='button'>&#x2715;</button>\n  </div>\n  <div class='popup-body' id='popupBody'>\n   <div class='popup-count' id='diagCount'>&#x2714; ০টি সমস্যা নির্বাচিত</div>\n   <div id='chkList'></div>\n  </div>\n  <div class='popup-footer'>\n   <button class='popup-submit' id='popupNextBtn' onclick='sendDiagnosis()' type='button'>\n    <i class='fas fa-arrow-right'></i>\n    পরবর্তী ধাপ\n   </button>\n   <button class='popup-clear' onclick='clearAll()' type='button'>সব মার্ক বাদ দাও</button>\n  </div>\n </div>\n</div>\n\n<!-- ===== EFFECT DIAGNOSIS OVERLAY ===== -->\n<div class='effect-overlay' id='effectOverlay'>\n <div class='effect-card'>\n  <div class='effect-header' id='effectHeader' style='background:#1a3a5c;'>\n   <div class='effect-header-icon' id='effectHeaderIcon'>&#x1F4D6;</div>\n   <div class='effect-header-text'>\n    <div class='effect-header-title' id='effectHeaderTitle'>ইফেক্ট ডায়াগনোসিস</div>\n    <div class='effect-header-sub' id='effectHeaderSub'>আয়াত পড়ুন এবং ইফেক্ট নির্বাচন করুন</div>\n   </div>\n   <button onclick='closeEffectDiag()' style='background:rgba(255,255,255,0.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;' type='button'>&#x2715;</button>\n  </div>\n  <div class='effect-step-bar' id='effectStepBar' style='background:#1a3a5c;'></div>\n  <div class='effect-body' id='effectBody'></div>\n  <div class='effect-footer'>\n   <button class='effect-next-btn' id='effectNextBtn' onclick='effectNext()' type='button'>\n    <i class='fas fa-arrow-right'></i> পরবর্তী\n   </button>\n   <button class='effect-skip-btn' onclick='effectSkip()' type='button'>এই ধাপ এড়িয়ে যাও</button>\n  </div>\n </div>\n</div>\n\n<!-- ===== EFFECT RESULT OVERLAY ===== -->\n<div class='eff-result-overlay' id='effResultOverlay'>\n <div class='eff-result-card'>\n  <div id='effResultHeader' style='background:#1a5c3a;padding:16px;display:flex;align-items:center;justify-content:space-between;'>\n   <div>\n    <div style='font-size:16px;font-weight:800;color:#fff;'>&#x1F3AF; ইফেক্ট ডায়াগনোসিস ফলাফল</div>\n    <div style='font-size:11px;color:rgba(255,255,255,0.82);margin-top:3px;' id='effResultSub'></div>\n   </div>\n   <button onclick='closeEffResult()' style='background:rgba(255,255,255,0.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;' type='button'>&#x2715;</button>\n  </div>\n  <div style='padding:14px;' id='effResultBody'></div>\n </div>\n</div>\n\n<div style='text-align:center;padding:18px 0 24px;font-size:12px;color:var(--text-muted);letter-spacing:0.3px;'>\n  Powered by <strong style='color:var(--primary);'>Raqi Alamgir Abdullah</strong>\n</div>\n\n";host.setAttribute("data-ok","1");
+if(!document.getElementById("lkdCss")){var s=document.createElement("style");s.id="lkdCss";s.textContent="\n#drLkd *{box-sizing:border-box;margin:0;padding:0;}\n#drLkd,#drLkd{background:transparent!important;font-family:Arial,sans-serif;overflow-x:hidden;}\n\n\n#drLkd #app{margin:0 auto;width:100%;max-width:500px;background:transparent;padding:8px 8px 24px;}\n\n/* ===== SITE HEADER ===== */\n#drLkd .site-header{background:#12372d;border-bottom:1px solid rgba(231,200,115,0.15);max-width:500px;margin:0 auto;}\n#drLkd .site-header-top{background:#12372d;padding:12px 0;position:sticky;top:0;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,0.4);}\n#drLkd .site-header-container{width:95%;max-width:500px;margin:0 auto;display:flex;align-items:center;}\n#drLkd .site-logo-block{display:flex;align-items:center;gap:12px;width:100%;}\n#drLkd .site-logo-block img{width:48px;height:48px;border-radius:50%;border:2px solid #e7c873;object-fit:cover;flex-shrink:0;}\n#drLkd .site-logo-block h1{font-size:20px;font-weight:700;color:#e7c873;margin:0;letter-spacing:0.5px;white-space:nowrap;flex:1;font-family:Arial,sans-serif;}\n#drLkd .site-header-img{width:100%;max-height:180px;object-fit:cover;display:block;}\n\n/* ===== DIAGNOSIS PANEL ===== */\n#drLkd .diag-panel-card{background:#fff;border-radius:12px;width:100%;max-width:500px;margin:0 auto;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,0.4);}\n#drLkd .diag-panel-header{background:#1a5c3a;color:#fff;padding:16px 16px 12px;}\n#drLkd .diag-panel-title{font-size:16px;font-weight:700;}\n#drLkd .diag-panel-sub{font-size:11px;opacity:0.85;margin-top:3px;}\n\n/* ===== FORM FIELDS ===== */\n#drLkd .fg{display:flex;flex-direction:column;gap:2px;}\n#drLkd .fg label{font-size:9px;font-weight:700;color:#777;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}\n#drLkd .fg input,#drLkd .fg select,#drLkd .fg textarea{padding:5px 7px;border:1px solid #ddd;border-radius:6px;font-size:13px;color:#222;background:#fff;outline:none;font-family:Arial,sans-serif;width:100%;}\n#drLkd .fg input:focus,#drLkd .fg select:focus{border-color:#1a5c3a;}\n\n/* ===== POPUP OVERLAY ===== */\n#drLkd .popup-overlay{display:none;position:fixed;top:0;left:0;right:0;margin:0 auto;width:100%;max-width:500px;height:100%;background:rgba(0,0,0,0.7);z-index:999999;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:16px 12px 40px;}\n#drLkd .popup-overlay.open{display:block;}\n#drLkd .popup-card{background:#fff;border-radius:14px;width:100%;max-width:500px;margin:0 auto;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.5);}\n#drLkd .popup-header{background:#1a5c3a;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;}\n#drLkd .popup-header-title{font-size:15px;font-weight:700;line-height:1.3;}\n#drLkd .popup-header-sub{font-size:11px;opacity:0.85;margin-top:3px;}\n#drLkd .popup-close{background:rgba(255,255,255,0.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}\n#drLkd .popup-body{padding:12px 14px;}\n#drLkd .popup-count{font-size:12px;color:#1a5c3a;font-weight:700;background:#e8f5eb;border-radius:6px;padding:6px 10px;margin-bottom:10px;text-align:center;}\n\n/* ===== CHECKBOX ITEMS ===== */\n#drLkd .chk-item{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:8px;margin-bottom:6px;cursor:pointer;border:1.5px solid #e8f0e9;transition:all 0.15s;-webkit-tap-highlight-color:transparent;}\n#drLkd .q-item{padding:10px;border-radius:8px;margin-bottom:8px;border:1.5px solid #e8f0e9;transition:filter .25s,opacity .25s;}\n#drLkd .q-item.current{border-color:#1a5c3a;background:#f6fcf8;}\n#drLkd .q-item.locked{filter:blur(4px);opacity:.55;pointer-events:none;user-select:none;}\n#drLkd .q-head{display:flex;gap:8px;align-items:flex-start;}\n#drLkd .q-opts{display:flex;gap:8px;margin-top:9px;}\n#drLkd .q-btn{flex:1;padding:8px 4px;border:1.5px solid #1a5c3a;border-radius:8px;background:#fff;color:#1a5c3a;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;}\n#drLkd .q-btn.on{background:#1a5c3a;color:#fff;}\n#drLkd .chk-item:active{background:#f0faf2;}\n#drLkd .chk-item.checked{background:#e8f5eb;border-color:#1a5c3a;}\n#drLkd .chk-box{width:22px;height:22px;min-width:22px;border:2px solid #bbb;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;background:#fff;transition:all 0.15s;margin-top:1px;}\n#drLkd .chk-item.checked .chk-box{background:#1a5c3a;border-color:#1a5c3a;}\n#drLkd .chk-num{font-size:11px;font-weight:700;color:#888;min-width:20px;margin-top:3px;}\n#drLkd .chk-item.checked .chk-num{color:#1a5c3a;}\n#drLkd .chk-text{font-size:13px;color:#333;line-height:1.5;}\n#drLkd .chk-item.checked .chk-text{color:#1a5c3a;font-weight:600;}\n\n/* ===== POPUP FOOTER ===== */\n#drLkd .popup-footer{padding:10px 14px 16px;border-top:1px solid #e8f0e9;}\n#drLkd .popup-submit{width:100%;padding:13px;background:#e7c873;color:#000;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:Arial,sans-serif;}\n#drLkd .popup-submit:active{opacity:0.85;}\n#drLkd .popup-clear{width:100%;padding:9px;background:none;color:#e53935;border:1px solid #e53935;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;margin-top:8px;font-family:Arial,sans-serif;}\n#drLkd .popup-clear:active{opacity:0.7;}\n\n/* ===== RESULT POPUP ===== */\n#drLkd .result-overlay{display:none;position:fixed;top:0;left:0;right:0;margin:0 auto;width:100%;max-width:500px;height:100%;background:rgba(0,0,0,0.75);z-index:9999999;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:16px 12px 40px;}\n#drLkd .result-overlay.open{display:block;}\n#drLkd .result-card{background:#fff;border-radius:14px;width:100%;max-width:500px;margin:0 auto;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.5);}\n#drLkd .result-header{padding:16px;display:flex;align-items:center;justify-content:space-between;}\n#drLkd .result-header-title{font-size:16px;font-weight:800;color:#fff;line-height:1.3;}\n#drLkd .result-header-sub{font-size:11px;color:rgba(255,255,255,0.85);margin-top:3px;}\n#drLkd .result-body{padding:14px;}\n#drLkd .result-section{background:#f8fdf9;border:1px solid #d0e8d8;border-radius:10px;padding:12px;margin-bottom:10px;}\n#drLkd .result-section-title{font-size:12px;font-weight:700;color:#1a5c3a;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;}\n#drLkd .result-prob-row{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:#fff;border-radius:7px;margin-bottom:6px;border:1px solid #e0ede3;}\n#drLkd .result-prob-row:last-child{margin-bottom:0;}\n#drLkd .result-prob-name{font-size:14px;font-weight:700;color:#222;}\n#drLkd .result-prob-badge{font-size:12px;font-weight:700;color:#fff;background:#1a5c3a;border-radius:20px;padding:3px 10px;}\n#drLkd .result-prob-badge.low{background:#e7c873;color:#000;}\n#drLkd .result-next-btn{width:100%;padding:12px;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:Arial,sans-serif;margin-bottom:8px;color:#fff;}\n#drLkd .result-next-btn:active{opacity:0.85;}\n#drLkd .result-appt-box{background:#e8f5eb;border:1px solid #b2dbb9;border-radius:10px;padding:12px;margin-bottom:10px;}\n#drLkd .result-appt-title{font-size:14px;font-weight:700;color:#1a5c3a;margin-bottom:6px;}\n#drLkd .result-appt-text{font-size:13px;color:#333;line-height:1.6;}\n#drLkd .result-wa-btn{width:100%;padding:13px;background:#25D366;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:Arial,sans-serif;}\n#drLkd .result-wa-btn:active{opacity:0.85;}\n#drLkd .result-close-btn{width:100%;padding:9px;background:none;color:#888;border:1px solid #ddd;border-radius:9px;font-size:13px;cursor:pointer;margin-top:8px;font-family:Arial,sans-serif;}\n\n/* ===== EFFECT DIAGNOSIS OVERLAY ===== */\n#drLkd .effect-overlay{display:none;position:fixed;top:0;left:0;right:0;margin:0 auto;width:100%;max-width:500px;height:100%;background:rgba(0,0,0,0.82);z-index:99999999;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:16px 12px 40px;}\n#drLkd .effect-overlay.open{display:block;}\n#drLkd .effect-card{background:#fff;border-radius:14px;width:100%;max-width:500px;margin:0 auto;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.6);}\n#drLkd .effect-header{padding:14px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}\n#drLkd .effect-header-icon{font-size:28px;line-height:1;flex-shrink:0;}\n#drLkd .effect-header-text{flex:1;}\n#drLkd .effect-header-title{font-size:15px;font-weight:800;color:#fff;line-height:1.3;}\n#drLkd .effect-header-sub{font-size:11px;color:rgba(255,255,255,0.82);margin-top:3px;}\n#drLkd .effect-step-bar{display:flex;gap:4px;padding:0 14px 12px;background:inherit;}\n#drLkd .effect-step-dot{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,0.25);transition:background 0.3s;}\n#drLkd .effect-step-dot.active{background:#e7c873;}\n#drLkd .effect-step-dot.done{background:rgba(255,255,255,0.6);}\n#drLkd .effect-body{padding:14px;}\n#drLkd .effect-ayat-box{background:#f0faf2;border:1.5px solid #1a5c3a;border-radius:10px;padding:12px 14px;margin-bottom:12px;}\n#drLkd .effect-ayat-title{font-size:11px;font-weight:700;color:#1a5c3a;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}\n#drLkd .effect-ayat-arabic{font-size:18px;color:#1a3a5c;line-height:2;text-align:right;direction:rtl;margin-bottom:6px;font-weight:600;}\n#drLkd .effect-ayat-bangla{font-size:12px;color:#555;line-height:1.7;margin-bottom:4px;}\n#drLkd .effect-ayat-ref{font-size:10px;color:#1a5c3a;font-weight:700;}\n#drLkd .effect-count-box{background:#fff3e0;border:1px solid #ffcc80;border-radius:8px;padding:8px 12px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}\n#drLkd .effect-count-icon{font-size:20px;}\n#drLkd .effect-count-text{font-size:13px;color:#e65100;font-weight:700;}\n#drLkd .effect-count-sub{font-size:11px;color:#bf360c;margin-top:1px;}\n#drLkd .effect-inst{font-size:12px;color:#333;background:#f8f8f8;border-radius:8px;padding:10px 12px;margin-bottom:12px;line-height:1.7;border-left:3px solid #1a5c3a;}\n#drLkd .effect-q{font-size:13px;font-weight:700;color:#1a3a5c;margin-bottom:10px;line-height:1.5;}\n#drLkd .effect-opt{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:8px;margin-bottom:7px;cursor:pointer;border:1.5px solid #e0e0e0;transition:all 0.15s;-webkit-tap-highlight-color:transparent;background:#fff;}\n#drLkd .effect-opt:active{opacity:0.8;}\n#drLkd .effect-opt.sel{background:#e8f5eb;border-color:#1a5c3a;}\n#drLkd .effect-opt.sel-neg{background:#fdecea;border-color:#c0392b;}\n#drLkd .effect-opt-dot{width:20px;height:20px;min-width:20px;border:2px solid #bbb;border-radius:50%;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;transition:all 0.15s;}\n#drLkd .effect-opt.sel .effect-opt-dot{background:#1a5c3a;border-color:#1a5c3a;}\n#drLkd .effect-opt.sel-neg .effect-opt-dot{background:#c0392b;border-color:#c0392b;}\n#drLkd .effect-opt-label{font-size:13px;color:#333;line-height:1.5;flex:1;}\n#drLkd .effect-opt.sel .effect-opt-label{color:#1a5c3a;font-weight:600;}\n#drLkd .effect-opt.sel-neg .effect-opt-label{color:#c0392b;font-weight:600;}\n#drLkd .effect-opt-badge{font-size:9px;font-weight:700;color:#fff;border-radius:3px;padding:1px 5px;margin-left:5px;flex-shrink:0;vertical-align:middle;}\n#drLkd .effect-footer{padding:10px 14px 16px;border-top:1px solid #eee;}\n#drLkd .effect-next-btn{width:100%;padding:13px;background:#1a5c3a;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:Arial,sans-serif;}\n#drLkd .effect-next-btn:active{opacity:0.85;}\n#drLkd .effect-skip-btn{width:100%;padding:9px;background:none;color:#888;border:1px solid #ddd;border-radius:9px;font-size:12px;cursor:pointer;margin-top:7px;font-family:Arial,sans-serif;}\n\n/* ===== EFFECT RESULT ===== */\n#drLkd .eff-result-overlay{display:none;position:fixed;top:0;left:0;right:0;margin:0 auto;width:100%;max-width:500px;height:100%;background:rgba(0,0,0,0.85);z-index:999999999;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:16px 12px 40px;}\n#drLkd .eff-result-overlay.open{display:block;}\n#drLkd .eff-result-card{background:#fff;border-radius:14px;width:100%;max-width:500px;margin:0 auto;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.6);}\n#drLkd .eff-gauge-wrap{padding:16px 14px 8px;text-align:center;}\n#drLkd .eff-gauge-title{font-size:12px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;}\n#drLkd .eff-gauge-ring{width:120px;height:120px;margin:0 auto 10px;position:relative;}\n#drLkd .eff-gauge-ring svg{width:120px;height:120px;}\n#drLkd .eff-gauge-pct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:26px;font-weight:800;color:#1a5c3a;}\n#drLkd .eff-gauge-label{font-size:14px;font-weight:700;margin-bottom:4px;}\n#drLkd .eff-gauge-sub{font-size:12px;color:#666;line-height:1.5;}\n#drLkd .eff-detail-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:7px;margin-bottom:5px;border:1px solid #e8e8e8;}\n#drLkd .eff-detail-name{font-size:13px;color:#333;font-weight:600;}\n#drLkd .eff-detail-badge{font-size:11px;font-weight:700;color:#fff;border-radius:12px;padding:3px 10px;}\n\n#drLkd.rs-box{background:transparent!important;border:0!important;box-shadow:none!important;padding:0 0 24px!important;border-radius:0!important}\n";document.head.appendChild(s)}
+host.innerHTML="<div id='app'>\n\n  \n\n  <!-- ===== DIAGNOSIS PANEL ===== -->\n  <div style='padding-top:14px;'>\n    <div class='diag-panel-card'>\n      <div class='diag-panel-header'>\n        <div style='display:flex;align-items:center;gap:10px;'>\n          \n          <div>\n            <div class='diag-panel-title'>&#128297; সিমটম ডায়াগনোসিস</div>\n            <div class='diag-panel-sub'>সমস্যার ধরন অনুযায়ী ডায়াগনোসিস করুন</div>\n          </div>\n        </div>\n      </div>\n\n      <!-- STEP 1: রোগীর তথ্য ফর্ম -->\n      <div id='diagInfoForm' style='padding:14px;'>\n        <div style='font-size:12px;font-weight:700;color:#1a5c3a;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;'>&#x1F464; রোগীর তথ্য পূরণ করুন</div>\n\n        <!-- Step 1: কার জন্য + বয়স গ্রুপ -->\n        <div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;'>\n          <div style='display:flex;flex-direction:column;gap:3px;'>\n            <label style='font-size:10px;font-weight:700;color:#777;text-transform:uppercase;'>কার জন্য?</label>\n            <select id='diagFor' onchange='onDiagForChange()' style='padding:8px 10px;border:1.5px solid #d0e8d8;border-radius:7px;font-size:13px;outline:none;font-family:Arial,sans-serif;appearance:none;-webkit-appearance:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M0 0l5 6 5-6z%27 fill=%27%231a5c3a%27/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px;'>\n              <option value=''>-- সিলেক্ট --</option>\n              <option value='self'>নিজের জন্য</option>\n              <option value='other'>অন্যের জন্য</option>\n            </select>\n          </div>\n          <div style='display:flex;flex-direction:column;gap:3px;'>\n            <label style='font-size:10px;font-weight:700;color:#777;text-transform:uppercase;'>বয়স গ্রুপ</label>\n            <select id='diagAgeSelect' onchange='onDiagAgeSelectChange()' style='padding:8px 10px;border:1.5px solid #d0e8d8;border-radius:7px;font-size:13px;outline:none;font-family:Arial,sans-serif;appearance:none;-webkit-appearance:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M0 0l5 6 5-6z%27 fill=%27%231a5c3a%27/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px;'>\n              <option value=''>-- সিলেক্ট --</option>\n              <option value='infant'>&#x1F37C; ০ – ২ বছর</option>\n              <option value='child'>&#x1F9D2; ২ – ১২ বছর</option>\n              <option value='adult'>&#x1F9D1; ১২+ বছর</option>\n            </select>\n          </div>\n        </div>\n\n        <!-- নাম -->\n        <div style='display:flex;flex-direction:column;gap:3px;margin-bottom:10px;'>\n          <label style='font-size:10px;font-weight:700;color:#777;text-transform:uppercase;'>নাম (Name) *</label>\n          <input id='diagName' type='text' placeholder='পূর্ণ নাম লিখুন' style='padding:8px 10px;border:1.5px solid #d0e8d8;border-radius:7px;font-size:13px;outline:none;font-family:Arial,sans-serif;'/>\n        </div>\n\n        <!-- WhatsApp নম্বর -->\n        <div style='display:flex;flex-direction:column;gap:3px;margin-bottom:10px;'>\n          <label style='font-size:10px;font-weight:700;color:#777;text-transform:uppercase;'>WhatsApp নম্বর *</label>\n          <input id='diagPhone' type='tel' placeholder='01XXXXXXXXX' style='padding:8px 10px;border:1.5px solid #d0e8d8;border-radius:7px;font-size:13px;outline:none;font-family:Arial,sans-serif;'/>\n        </div>\n\n        <!-- Hidden state fields -->\n        <input type='hidden' id='diagAge' value=''/>\n        <input type='hidden' id='diagPersonType' value=''/>\n        <input type='hidden' id='diagChildAge' value=''/>\n        <input type='hidden' id='diagOtherAge' value=''/>\n\n        <!-- Hidden fields used by sendDiagnosis/PDF (compatibility) -->\n        <input type='hidden' id='cName' value=''/>\n        <input type='hidden' id='cPhone' value=''/>\n        <input type='hidden' id='cAge' value=''/>\n        <input type='hidden' id='cGender' value=''/>\n        <input type='hidden' id='issueDate' value=''/>\n        <input type='hidden' id='bizName' value=''/>\n        <input type='hidden' id='centerPhone' value=''/>\n        <input type='hidden' id='apptBizWA' value=''/>\n        <input type='hidden' id='logoImg' value=''/>\n\n        <!-- শুরু করুন বাটন -->\n        <button onclick='startDiagnosis()' style='width:100%;padding:13px;background:#1a5c3a;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:Arial,sans-serif;' type='button'>\n          <i class='fas fa-stethoscope'></i>\n          ডায়াগনোসিস শুরু করুন\n        </button>\n      </div>\n    </div>\n  </div>\n\n</div><!-- #app -->\n\n<!-- ===== RESULT OVERLAY ===== -->\n<div class='result-overlay' id='resultOverlay'>\n <div class='result-card'>\n  <div class='result-header' id='resultHeader' style='background:#1a5c3a;'>\n   <div>\n    <div class='result-header-title' id='resultTitle'>ডায়াগনোসিস ফলাফল</div>\n    <div class='result-header-sub' id='resultSub'></div>\n   </div>\n   <button onclick='closeResult()' style='background:rgba(255,255,255,0.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;' type='button'>&#x2715;</button>\n  </div>\n  <div class='result-body' id='resultBody'></div>\n </div>\n</div>\n\n<!-- ===== DIAGNOSIS POPUP ===== -->\n<div class='popup-overlay' id='diagPopup'>\n <div class='popup-card'>\n  <div class='popup-header' id='popupHeader'>\n   <div>\n    <div class='popup-header-title' id='popupTitle'></div>\n    <div class='popup-header-sub' id='popupStepInfo'>আপনার যে সমস্যাগুলো আছে সেগুলো মার্ক করুন</div>\n   </div>\n   <button class='popup-close' onclick='closeDiagnosis()' type='button'>&#x2715;</button>\n  </div>\n  <div class='popup-body' id='popupBody'>\n   <div class='popup-count' id='diagCount'>&#x2714; ০টি সমস্যা নির্বাচিত</div>\n   <div id='chkList'></div>\n  </div>\n  <div class='popup-footer'>\n   <button class='popup-submit' id='popupNextBtn' onclick='sendDiagnosis()' type='button'>\n    <i class='fas fa-arrow-right'></i>\n    পরবর্তী ধাপ\n   </button>\n   <button class='popup-clear' onclick='clearAll()' type='button'>সব উত্তর মুছুন</button>\n  </div>\n </div>\n</div>\n\n<!-- ===== EFFECT DIAGNOSIS OVERLAY ===== -->\n<div class='effect-overlay' id='effectOverlay'>\n <div class='effect-card'>\n  <div class='effect-header' id='effectHeader' style='background:#1a3a5c;'>\n   <div class='effect-header-icon' id='effectHeaderIcon'>&#x1F4D6;</div>\n   <div class='effect-header-text'>\n    <div class='effect-header-title' id='effectHeaderTitle'>ইফেক্ট ডায়াগনোসিস</div>\n    <div class='effect-header-sub' id='effectHeaderSub'>আয়াত পড়ুন এবং ইফেক্ট নির্বাচন করুন</div>\n   </div>\n   <button onclick='closeEffectDiag()' style='background:rgba(255,255,255,0.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;' type='button'>&#x2715;</button>\n  </div>\n  <div class='effect-step-bar' id='effectStepBar' style='background:#1a3a5c;'></div>\n  <div class='effect-body' id='effectBody'></div>\n  <div class='effect-footer'>\n   <button class='effect-next-btn' id='effectNextBtn' onclick='effectNext()' type='button'>\n    <i class='fas fa-arrow-right'></i> পরবর্তী\n   </button>\n   <button class='effect-skip-btn' onclick='effectSkip()' type='button'>এই ধাপ এড়িয়ে যাও</button>\n  </div>\n </div>\n</div>\n\n<!-- ===== EFFECT RESULT OVERLAY ===== -->\n<div class='eff-result-overlay' id='effResultOverlay'>\n <div class='eff-result-card'>\n  <div id='effResultHeader' style='background:#1a5c3a;padding:16px;display:flex;align-items:center;justify-content:space-between;'>\n   <div>\n    <div style='font-size:16px;font-weight:800;color:#fff;'>&#x1F3AF; ইফেক্ট ডায়াগনোসিস ফলাফল</div>\n    <div style='font-size:11px;color:rgba(255,255,255,0.82);margin-top:3px;' id='effResultSub'></div>\n   </div>\n   <button onclick='closeEffResult()' style='background:rgba(255,255,255,0.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;' type='button'>&#x2715;</button>\n  </div>\n  <div style='padding:14px;' id='effResultBody'></div>\n </div>\n</div>\n\n<div style='text-align:center;padding:18px 0 24px;font-size:12px;color:var(--text-muted);letter-spacing:0.3px;'>\n  Powered by <strong style='color:var(--primary);'>Raqi Alamgir Abdullah</strong>\n</div>\n\n";host.setAttribute("data-ok","1");
 (function(){
 
 
@@ -490,6 +490,7 @@ function startDiagnosis(){
   diagAllResults = {};
   diagStepIndex = 0;
   alreadyCheckedTexts = [];
+  diagAnsByText = {};
 
   if(personType === 'child'){
     diagStepOrder = ['bachcha'];
@@ -510,17 +511,18 @@ function openNextDiagStep(){
 
 var currentDiagType = 'bodnazar';
 var diagSelected = {};
+var diagAns = {};
+var diagAnsByText = {};
 
 var bnNum = ['','১','২','৩','৪','৫','৬','৭','৮','৯','১০','১১','১২','১৩','১৪','১৫','১৬','১৭','১৮','১৯','২০','২১','২২','২৩','২৪','২৫','২৬','২৭','২৮','২৯','৩০','৩১','৩২','৩৩','৩৪','৩৫','৩৬','৩৭','৩৮','৩৯','৪০'];
 
 function openDiagnosis(type){
   currentDiagType = type || 'bodnazar';
   diagSelected = {};
+  diagAns = {};
   var d = diagData[currentDiagType];
-  document.getElementById('popupTitle').textContent = d.title;
+  document.getElementById('popupTitle').innerHTML = d.title;
   document.getElementById('popupHeader').style.background = d.color;
-  document.getElementById('diagCount').innerHTML = '&#x2714; ০টি সমস্যা নির্বাচিত';
-
   var list = document.getElementById('chkList');
   list.innerHTML = '';
 
@@ -548,7 +550,7 @@ function openDiagnosis(type){
         idx++;
         if(!isAlreadyChecked(item)){
           list.appendChild(makeChkItem(idx, txt, d.color, wt));
-        } else {
+        } else if(diagAnsByText[txt] !== 'n'){
           diagSelected[idx] = true;
         }
       });
@@ -560,10 +562,8 @@ function openDiagnosis(type){
       var wt  = (item && item.w) ? item.w : 1;
       if(!isAlreadyChecked(item)){
         visibleIdx++;
-        list.appendChild(makeChkItem(visibleIdx, txt, d.color, wt));
-        if(!window._idxMap) window._idxMap = {};
-        window._idxMap[visibleIdx] = i+1;
-      } else {
+        list.appendChild(makeChkItem(i+1, txt, d.color, wt, visibleIdx));
+              } else if(diagAnsByText[txt] !== 'n'){
         diagSelected[i+1] = true;
       }
     });
@@ -573,9 +573,9 @@ function openDiagnosis(type){
   if(stepInfo && diagStepOrder && diagStepOrder.length > 1){
     var stepNum = diagStepIndex + 1;
     var totalSteps = diagStepOrder.length;
-    stepInfo.textContent = 'ধাপ ' + stepNum + '/' + totalSteps + ' — সমস্যাগুলো মার্ক করুন';
+    stepInfo.textContent = 'ধাপ ' + stepNum + '/' + totalSteps + ' — প্রতিটি প্রশ্নের উত্তর দিন';
   } else if(stepInfo){
-    stepInfo.textContent = 'আপনার যে সমস্যাগুলো আছে সেগুলো মার্ক করুন';
+    stepInfo.textContent = 'প্রতিটি প্রশ্নের উত্তর দিন';
   }
 
   var nextBtn = document.getElementById('popupNextBtn');
@@ -588,38 +588,38 @@ function openDiagnosis(type){
     }
   }
 
+  refreshQ(false);
+
   var popup = document.getElementById('diagPopup');
   popup.classList.add('open');
   popup.scrollTop = 0;
   document.body.style.overflow = 'hidden';
 }
 
-function makeChkItem(n, txt, color, wt){
+function makeChkItem(n, txt, color, wt, shown){
   var wBadge = '';
-  if(wt===3) wBadge = '<span style="font-size:9px;background:#c0392b;color:#fff;border-radius:3px;padding:1px 4px;margin-left:4px;vertical-align:middle;flex-shrink:0;">Strong</span>';
-  else if(wt===2) wBadge = '<span style="font-size:9px;background:#e67e22;color:#fff;border-radius:3px;padding:1px 4px;margin-left:4px;vertical-align:middle;flex-shrink:0;">Medium</span>';
-  else wBadge = '<span style="font-size:9px;background:#7f8c8d;color:#fff;border-radius:3px;padding:1px 4px;margin-left:4px;vertical-align:middle;flex-shrink:0;">Weak</span>';
+  if(wt===3) wBadge = '<span style="font-size:9px;background:#c0392b;color:#fff;border-radius:3px;padding:1px 4px;margin-left:4px;vertical-align:middle;">Strong</span>';
+  else if(wt===2) wBadge = '<span style="font-size:9px;background:#e67e22;color:#fff;border-radius:3px;padding:1px 4px;margin-left:4px;vertical-align:middle;">Medium</span>';
+  else wBadge = '<span style="font-size:9px;background:#7f8c8d;color:#fff;border-radius:3px;padding:1px 4px;margin-left:4px;vertical-align:middle;">Weak</span>';
   var div = document.createElement('div');
-  div.className = 'chk-item';
+  div.className = 'q-item';
   div.id = 'di'+n;
-  div.setAttribute('onclick','toggleChk('+n+')');
+  div.setAttribute('data-n', n);
+  var btn = function(v, label){ return '<button type="button" class="q-btn" data-v="'+v+'" onclick="answerQ('+n+',\''+v+'\')">'+label+'</button>'; };
   div.innerHTML =
-    '<div class="chk-box" id="dib'+n+'"></div>'+
-    '<div class="chk-num">'+bnNum[n]+'.</div>'+
-    '<div class="chk-text" style="flex:1;">'+txt+wBadge+'</div>';
+    '<div class="q-head"><div class="chk-num">'+bn(shown||n)+'.</div><div class="chk-text" style="flex:1;">'+txt+wBadge+'</div></div>'+
+    '<div class="q-opts">'+btn('y','হ্যাঁ')+btn('s','মাঝেমধ্যে')+btn('n','না')+'</div>';
   return div;
 }
 
 var alreadyCheckedTexts = [];
 
 function recordCheckedTexts(type){
-  var d = diagData[type];
-  var keys = Object.keys(diagSelected).map(Number);
-  keys.forEach(function(n){
-    var txt = getItemTextByType(type, n);
-    if(txt && alreadyCheckedTexts.indexOf(txt) === -1){
-      alreadyCheckedTexts.push(txt);
-    }
+  Object.keys(diagAns).forEach(function(n){
+    var txt = getItemTextByType(type, Number(n));
+    if(!txt) return;
+    diagAnsByText[txt] = diagAns[n];
+    if(alreadyCheckedTexts.indexOf(txt) === -1) alreadyCheckedTexts.push(txt);
   });
 }
 
@@ -633,37 +633,41 @@ function closeDiagnosis(){
   document.body.style.overflow = '';
 }
 
-function toggleChk(n){
-  var item = document.getElementById('di'+n);
-  var box  = document.getElementById('dib'+n);
-  if(!item || !box) return;
-  if(diagSelected[n]){
-    delete diagSelected[n];
-    item.classList.remove('checked');
-    box.innerHTML = '';
-  } else {
-    diagSelected[n] = true;
-    item.classList.add('checked');
-    box.innerHTML = '&#x2714;';
-  }
-  updateCount();
+function bn(x){ return String(x).replace(/\d/g, function(c){ return '০১২৩৪৫৬৭৮৯'[c]; }); }
+/* উত্তর না দেওয়া প্রথম প্রশ্নটি খোলা, তার পরেরগুলো ঝাপসা */
+function refreshQ(scroll){
+  var items = document.querySelectorAll('#chkList .q-item'), cur = null, done = 0;
+  Array.prototype.forEach.call(items, function(it){
+    var v = diagAns[it.getAttribute('data-n')], lock = false;
+    if(v) done++; else if(!cur) cur = it; else lock = true;
+    it.classList.toggle('locked', lock);
+    it.classList.toggle('current', it === cur);
+    Array.prototype.forEach.call(it.querySelectorAll('.q-btn'), function(b){
+      b.disabled = lock;
+      b.classList.toggle('on', b.getAttribute('data-v') === v);
+    });
+  });
+  document.getElementById('diagCount').innerHTML = '&#x2714; '+bn(done)+'/'+bn(items.length)+'টি প্রশ্নের উত্তর দেওয়া হয়েছে';
+  if(scroll && cur) cur.scrollIntoView({behavior:'smooth', block:'center'});
+  return cur;
 }
+function answerQ(n, v){
+  var first = !diagAns[n];
+  diagAns[n] = v;
+  if(v === 'n') delete diagSelected[n]; else diagSelected[n] = true;
+  refreshQ(first);
+}
+function decodeEnt(x){ var e = document.createElement('textarea'); e.innerHTML = x; return e.value; }
+function markSome(txt){ return diagAnsByText[txt] === 's' ? txt + ' (মাঝেমধ্যে)' : txt; }
 
-function updateCount(){
-  var visible = document.querySelectorAll('#chkList .chk-item.checked').length;
-  document.getElementById('diagCount').innerHTML = '&#x2714; '+(bnNum[visible]||visible)+'টি সমস্যা নির্বাচিত';
-}
+
 
 function clearAll(){
-  var keys = Object.keys(diagSelected);
-  keys.forEach(function(n){
-    var item = document.getElementById('di'+n);
-    var box  = document.getElementById('dib'+n);
-    if(item) item.classList.remove('checked');
-    if(box)  box.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('#chkList .q-item'), function(it){
+    delete diagSelected[it.getAttribute('data-n')];
   });
-  diagSelected = {};
-  updateCount();
+  diagAns = {};
+  refreshQ(true);
 }
 
 function getItemText(n){
@@ -679,7 +683,14 @@ function getAllItems(type){
   if(d.items) return d.items;
   if(d.groups){
     var all = [];
-    d.groups.forEach(function(g){ g.items.forEach(function(it){ all.push(it); }); });
+    d.groups.forEach(function(g){
+      if(type === 'bachcha'){
+        var l = g.label;
+        if(_diagAgeSelected === 'infant' && !/০–২|0–2|০-২/.test(l)) return;
+        if(_diagAgeSelected === 'child' && !/২–১২|2–12|২-১২/.test(l)) return;
+      }
+      g.items.forEach(function(it){ all.push(it); });
+    });
     return all;
   }
   return [];
@@ -693,7 +704,7 @@ function getWeightedScore(type, keys){
   var score = 0;
   keys.forEach(function(n){
     var item = items[n-1];
-    if(item) score += (item.w||1);
+    if(item) score += (item.w||1) * (diagAnsByText[item.text||item] === 's' ? 0.5 : 1);
   });
   return {score:score, max:max};
 }
@@ -815,7 +826,8 @@ var diagRules = {
 
 function evaluateDiagnosis(type, keys){
   var rules = diagRules[type];
-  if(!rules) return {level:'none', label:'', clusters:[], anchorFound:false, score:0, pct:0};
+  if(!rules){ var w0 = getWeightedScore(type, keys); return {level:'none', label:'', clusters:[], anchorFound:false, score:w0.score, rawScore:w0.score, pct:w0.max ? Math.round((w0.score/w0.max)*100) : 0, subtypes:[]}; }
+  if(!keys.length) return {level:'none', label:'লক্ষণ পাওয়া যায়নি', color:'#7f8c8d', advice:'কোনো লক্ষণ চিহ্নিত হয়নি।', clusters:[], anchorFound:false, score:0, rawScore:0, pct:0, subtypes:[]};
   var ws = getWeightedScore(type, keys);
   var score = ws.score;
   var pct = ws.max > 0 ? Math.round((score/ws.max)*100) : 0;
@@ -877,7 +889,7 @@ function getDiagColor(key){
 
 function sendDiagnosis(){
   var keys = Object.keys(diagSelected).map(Number).sort(function(a,b){return a-b;});
-  if(keys.length===0){alert('অন্তত একটি সমস্যা মার্ক করুন।');return;}
+  if(refreshQ(true)){alert('সব প্রশ্নের উত্তর দিন।');return;}
   var d    = diagData[currentDiagType];
   var name = diagPatientInfo.name || '';
   var phone= diagPatientInfo.phone || '';
@@ -890,7 +902,9 @@ function sendDiagnosis(){
   m += '*চিহ্নিত সমস্যাসমূহ (' + keys.length + 'টি):*\n\n';
   keys.forEach(function(n){
     var txt = getItemTextByType(currentDiagType, n);
-    m += '&#x2705; ' + bnNum[n] + '. ' + txt + '\n';
+    recordCheckedTexts(currentDiagType);
+    txt = markSome(txt);
+    m += '&#x2705; ' + bn(n) + '. ' + txt + '\n';
   });
   m += '━━━━━━━━━━━━━━━━━━━━\n';
   diagAllResults[currentDiagType] = { keys: keys, d: d, msg: m };
@@ -904,7 +918,7 @@ function sendResultWA(btn){
   var encoded = btn.getAttribute('data-msg');
   var m = decodeURIComponent(encoded);
   m += '\n&#x1F932; اللهم اشفه وعافه — আল্লাহুম্মাশফিহি ওয়া আফিহি।';
-  window.open('https://api.whatsapp.com/send?phone='+getWAPhone()+'&text='+encodeURIComponent(m),'_blank');
+  window.open('https://api.whatsapp.com/send?phone='+getWAPhone()+'&text='+encodeURIComponent(decodeEnt(m)),'_blank');
 }
 
 function closeResult(){
@@ -913,30 +927,7 @@ function closeResult(){
 }
 
 function getItemTextByType(type, n){
-  var d = diagData[type];
-  if(!d) return '';
-  /* bachcha: বয়স অনুযায়ী filter */
-  if(type === 'bachcha' && d.groups){
-    var groupsToUse = d.groups.filter(function(grp){
-      if(_diagAgeSelected === 'infant'){
-        return grp.label.indexOf('০–২') > -1 || grp.label.indexOf('0–2') > -1 || grp.label.indexOf('০-২') > -1;
-      } else if(_diagAgeSelected === 'child'){
-        return grp.label.indexOf('২–১২') > -1 || grp.label.indexOf('2–12') > -1 || grp.label.indexOf('২-১২') > -1;
-      }
-      return true;
-    });
-    var idx=0;
-    for(var g=0;g<groupsToUse.length;g++){
-      for(var i=0;i<groupsToUse[g].items.length;i++){
-        idx++;
-        if(idx===n){ var it=groupsToUse[g].items[i]; return it?(it.text||it):''; }
-      }
-    }
-    return '';
-  }
-  /* সব অন্য type: getAllItems ব্যবহার করো */
-  var items = getAllItems(type);
-  var item = items[n-1];
+  var item = getAllItems(type)[n-1];
   return item ? (item.text||item) : '';
 }
 
@@ -1021,7 +1012,7 @@ function showFinalCombinedResult(){
       });
       html += '</div>';
     }
-    if(!ev.anchorFound && keys.length > 0){
+    if(!ev.anchorFound && keys.length > 0 && diagRules[type]){
       html += '<div style="font-size:10px;color:#999;margin-top:5px;">&#x26A0;&#xFE0F; নির্ণায়ক লক্ষণ (Anchor) পাওয়া যায়নি</div>';
     }
     html += '</div>';
@@ -1035,7 +1026,7 @@ function showFinalCombinedResult(){
         var d2 = diagData[type];
         var item2 = fmItems[n-1];
         var txt2 = item2 ? (item2.text||item2) : getItemTextByType(type, n);
-        fullMsg += '  '+(i+1)+'. '+txt2+'\n';
+        fullMsg += '  '+(i+1)+'. '+markSome(txt2)+'\n';
       });
     }
     fullMsg += '\n';
@@ -1082,7 +1073,7 @@ function showFinalCombinedResult(){
       var isAnchor = diagRules[type] && diagRules[type].anchors && diagRules[type].anchors.indexOf(n) > -1;
       html += '<div style="padding:4px 0;border-bottom:1px solid #f5f5f5;font-size:11px;color:#333;display:flex;gap:5px;align-items:flex-start;">';
       html += '<span style="color:'+color+';font-weight:700;min-width:16px;">'+(i+1)+'.</span>';
-      html += '<span style="flex:1;">'+(isAnchor?'<strong>':'')+txt+(isAnchor?'</strong>':'')+'</span>';
+      html += '<span style="flex:1;">'+(isAnchor?'<strong>':'')+markSome(txt)+(isAnchor?'</strong>':'')+'</span>';
       html += '<span>'+dot+'</span>';
       if(isAnchor) html += '<span style="font-size:9px;background:'+color+';color:#fff;border-radius:3px;padding:1px 4px;flex-shrink:0;">Anchor</span>';
       html += '</div>';
@@ -1092,10 +1083,6 @@ function showFinalCombinedResult(){
   fullMsg += '━━━━━━━━━━━━━━━━━━━━\n';
   fullMsg += '&#x1F522; মোট লক্ষণ: *'+totalSymptoms+'টি*\n';
   fullMsg += '&#x1F932; اللهم اشفه وعافه — আল্লাহুম্মাশফিহি ওয়া আফিহি।';
-  html += '<div style="background:#fff3e0;border:1.5px solid #ff9800;border-radius:10px;padding:10px 13px;margin-bottom:12px;">';
-  html += '<div style="font-size:11px;font-weight:700;color:#e65100;margin-bottom:4px;">&#x26A0;&#xFE0F; গুরুত্বপূর্ণ</div>';
-  html += '<div style="font-size:11px;color:#444;line-height:1.7;">এটি ইসলামিক রুকইয়াহ পদ্ধতিতে পরিচালিত সম্ভাবনামূলক ডায়াগনোসিস — মেডিকেল ডায়াগনোসিস নয়। প্রতিটি লক্ষণের মেডিকেল কারণ আগে বাতিল করুন। নিশ্চিতকরণের জন্য ইফেক্ট ডায়াগনোসিস করুন এবং অভিজ্ঞ রাকির পরামর্শ নিন।</div>';
-  html += '</div>';
   /* ইফেক্ট ডায়াগনোসিস বাটন */
   var hasEff = diagStepOrder.some(function(type){
     var res = diagAllResults[type];
@@ -1139,6 +1126,7 @@ function downloadFullDiagPDF(imageMode){
       var pdfItems = getAllItems(type);
       res.keys.forEach(function(n, idx){
         var txt = pdfItems[n-1] ? (pdfItems[n-1].text || pdfItems[n-1]) : getItemTextByType(type, n);
+    txt = markSome(txt);
         var bg = (idx%2===0)?'#fff':'#f9f9f9';
         allRows += '<tr style="background:'+bg+';">'
           +'<td style="padding:6px 8px;border:1px solid #ccc;text-align:center;font-size:12px;width:36px;">'+(idx+1)+'</td>'
@@ -2201,7 +2189,7 @@ function showEffectResult(){
 function sendEffResultWA(btn){
   var encoded = btn.getAttribute('data-msg');
   var m = decodeURIComponent(encoded);
-  window.open('https://api.whatsapp.com/send?phone='+getWAPhone()+'&text='+encodeURIComponent(m),'_blank');
+  window.open('https://api.whatsapp.com/send?phone='+getWAPhone()+'&text='+encodeURIComponent(decodeEnt(m)),'_blank');
 }
 
 function closeEffResult(){
@@ -2211,7 +2199,7 @@ function closeEffResult(){
 
 
 
-window.getWAPhone=getWAPhone;window.loadHtml2Canvas=loadHtml2Canvas;window.htmlToImage=htmlToImage;window.openPDFTab=openPDFTab;window.onDiagForChange=onDiagForChange;window.onDiagAgeSelectChange=onDiagAgeSelectChange;window._applyDiagAge=_applyDiagAge;window.selectDiagAge=selectDiagAge;window.startDiagnosis=startDiagnosis;window.openNextDiagStep=openNextDiagStep;window.openDiagnosis=openDiagnosis;window.makeChkItem=makeChkItem;window.recordCheckedTexts=recordCheckedTexts;window.isAlreadyChecked=isAlreadyChecked;window.closeDiagnosis=closeDiagnosis;window.toggleChk=toggleChk;window.updateCount=updateCount;window.clearAll=clearAll;window.getItemText=getItemText;window.getAllItems=getAllItems;window.getWeightedScore=getWeightedScore;window.evaluateDiagnosis=evaluateDiagnosis;window.detectSubtypes=detectSubtypes;window.getDiagLabel=getDiagLabel;window.getDiagColor=getDiagColor;window.sendDiagnosis=sendDiagnosis;window.sendResultWA=sendResultWA;window.closeResult=closeResult;window.getItemTextByType=getItemTextByType;window.showFinalCombinedResult=showFinalCombinedResult;window.downloadFullDiagPDF=downloadFullDiagPDF;window.startEffectDiagnosis=startEffectDiagnosis;window.showEffectGuideline=showEffectGuideline;window.renderEffectStep=renderEffectStep;window.toggleEffOpt=toggleEffOpt;window.updateEffCount=updateEffCount;window.effectNext=effectNext;window.effectSkip=effectSkip;window.effNextType=effNextType;window.closeEffectDiag=closeEffectDiag;window.showEffectResult=showEffectResult;window.sendEffResultWA=sendEffResultWA;window.closeEffResult=closeEffResult;
+window.answerQ=answerQ;window.getWAPhone=getWAPhone;window.loadHtml2Canvas=loadHtml2Canvas;window.htmlToImage=htmlToImage;window.openPDFTab=openPDFTab;window.onDiagForChange=onDiagForChange;window.onDiagAgeSelectChange=onDiagAgeSelectChange;window._applyDiagAge=_applyDiagAge;window.selectDiagAge=selectDiagAge;window.startDiagnosis=startDiagnosis;window.openNextDiagStep=openNextDiagStep;window.openDiagnosis=openDiagnosis;window.makeChkItem=makeChkItem;window.recordCheckedTexts=recordCheckedTexts;window.isAlreadyChecked=isAlreadyChecked;window.closeDiagnosis=closeDiagnosis;window.clearAll=clearAll;window.getItemText=getItemText;window.getAllItems=getAllItems;window.getWeightedScore=getWeightedScore;window.evaluateDiagnosis=evaluateDiagnosis;window.detectSubtypes=detectSubtypes;window.getDiagLabel=getDiagLabel;window.getDiagColor=getDiagColor;window.sendDiagnosis=sendDiagnosis;window.sendResultWA=sendResultWA;window.closeResult=closeResult;window.getItemTextByType=getItemTextByType;window.showFinalCombinedResult=showFinalCombinedResult;window.downloadFullDiagPDF=downloadFullDiagPDF;window.startEffectDiagnosis=startEffectDiagnosis;window.showEffectGuideline=showEffectGuideline;window.renderEffectStep=renderEffectStep;window.toggleEffOpt=toggleEffOpt;window.updateEffCount=updateEffCount;window.effectNext=effectNext;window.effectSkip=effectSkip;window.effNextType=effNextType;window.closeEffectDiag=closeEffectDiag;window.showEffectResult=showEffectResult;window.sendEffResultWA=sendEffResultWA;window.closeEffResult=closeEffResult;
 window.__drLkdDoc=function(){var L={bodnazar:'বদনজর',jadu:'জাদু',jinn:'জিন',waswasa:'ওয়াসওয়াসা',bachcha:'বাচ্চাদের সমস্যা'};
  var T=function(x){var e=document.createElement('textarea');e.innerHTML=String(x||'').replace(/<[^>]*>/g,'');return e.value};
  return Object.keys(L).filter(function(k){return diagData[k]}).map(function(k){var d=diagData[k],gs=d.groups||[{items:d.items||[]}];
