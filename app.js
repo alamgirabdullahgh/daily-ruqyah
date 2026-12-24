@@ -596,8 +596,8 @@ async function symPdfBuild(cat,say){
  const f=(w,px)=>w+" "+px+"px "+BNF;
  say("⏳ প্রস্তুত হচ্ছে…");
  try{await Promise.all([document.fonts.load(f(400,26),"আয়াত"),document.fonts.load(f(700,26),"আয়াত")])}catch(e){}
- if(!window.__drSymDoc){if(!window.__drSymInit)throw new Error("no-sym");window.__drSymInit(true)}
- const g={"বদনজর":0,"জাদু":1,"জিন":2}[cat],secs=window.__drSymDoc(g===undefined?-1:g),title=homeTitle("sym",cat);
+ if(!window.__drLkd)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="lkd.js?v=2";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});window.__drLkd($("drLkd"));
+ const secs=window.__drLkdDoc(),title=homeTitle("sym",cat);
  const mc=document.createElement("canvas").getContext("2d");
  const wrap=(text,font,maxW)=>{mc.font=font;const ws=String(text||"").split(/\s+/).filter(Boolean),out=[];let cur="";
   for(const w of ws){const t=cur?cur+" "+w:w;if(cur&&mc.measureText(t).width>maxW){out.push(cur);cur=w}else cur=t}
@@ -931,7 +931,7 @@ let ORGP=null;window.__drOrgans=()=>ORGP||(ORGP=(async()=>{const out=[];for(cons
 const homeKeys=(kind,cat)=>kind==="x"&&(GRPN[cat]||GRPC[cat])?groupKeys(cat):kind==="x"?Promise.resolve().then(()=>{const v=XKEYS.get(cat);return typeof v==="function"?v():(v||[])}):kind==="resp"?respKeys(cat):kind==="phys"?bodyKeys(DISEASE.file):kind==="ment"?bodyKeys(MENTAL.file):treatKeys(cat);
 const homeTitle=(kind,cat)=>{const c=String(cat==null?"":cat),all=c==="সব"?"বদনজর জাদু জিন":c;
  if(kind==="x"){if(/^বাধা\|/.test(c))return c.slice(5).replace(/ · সম্পূর্ণ আমল$/,"").replace(/ · /g," ");if(/^(শারীরিক রোগ|মানসিক সমস্যা)\|/.test(c))return c.split("|").slice(1).join(" ");return c.replace("|"," ")}
- if(kind==="sym")return"লক্ষণ ভিত্তিক রোগ নির্ণয় "+all;
+ if(kind==="sym")return"সিমটম ডায়াগনোসিস "+all;
  if(kind==="resp")return"প্রতিক্রিয়া ভিত্তিক রোগ নির্ণয় "+all;
  if(kind==="treat")return"চিকিৎসা "+all;
  if(kind==="phys"||kind==="ment"){const w=kind==="phys"?"শারীরিক":"মানসিক";return"দৈনন্দিন রুকইয়াহ "+((c===""||c==="সব"||c==="দৈনন্দিন")?w:c)}
@@ -1679,7 +1679,7 @@ function drShell(){
   else if(p[0]==="treat"&&ax){key="treat";box.hidden=true;rd.hidden=true;ax.hidden=false;window.__drAxes&&window.__drAxes(p[1]||"","চিকিৎসা","treat");window.scrollTo(0,0)}
   else if(p[0]==="amal"||p[0]==="amol"){location.replace("#home");return}
   else if((p[0]==="resp"||p[0]==="home")&&hm){key=p[0];box.hidden=true;rd.hidden=true;hm.hidden=false;window.__drHome&&window.__drHome();window.__drHomeF&&window.__drHomeF(p[0]==="resp"?p[1]:"");window.scrollTo(0,0)}
-  else if(p[0]==="lkd"&&lk){key="lkd";box.hidden=true;rd.hidden=true;lk.hidden=false;{const go=()=>window.__drLkd&&window.__drLkd(lk);if(window.__drLkd)go();else if(!window.__drLkdLoading){window.__drLkdLoading=1;const sc=document.createElement("script");sc.src="lkd.js?v=1";sc.onload=go;sc.onerror=()=>{window.__drLkdLoading=0;lk.textContent="এই পাতা লোড করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।"};document.head.appendChild(sc)}}window.scrollTo(0,0)}
+  else if(p[0]==="lkd"&&lk){key="lkd";box.hidden=true;rd.hidden=true;lk.hidden=false;{const go=()=>window.__drLkd&&window.__drLkd(lk);if(window.__drLkd)go();else if(!window.__drLkdLoading){window.__drLkdLoading=1;const sc=document.createElement("script");sc.src="lkd.js?v=2";sc.onload=go;sc.onerror=()=>{window.__drLkdLoading=0;lk.textContent="এই পাতা লোড করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।"};document.head.appendChild(sc)}}window.scrollTo(0,0)}
   else if(p[0]==="diag"&&sy){key="diag";box.hidden=true;rd.hidden=true;sy.hidden=false;if(window.__drSymInit&&!window.__drSymDone){window.__drSymDone=1;window.__drSymInit()}window.__drSymF&&window.__drSymF(p[1]||"");window.scrollTo(0,0)}
   else if(p[0]==="quran"&&qn){key="quran";box.hidden=true;rd.hidden=true;qn.hidden=false;if(!qn.firstChild)qn.innerHTML='<div class="drq-grid"><a class="dr-nav" href="#mushaf"><i class="ar">١٥</i><span class="nv"><b>১৫ লাইনের কুরআন</b><small>হাফেজি মুসহাফ, পাতা উল্টে পড়ুন</small></span><u aria-hidden="true">›</u></a><a class="dr-nav" href="#read/arbn"><i class="ar">عب</i><span class="nv"><b>সম্পূর্ণ কুরআন</b><small>আরবি ও বাংলা অনুবাদসহ</small></span><u aria-hidden="true">›</u></a></div>';window.scrollTo(0,0)}
   else if(p[0]==="sys"&&sx){key="sys/"+(+p[1]||0);box.hidden=true;rd.hidden=true;sx.hidden=false;window.__drSysPage&&window.__drSysPage(p[1]||0);window.scrollTo(0,0)}

@@ -232,7 +232,7 @@ body,html{background:#0f2d25!important;font-family:Arial,sans-serif;min-height:1
     <div class='diag-panel-card'>
       <div class='diag-panel-header'>
         <div style='display:flex;align-items:center;gap:10px;'>
-          <img src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjkqW16IAtma1Fy_fpqZgoWBRNtBQFY1q22oqu4asfBgfajkOEw5p1NvRprOcz2scN7zVo0RJ3tmnGnMz3N3S37XSJzpAEfcKL1XZRndeqtquwYIUcVGiK_F9FRj62QzDg5gRhaD7Must_HvhiKYynIT3LRCz1x4iDG10jC29JT8i4c4vLR9nEIsbC35BJ7/s1600/IMG-20260526-WA0002.jpg' alt='Logo' style='width:46px;height:46px;object-fit:contain;border-radius:8px;background:#fff;padding:2px;flex-shrink:0;'/>
+          
           <div>
             <div class='diag-panel-title'>&#128297; ডায়াগনোসিস</div>
             <div class='diag-panel-sub'>সমস্যার ধরন অনুযায়ী ডায়াগনোসিস করুন</div>
@@ -322,7 +322,7 @@ body,html{background:#0f2d25!important;font-family:Arial,sans-serif;min-height:1
         <!-- হেডিং-এর নিচে: বাম বক্স | লোগো মাঝে | ডান বক্স -->
         <div style='display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:0 12px 10px;align-items:center;'>
           <div class='appt-biz-box'>
-            <input class='appt-hdr-input' id='apptBizName' type='text' value='Ruqyah Haven' readonly='readonly' style='font-weight:700;color:#e7c873;background:rgba(255,255,255,0.1);'/>
+            <input class='appt-hdr-input' id='apptBizName' type='text' value='' readonly='readonly' style='font-weight:700;color:#e7c873;background:rgba(255,255,255,0.1);'/>
             <select class='appt-hdr-input' id='apptBizAddr' style='margin-top:4px;cursor:pointer;' onchange='onApptBranchChange(this)'>
               <option value=''>-- ব্রাঞ্চ সিলেক্ট করুন --</option>
               <option value='Narayanganj' data-phone='01883269615'>Narayanganj</option>
@@ -338,7 +338,7 @@ body,html{background:#0f2d25!important;font-family:Arial,sans-serif;min-height:1
               <option value='01577555921'>Jashore — 01577555921</option>
             </select>
           </div>
-          <img alt='Logo' src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjkqW16IAtma1Fy_fpqZgoWBRNtBQFY1q22oqu4asfBgfajkOEw5p1NvRprOcz2scN7zVo0RJ3tmnGnMz3N3S37XSJzpAEfcKL1XZRndeqtquwYIUcVGiK_F9FRj62QzDg5gRhaD7Must_HvhiKYynIT3LRCz1x4iDG10jC29JT8i4c4vLR9nEIsbC35BJ7/s1600/IMG-20260526-WA0002.jpg' style='width:54px;height:54px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;flex-shrink:0;display:block;'/>
+          
           <div class='appt-issue-box'>
             <span class='appt-hdr-label'>তারিখ</span>
             <input class='appt-hdr-date' id='apptDate' type='date'/>
@@ -444,7 +444,7 @@ body,html{background:#0f2d25!important;font-family:Arial,sans-serif;min-height:1
      <!-- হেডিং-এর নিচে: বাম বক্স | লোগো মাঝে | ডান বক্স -->
      <div style='display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:0 12px 10px;align-items:center;'>
       <div style='display:flex;flex-direction:column;gap:4px;'>
-       <input class='appt-hdr-input' id='bizName' type='text' value='Ruqyah Haven' readonly='readonly' style='font-weight:700;color:#e7c873;background:rgba(255,255,255,0.1);'/>
+       <input class='appt-hdr-input' id='bizName' type='text' value='' readonly='readonly' style='font-weight:700;color:#e7c873;background:rgba(255,255,255,0.1);'/>
        <select class='appt-hdr-input' id='bizAddr' style='cursor:pointer;' onchange='onBillBranchChange(this)'>
          <option value=''>-- ব্রাঞ্চ সিলেক্ট করুন --</option>
          <option value='Narayanganj' data-phone='01883269615'>Narayanganj</option>
@@ -460,7 +460,7 @@ body,html{background:#0f2d25!important;font-family:Arial,sans-serif;min-height:1
          <option value='01577555921'>01577555921</option>
        </select>
       </div>
-      <img alt='Logo' id='logoImg' src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjkqW16IAtma1Fy_fpqZgoWBRNtBQFY1q22oqu4asfBgfajkOEw5p1NvRprOcz2scN7zVo0RJ3tmnGnMz3N3S37XSJzpAEfcKL1XZRndeqtquwYIUcVGiK_F9FRj62QzDg5gRhaD7Must_HvhiKYynIT3LRCz1x4iDG10jC29JT8i4c4vLR9nEIsbC35BJ7/s1600/IMG-20260526-WA0002.jpg' style='width:54px;height:54px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;flex-shrink:0;display:block;'/>
+      
       <div style='text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end;'>
        <span style='font-size:9px;color:rgba(255,255,255,0.7);text-transform:uppercase;'>Issue Date</span>
        <input id='issueDate' type='date' style='width:120px;border:1px solid rgba(255,255,255,0.35);border-radius:5px;padding:4px 6px;font-size:11px;color:#fff;background:rgba(255,255,255,0.15);outline:none;font-family:Arial,sans-serif;text-align:center;'/>
@@ -893,7 +893,7 @@ function sendInvoice(){
 
 /* ===== PDF DOWNLOAD ===== */
 function downloadInvoicePDF(){
-  var biz   = document.getElementById('bizName').value.trim() || 'Ruqyah Haven';
+  var biz   = document.getElementById('bizName').value.trim() || '';
   var bizA  = document.getElementById('bizAddr').value.trim();
   var iDate = fmt(document.getElementById('issueDate').value);
   var cN    = document.getElementById('cName').value.trim();
@@ -1014,7 +1014,7 @@ function downloadInvoicePDF(){
     /* header: left info | logo | issue date */
     +'<div class="header-row">'
       +'<div class="header-left">'
-        +'<strong>'+biz+':<br>Cupping &amp; Ruqyah Center<br>'+(bizA?'('+bizA+' Branch)':'')+'</strong>'
+        +'<strong>'+(biz?biz+'<br>':'')+(bizA?'('+bizA+' Branch)':'')+'</strong>'
         +(centerAddr ? centerAddr+'<br>' : '')
         +(centerPhone ? 'Phone: '+centerPhone : '')
       +'</div>'
@@ -1860,7 +1860,7 @@ function downloadFullDiagPDF(){
     +'<div class="page"><div class="box">'
     +'<div class="title">📋 সম্পূর্ণ ডায়াগনোসিস রিপোর্ট</div>'
     +'<div class="hrow">'
-      +'<div class="hl"><strong>Ruqyah Haven — Cupping &amp; Ruqyah Center</strong>'
+      +'<div class="hl">'
         +'নাম: '+( info.name||'—')+'<br>'
         +'ফোন: '+(info.phone||'—')+'<br>'
         +(ageDisplay?'বয়স: '+ageDisplay+'<br>':'')
@@ -1870,7 +1870,7 @@ function downloadFullDiagPDF(){
       +'<div class="hr"><strong>তারিখ: '+dateStr+'</strong><br>মোট লক্ষণ: <strong>'+totalCount+'টি</strong></div>'
     +'</div>'
     +'<table><tbody>'+allRows+'</tbody></table>'
-    +'<div class="footer">Ruqyah Haven | আল্লাহ শেফা দিন। আমীন।</div>'
+    +'<div class="footer">আল্লাহ শেফা দিন। আমীন।</div>'
     +'</div></div>'
     +'<script>window.onload=function(){setTimeout(function(){window.print();},800);};<\/script>'
     +'</body></html>';
@@ -2220,7 +2220,7 @@ function openPDFTab(html){
 
 /* ===== APPOINTMENT PDF ===== */
 function downloadApptPDF(){
-  var biz    = (document.getElementById('apptBizName')||{}).value||'Ruqyah Haven';
+  var biz    = (document.getElementById('apptBizName')||{}).value||'';
   var branch = (document.getElementById('apptBizAddr')||{}).value||'';
   var date   = fmt(document.getElementById('apptDate').value);
   var token  = document.getElementById('apptToken').value||'';
@@ -2335,7 +2335,7 @@ function downloadDiagPDF(){
     +'<div class="page"><div class="box">'
     +'<div class="title">🔬 '+diagTitle+' রিপোর্ট</div>'
     +'<div class="hrow">'
-      +'<div class="hl"><strong>Ruqyah Haven</strong>Cupping &amp; Ruqyah Center'
+      +'<div class="hl">'
         +(patName?'<br>রোগী: '+patName:'')
         +(patPhone?'<br>ফোন: '+patPhone:'')
       +'</div>'
@@ -2344,7 +2344,7 @@ function downloadDiagPDF(){
     +'</div>'
     +'<table><thead><tr><th>#</th><th>সমস্যার বিবরণ</th></tr></thead>'
     +'<tbody>'+rows+'</tbody></table>'
-    +'<div class="footer">Ruqyah Haven | আল্লাহ শেফা দিন। আমীন।</div>'
+    +'<div class="footer">আল্লাহ শেফা দিন। আমীন।</div>'
     +'</div></div>'
     +'<script>window.onload=function(){setTimeout(function(){window.print();},800);};<\/script>'
     +'</body></html>';

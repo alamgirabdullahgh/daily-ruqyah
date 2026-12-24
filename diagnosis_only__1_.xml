@@ -175,12 +175,12 @@ body,html{background:#111!important;font-family:Arial,sans-serif;min-height:100v
     <div class='site-header-top'>
       <div class='site-header-container'>
         <div class='site-logo-block'>
-          <img alt='Shop Logo' referrerpolicy='no-referrer' src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjrSRVDTGxLMGxp7mMEyTmO_6xAbYzOE5cRt4YAhGStdqDULQI1GpRQIF9n3DBljhqxN4mQYQwdn-c7SlYcYdnll3P76zPlXkyOJDYE6DvsfuV_j4l1vDpXE-hwPsIWRq0mYX_rnLNiTdh7w2qM2GeQRhTZeaM1CX_ot6WQGnJpKGl_U_udmAQiugEL3o_z/s1254/ChatGPT%20Image%20May%2022,%202026,%2012_23_34%20AM.png'/>
+          
           <h1>Raqi Alamgir Abdullah</h1>
         </div>
       </div>
     </div>
-    <img alt='Header Banner' class='site-header-img' src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjkqW16IAtma1Fy_fpqZgoWBRNtBQFY1q22oqu4asfBgfajkOEw5p1NvRprOcz2scN7zVo0RJ3tmnGnMz3N3S37XSJzpAEfcKL1XZRndeqtquwYIUcVGiK_F9FRj62QzDg5gRhaD7Must_HvhiKYynIT3LRCz1x4iDG10jC29JT8i4c4vLR9nEIsbC35BJ7/s1600/IMG-20260526-WA0002.jpg'/>
+    
   </header>
 
   <!-- ===== DIAGNOSIS PANEL ===== -->
@@ -188,7 +188,7 @@ body,html{background:#111!important;font-family:Arial,sans-serif;min-height:100v
     <div class='diag-panel-card'>
       <div class='diag-panel-header'>
         <div style='display:flex;align-items:center;gap:10px;'>
-          <img src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjkqW16IAtma1Fy_fpqZgoWBRNtBQFY1q22oqu4asfBgfajkOEw5p1NvRprOcz2scN7zVo0RJ3tmnGnMz3N3S37XSJzpAEfcKL1XZRndeqtquwYIUcVGiK_F9FRj62QzDg5gRhaD7Must_HvhiKYynIT3LRCz1x4iDG10jC29JT8i4c4vLR9nEIsbC35BJ7/s1600/IMG-20260526-WA0002.jpg' alt='Logo' style='width:46px;height:46px;object-fit:contain;border-radius:8px;background:#fff;padding:2px;flex-shrink:0;'/>
+          
           <div>
             <div class='diag-panel-title'>&#128297; ডায়াগনোসিস</div>
             <div class='diag-panel-sub'>সমস্যার ধরন অনুযায়ী ডায়াগনোসিস করুন</div>
@@ -245,7 +245,7 @@ body,html{background:#111!important;font-family:Arial,sans-serif;min-height:100v
         <input type='hidden' id='cAge' value=''/>
         <input type='hidden' id='cGender' value=''/>
         <input type='hidden' id='issueDate' value=''/>
-        <input type='hidden' id='bizName' value='Ruqyah Haven'/>
+        <input type='hidden' id='bizName' value=''/>
         <input type='hidden' id='centerPhone' value=''/>
         <input type='hidden' id='apptBizWA' value=''/>
         <input type='hidden' id='logoImg' value=''/>
@@ -1226,7 +1226,6 @@ function sendDiagnosis(){
   var m = '';
   m += d.title + ' রিপোর্ট\n';
   m += '━━━━━━━━━━━━━━━━━━━━\n';
-  m += '&#x1F3E2; *প্রতিষ্ঠান:* Ruqyah Haven\n';
   if(name)  m += '&#x1F464; *নাম:* ' + name + '\n';
   if(phone) m += '&#x1F4F1; *ফোন:* ' + phone + '\n';
   m += '━━━━━━━━━━━━━━━━━━━━\n';
@@ -1462,7 +1461,7 @@ function showFinalCombinedResult(){
 
 function downloadFullDiagPDF(imageMode){
   var info = diagPatientInfo;
-  var logoSrc = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjkqW16IAtma1Fy_fpqZgoWBRNtBQFY1q22oqu4asfBgfajkOEw5p1NvRprOcz2scN7zVo0RJ3tmnGnMz3N3S37XSJzpAEfcKL1XZRndeqtquwYIUcVGiK_F9FRj62QzDg5gRhaD7Must_HvhiKYynIT3LRCz1x4iDG10jC29JT8i4c4vLR9nEIsbC35BJ7/s1600/IMG-20260526-WA0002.jpg';
+  var logoSrc = '';
   var today = new Date();
   var dateStr = String(today.getDate()).padStart(2,'0')+'.'+String(today.getMonth()+1).padStart(2,'0')+'.'+String(today.getFullYear()).slice(2);
   var diagColors2 = {bodnazar:'#5c3a1a', jadu:'#2d1a5c', jinn:'#1a3a5c', waswasa:'#4a1a5c', bachcha:'#1a5c4a'};
@@ -1508,17 +1507,17 @@ function downloadFullDiagPDF(imageMode){
     +'<div class="page"><div class="box">'
     +'<div class="title">&#x1F4CB; সম্পূর্ণ ডায়াগনোসিস রিপোর্ট</div>'
     +'<div class="hrow">'
-      +'<div class="hl"><strong>Ruqyah Haven — Cupping &amp; Ruqyah Center</strong>'
+      +'<div class="hl">'
         +'নাম: '+(info.name||'—')+'<br>'
         +'ফোন: '+(info.phone||'—')+'<br>'
         +(ageDisplay?'বয়স: '+ageDisplay+'<br>':'')
         +(info.diagFor==='self'?'নিজের জন্য':'অন্যের জন্য')
       +'</div>'
-      +'<div class="hc"><img src="'+logoSrc+'"/></div>'
+      +'<div class="hc"></div>'
       +'<div class="hr"><strong>তারিখ: '+dateStr+'</strong><br>মোট লক্ষণ: <strong>'+totalCount+'টি</strong></div>'
     +'</div>'
     +'<table><tbody>'+allRows+'</tbody></table>'
-    +'<div class="footer">Ruqyah Haven | আল্লাহ সুবহানাহু ওয়া তাআলা শিফা দান করুন।</div>'
+    +'<div class="footer">আল্লাহ সুবহানাহু ওয়া তাআলা শিফা দান করুন।</div>'
     +'</div>'
     +'<script>window.onload=function(){setTimeout(function(){window.print();},800);};<\/script>'
     +'</body></html>';
