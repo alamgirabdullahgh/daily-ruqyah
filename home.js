@@ -75,16 +75,7 @@
    try{a.currentTime=0;await a.play()}catch(e){}
    upd()};
   G.forEach(function(g,gi){
-   var tab=gi>=TS&&gi<=TE;
-   if(tab){
-    if(gi!==TS)return;
-    /* এক কার্ডে ট্যাব: বদনজর · জাদু · জিন · ৩টি একসাথে। প্রতিটি ট্যাবে আগের তিন অপশনই থাকে, তার নিচে সেই বিষয়ের সাতটি অক্ষের চার্ট (৩টি একসাথে = তিনটি চার্টই) */
-    var names=G.slice(TS,TE+1).map(function(x){return esc(x[0])}).concat(['<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>৩টি একসাথে</span>']);
-    h+='<section class="drq-card drq-tabcard"><h3 class="drq-tabs" role="tablist">'+names.map(function(n,i){return '<button type="button" role="tab" class="drq-tab'+(i?'':' on')+(i===3?' drq-tab-all':'')+'" data-t="'+i+'" aria-selected="'+(i?'false':'true')+'"'+(i===3?' aria-label="তিনটি একসাথে"':'')+'>'+n+'</button>'}).join('')+'</h3>';
-    for(var k=TS;k<=TE;k++)h+=ulOf(G[k],' data-pane="'+(k-TS)+'"'+(k>TS?' hidden':''),'drq-two drq-three',G[k][0]);
-    h+=ulOf(["সব",[["সিমটম ডায়াগনোসিস","#diag"],["রেসপন্স ডায়াগনোসিস","#resp"],["ট্রিটমেন্ট","#treat"]]],' data-pane="'+(TE-TS+1)+'" hidden','drq-two drq-three','সব')+'</section>';
-    return;
-   }
+   if(gi>=TS&&gi<=TE)return; /* বদনজর·জাদু·জিন ট্যাব-কার্ড আপাতত বাদ (archive/middle-card ব্রাঞ্চে আছে) */
    if(gi===0){h+=dailyCard(g[0]);return}
    h+='<section class="drq-card"><h3>'+esc(g[0])+'</h3>'+ulOf(g,'',gi===0?'drq-two':'',gi===0?'দৈনন্দিন':'')+'</section>';
   });

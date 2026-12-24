@@ -15,7 +15,7 @@ for _fn in _files:
             for k in c.get("keys", []):
                 items.append((k["s"], k["a"], k.get("from") or 1, k.get("to") or 999, f"{_fn}:{g['section']}›{c['name']}"))
 ax = json.load(open(D / "axis-ayat.json", encoding="utf-8"))
-for gi, G in enumerate(ax["axes"]):
+for gi, G in enumerate(ax["axes"] if "--chart" in sys.argv else []):
     for ci, col in enumerate(G["cols"]):
         for oi, o in enumerate(col["opts"]):
             b = ax["cells"][f"{gi}.{ci}.{oi}"]["b"][0]
