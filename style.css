@@ -1375,3 +1375,9 @@ body:not(.dr-cust) .dg-ci{display:none!important}
 body.is-home #drLanding .drq-grid>.drq-ban{margin:7px 0}
 body.is-home #drLanding>.drq-ban,body.is-home #drLanding .drq-grid~.drq-ban{margin:10px 0 6px}
 @media (min-width:640px){.drq-grid>.drq-ban{grid-column:1/-1;order:1}}
+
+/* হাদিয়ার স্থির ব্যানার ও Daily Reply ব্যানার */
+.drq-had{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 3px 0;padding:8px 12px;border-radius:14px;background:var(--card-bg);border:1px solid var(--border-light);border-top:3px solid #c9a24a;box-shadow:var(--shadow-card);color:var(--primary);font-weight:800;font-size:17px;text-decoration:none}
+.drq-had i{flex:none;width:36px;height:36px;border-radius:50%;background:#25d366;color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.drq-had i svg{width:22px;height:22px}
+.drq-ban-re{margin:7px 3px 0;background:#131e28}.drq-ban-re .drq-ban-b{background:#5eead4;color:#131e28}
