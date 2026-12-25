@@ -90,7 +90,7 @@
  /* দুই অ্যাপের ডাউনলোড ব্যানার: ব্রাউজার দুই কার্ডের মাঝে, PDF to OCR নিচের নেভিগেশন বারের উপরে */
  var ban=function(cls,icon,name,sub,repo,file){return '<a class="drq-ban '+cls+'" href="https://github.com/alamgirabdullahgh/'+repo+'/releases/latest/download/'+file+'" rel="noopener" aria-label="'+name+' ডাউনলোড করুন"><img src="'+icon+'" alt="" width="40" height="40"><span class="drq-ban-t"><b>'+name+'</b><small>'+sub+'</small></span><span class="drq-ban-b">ডাউনলোড</span></a>'};
  var dx=g.querySelector('.drq-dx');
- if(dx)dx.insertAdjacentHTML('beforebegin',ban('drq-ban-br','icons/app-browser.svg','Daily Browser','বলুন, কাজ করবে এজেন্ট ব্রাউজার','Daily-Browser','DailyBrowser.apk'));
+ if(dx)dx.insertAdjacentHTML('beforebegin',ban('drq-ban-br','icons/app-browser.svg','Daily Browser','স্মার্ট এজেন্ট ব্রাউজার','Daily-Browser','DailyBrowser.apk'));
  g.insertAdjacentHTML('afterend',ban('drq-ban-ocr','icons/app-pdfocr.png','PDF to OCR','PDF ও ছবি থেকে লেখা বের করুন','pdf-ocr-app','PDF-to-OCR.apk'));})();
   var tk=document.getElementById("drSupTk");
   var startTk=function(){if(window.__drTicker)window.__drTicker(tk,function(){var a=(window.__drSunnahRules&&window.__drSunnahRules.support)||[];var st=document.getElementById("drSupSt");var s0=a.filter(function(x){return /হাদিয়া/.test(x)})[0]||a[0]||"";if(st){var tt=st.querySelector(".drq-st-t");if(tt&&tt.getAttribute("data-s")!==s0){tt.setAttribute("data-s",s0);var m=s0.match(/^([^,،]+[,،])\s*(.+)$/);tt.innerHTML=m?"<span>"+esc(m[1])+"</span><span>"+esc(m[2])+"</span>":"<span>"+esc(s0)+"</span>"}st.hidden=!s0}return a.filter(function(x){return x!==s0})});else setTimeout(startTk,300)};
