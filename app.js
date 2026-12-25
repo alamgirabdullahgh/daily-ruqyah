@@ -1758,11 +1758,11 @@ function drUpdater(){
  if(!native)return; // ওয়েবে ব্রাউজার নিজেই নতুন করে; আপডেট বোতাম শুধু ইনস্টল করা অ্যাপে
  let cur=null,nw=null,busy=false,pend=false,can=true,t0=0;
  // আপডেট বোতাম: আকার একই থাকে। চাপলে "Update" ঝাপসা প্লেসহোল্ডার হয়ে যায়, বোতামের ভেতরেই পার্সেন্টেজ/Installing… দেখায় ও বোতামটাই প্রগ্রেস বার
- const label=()=>{ph.textContent=can?"Update":"Allow update"};
+ const label=()=>{btn.classList.remove("msg");ph.textContent=can?"Update":"Allow update"};
  const show=()=>{const has=!!(nw&&cur&&nw.versionCode>cur.versionCode);fl.hidden=!(has||busy);if(!busy)label()};
  const setP=(p,t)=>{btn.style.setProperty("--p",p+"%");pt.textContent=t==null?p+"%":t};
  const idle=()=>{busy=false;btn.disabled=false;btn.classList.remove("busy");btn.style.removeProperty("--p");pt.textContent="";show()};
- const toast=t=>{ph.textContent=t;setTimeout(()=>{if(!busy)label()},3500)};
+ const toast=t=>{btn.classList.add("msg");ph.textContent=t;setTimeout(()=>{if(!busy)label()},3500)};
  const closeSide=()=>{const sd=$("drSide");sd.classList.remove("on");$("drScrim").classList.remove("on");document.body.classList.remove("dr-lock")};
  const check=async()=>{if(busy)return;
   try{cur=await P.info();can=!!cur.canInstall;nw=await P.check();lsSet("drChk",String(Date.now()))}catch(e){}
@@ -1772,7 +1772,7 @@ function drUpdater(){
   let i;try{i=await P.info()}catch(e){return}
   can=!!i.canInstall;
   if(!can){if(auto)return;pend=true;closeSide();try{await P.openSettings()}catch(e){}return}
-  busy=true;btn.disabled=true;btn.classList.add("busy");fl.hidden=false;t0=Date.now();setP(0);
+  busy=true;label();btn.disabled=true;btn.classList.add("busy");fl.hidden=false;t0=Date.now();setP(0);
   let h=null;try{h=await P.addListener("progress",e=>setP(e.pct))}catch(e){}
   try{await P.install({url:nw.url});setP(100,"Installing…");setTimeout(idle,60000)}
   catch(e){idle();toast("ব্যর্থ — আবার চাপুন")}

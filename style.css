@@ -341,6 +341,7 @@ body.is-home #drWidget .drw{border-radius:24px 24px 0 0}
 /* আপডেট বোতাম: "Update" লেখা বড় ও পেছনে স্পষ্ট; পার্সেন্ট/ইনস্টল ডানে আলাদা */
 .dr-ubtn .ph{font-size:22px;font-weight:800;letter-spacing:.01em}
 .dr-ubtn.busy .ph{opacity:.45}
+.dr-ubtn.msg .ph{font-size:13.5px;letter-spacing:0;padding:0 8px}
 .dr-ubtn.busy .pt{justify-content:center;font-size:17px;font-weight:800}
 
 /* ১৫ লাইনের মুসহাফ-পাঠ: নীল-কালি ও জাফরান থিম, পাতা-ওল্টানো বই */
@@ -1385,7 +1386,7 @@ body.is-home #drLanding>.drq-ban,body.is-home #drLanding .drq-grid~.drq-ban{marg
 .drq-had-b{flex:none;display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;background:#0f7a4a;color:#fff;font-weight:700;font-size:13px}
 .drq-ban-re{margin:7px 3px 0;background:#131e28}.drq-ban-re .drq-ban-b{background:#5eead4;color:#131e28}
 /* হোম এক পর্দায়: ব্যানার ও কার্ডের উচ্চতা আগের মতো; শুধু মাঝের ফাঁকা কম, বাড়তি জায়গা থাকে সবার নিচে */
-body.is-home #drLanding .drq-had{margin:4px 3px 0;padding:9px 10px}
+body.is-home #drLanding .drq-had{margin:4px 3px 0;padding:9px 10px;background:none;border:1px solid transparent;box-shadow:none}
 body.is-home #drLanding .drq-ban-re{margin:4px 3px 0}
 body.is-home #drLanding .drq-grid{margin-top:4px!important;margin-bottom:0!important;row-gap:0!important}
 body.is-home #drLanding .drq-grid>.drq-ban{margin:4px 0}
