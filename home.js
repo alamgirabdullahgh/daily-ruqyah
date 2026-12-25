@@ -97,7 +97,11 @@
   var fitH=function(){var nav=document.querySelector(".dr-bnav"),last=H.querySelector(".drq-ban-ocr");if(!nav||!last||!document.body.classList.contains("is-home"))return;
    if(H.querySelector(".drq-aup:not([hidden]),.drq-live:not([hidden])"))return; /* অডিও/PDF প্যানেল খোলা থাকলে মাপ বদলায় না */
    /* শুধু ছোট পর্দায়, উপচে পড়লে তবেই ছোট হয়; ফাঁকা বা উচ্চতায় হাত দেয় না */
-   H.style.zoom="";var z=1;for(var i=0;i<4;i++){var h=H.getBoundingClientRect().height,over=last.getBoundingClientRect().bottom+window.scrollY+3-nav.getBoundingClientRect().top;if(over<=0||!h)break;z=Math.max(.66,z*(1-over/h));H.style.zoom=z.toFixed(3)}};
+   var re=H.querySelector(".drq-ban-re");if(re)re.style.marginTop="";
+   var room=function(){return nav.getBoundingClientRect().top-last.getBoundingClientRect().bottom-window.scrollY};
+   H.style.zoom="";var z=1;for(var i=0;i<4;i++){var h=H.getBoundingClientRect().height,over=3-room();if(over<=0||!h)break;z=Math.max(.66,z*(1-over/h));H.style.zoom=z.toFixed(3)}
+   /* বারের ওপরে বাড়তি জায়গা থাকলে হাদিয়া ব্যানারের নিচের সবকিছু নামে; বারের ওপরে ৫px থাকে (খুব লম্বা পর্দায় সর্বোচ্চ ২৪px নামে) */
+   var free=room()-5;if(re&&free>0)re.style.marginTop=((parseFloat(getComputedStyle(re).marginTop)||0)+Math.min(24,free)/z).toFixed(1)+"px"};
   [300,1200,3000].forEach(function(t){setTimeout(fitH,t)});window.addEventListener("resize",fitH);window.addEventListener("hashchange",function(){setTimeout(fitH,200)});
   fitT();setTimeout(fitT,400);
   setTimeout(function(){window.__drHomePrebuild&&window.__drHomePrebuild()},1500); /* PDF আগে থেকে ব্যাকগ্রাউন্ডে বানানো থাকে */
