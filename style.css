@@ -1378,17 +1378,18 @@ body.is-home #drLanding>.drq-ban,body.is-home #drLanding .drq-grid~.drq-ban{marg
 
 /* হাদিয়ার স্থির ব্যানার ও Daily Reply ব্যানার */
 .drq-had{display:flex;align-items:center;gap:10px;margin:5px 3px 0;padding:5px 10px;border-radius:14px;background:var(--card-bg);border:1px solid #c9a24a;box-shadow:var(--shadow-card);color:var(--primary);text-decoration:none}
-.drq-had-ic{flex:none;width:36px;height:36px;border-radius:10px;background:#0d4a3a;color:#e3c67b;display:flex;align-items:center;justify-content:center}
+.drq-had-ic{flex:none;width:40px;height:40px;border-radius:10px;background:#0d4a3a;color:#e3c67b;display:flex;align-items:center;justify-content:center}
 .drq-had-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
 .drq-had-t b{font-size:15.5px}
 .drq-had-t small{font-size:12.5px;color:var(--text-muted,inherit)}
 .drq-had-b{flex:none;display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;background:#0f7a4a;color:#fff;font-weight:700;font-size:13px}
 .drq-ban-re{margin:7px 3px 0;background:#131e28}.drq-ban-re .drq-ban-b{background:#5eead4;color:#131e28}
-/* হোম এক পর্দায়: ব্যানার ও কার্ডের ফাঁকা অল্প অল্প করে কমানো (বাকিটা home.js-এর fitH মেলায়) */
-body.is-home #drLanding .drq-ban{padding:5px 10px}
-body.is-home #drLanding .drq-ban img{width:36px;height:36px}
-body.is-home #drLanding .drq-ban-t{line-height:1.25}
-body.is-home #drLanding .drq-ban-b{padding:5px 13px}
-body.is-home #drLanding .drq-ban-re{margin:5px 3px 0}
-body.is-home #drLanding .drq-grid>.drq-ban{margin:5px 0}
-body.is-home #drLanding .drq-grid~.drq-ban{margin:5px 0 3px}
+/* হোম এক পর্দায়: ব্যানার ও কার্ডের উচ্চতা আগের মতো; শুধু মাঝের ফাঁকা কম, বাড়তি জায়গা থাকে সবার নিচে */
+body.is-home #drLanding .drq-had{margin:4px 3px 0;padding:9px 10px}
+body.is-home #drLanding .drq-ban-re{margin:4px 3px 0}
+body.is-home #drLanding .drq-grid{margin-top:4px!important;margin-bottom:0!important;row-gap:0!important}
+body.is-home #drLanding .drq-grid>.drq-ban{margin:4px 0}
+body.is-home #drLanding .drq-grid~.drq-ban{margin:4px 0 auto}
+/* কার্ডের ভেতরের ফাঁকা অল্প কমানো (বোতামের মাপ আগের মতো) */
+body.is-home #drLanding .drq-grid>.drq-card{padding-bottom:4px}
+body.is-home #drLanding .drq-grid>.drq-card>h3,body.is-home #drLanding .drq-grid>.drq-card>.dsy-h{padding-top:5px;padding-bottom:4px}

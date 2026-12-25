@@ -96,12 +96,8 @@
   /* স্ক্রল ছাড়া এক পর্দা: শেষ ব্যানার নিচের বারের তলায় গেলে হোমের অংশটুকু ঠিক ততটাই ছোট হয় (সর্বনিম্ন ৭৮%) */
   var fitH=function(){var nav=document.querySelector(".dr-bnav"),last=H.querySelector(".drq-ban-ocr");if(!nav||!last||!document.body.classList.contains("is-home"))return;
    if(H.querySelector(".drq-aup:not([hidden]),.drq-live:not([hidden])"))return; /* অডিও/PDF প্যানেল খোলা থাকলে মাপ বদলায় না */
-   var sp=[].slice.call(H.querySelectorAll(".drq-daily,.drq-ban-br,.drq-dx,.drq-ban-ocr")),grid=H.querySelector(".drq-grid");
-   sp.forEach(function(e){e.style.marginTop=""});if(grid)grid.style.marginTop="";H.style.zoom="";
-   var gapOver=function(){return last.getBoundingClientRect().bottom+window.scrollY+3-nav.getBoundingClientRect().top};
-   var z=1;for(var i=0;i<4;i++){var h=H.getBoundingClientRect().height,over=gapOver();if(over<=0||!h)break;z=Math.max(.72,z*(1-over/h));H.style.zoom=z.toFixed(3)}
-   /* বাড়তি জায়গা থাকলে এক ফাঁকে জমা না রেখে কার্ড-ব্যানারের মাঝে সমান ভাগ */
-   if(grid&&sp.length){grid.style.marginTop="0px";var free=-gapOver();if(free>0){var add=Math.min(14,free/sp.length)/z;sp.forEach(function(e){e.style.marginTop=((parseFloat(getComputedStyle(e).marginTop)||0)+add).toFixed(1)+"px"})}}};
+   /* শুধু ছোট পর্দায়, উপচে পড়লে তবেই ছোট হয়; ফাঁকা বা উচ্চতায় হাত দেয় না */
+   H.style.zoom="";var z=1;for(var i=0;i<4;i++){var h=H.getBoundingClientRect().height,over=last.getBoundingClientRect().bottom+window.scrollY+3-nav.getBoundingClientRect().top;if(over<=0||!h)break;z=Math.max(.66,z*(1-over/h));H.style.zoom=z.toFixed(3)}};
   [300,1200,3000].forEach(function(t){setTimeout(fitH,t)});window.addEventListener("resize",fitH);window.addEventListener("hashchange",function(){setTimeout(fitH,200)});
   fitT();setTimeout(fitT,400);
   setTimeout(function(){window.__drHomePrebuild&&window.__drHomePrebuild()},1500); /* PDF আগে থেকে ব্যাকগ্রাউন্ডে বানানো থাকে */
