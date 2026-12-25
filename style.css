@@ -1381,3 +1381,14 @@ body.is-home #drLanding>.drq-ban,body.is-home #drLanding .drq-grid~.drq-ban{marg
 .drq-had i{flex:none;width:36px;height:36px;border-radius:50%;background:#25d366;color:#fff;display:inline-flex;align-items:center;justify-content:center}
 .drq-had i svg{width:22px;height:22px}
 .drq-ban-re{margin:7px 3px 0;background:#131e28}.drq-ban-re .drq-ban-b{background:#5eead4;color:#131e28}
+/* হোম এক পর্দায়: ব্যানার ও কার্ডের ফাঁকা অল্প অল্প করে কমানো (বাকিটা home.js-এর fitH মেলায়) */
+body.is-home #drLanding .drq-had{margin-top:5px;padding:5px 12px;font-size:16px}
+body.is-home #drLanding .drq-had i{width:32px;height:32px}
+body.is-home #drLanding .drq-had i svg{width:19px;height:19px}
+body.is-home #drLanding .drq-ban{padding:5px 10px}
+body.is-home #drLanding .drq-ban img{width:36px;height:36px}
+body.is-home #drLanding .drq-ban-t{line-height:1.25}
+body.is-home #drLanding .drq-ban-b{padding:5px 13px}
+body.is-home #drLanding .drq-ban-re{margin:5px 3px 0}
+body.is-home #drLanding .drq-grid>.drq-ban{margin:5px 0}
+body.is-home #drLanding .drq-grid~.drq-ban{margin:5px 0 3px}
