@@ -1394,3 +1394,6 @@ body.is-home #drLanding .drq-grid~.drq-ban{margin:4px 0 auto}
 /* কার্ডের ভেতরের ফাঁকা অল্প কমানো (বোতামের মাপ আগের মতো) */
 body.is-home #drLanding .drq-grid>.drq-card{padding-bottom:4px}
 body.is-home #drLanding .drq-grid>.drq-card>h3,body.is-home #drLanding .drq-grid>.drq-card>.dsy-h{padding-top:5px;padding-bottom:4px}
+/* অঙ্গ/রোগভিত্তিক পাতার হেডিং: আলাদা ব্যাকগ্রাউন্ড নেই (ইনলাইন স্টাইল চাপা দিতে !important); শারীরিক ও মানসিক অংশের মাঝে বড় ফাঁকা */
+.dr-combo-h:has(.dr-hb){background:none!important;border:0!important;box-shadow:none!important}
+.dr-physhost~.dr-physhost .dr-combo-h:has(.dr-hb){margin-top:40px!important}
