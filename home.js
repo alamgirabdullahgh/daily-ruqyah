@@ -87,11 +87,11 @@
   (function(){var g=H.querySelector('.drq-grid')||H;if(g.querySelector('.drq-dx'))return;
  var dxli=function(label,href,kind,cat,noAudio){var c=esc(cat),l=label.replace(' ','<br>'),al=esc(label);return '<li class="drq-ai"><div class="drq-air"><a href="'+href+'"><span>'+l+'</span></a><span class="drq-bt"><button type="button" class="drq-pd" data-au="'+kind+'" data-c="'+c+'" aria-label="'+al+' — PDF"><span class="drq-bi">📄</span><span class="drq-bl"> PDF</span></button>'+(noAudio?'':'<button type="button" class="drq-au" data-au="'+kind+'" data-c="'+c+'" aria-label="'+al+' — অডিও">🔊<span class="drq-bl"> অডিও</span></button>')+'</span></div><div class="drq-aup" data-k="pdf" hidden></div>'+(noAudio?'':'<div class="drq-aup" data-k="au" hidden></div>')+'</li>'};
  g.insertAdjacentHTML('beforeend','<section class="drq-card drq-tabcard drq-dx"><h3 class="drq-tabs"><span class="drq-tab on" style="pointer-events:none;grid-column:1/-1;justify-content:flex-start">বদনজর · জাদু · জিন</span></h3><ul class="drq-opts drq-two drq-three">'+dxli('সিমটম ডায়াগনোসিস','#lkd','sym','সব',true)+dxli('রেসপন্স ডায়াগনোসিস','#dgn','x','ডায়াগনোসিস · বদনজর জাদু জিন')+dxli('ট্রিটমেন্ট','#dtx','x','চিকিৎসা · বদনজর জাদু জিন')+'</ul></section>');
- /* দুই অ্যাপের ডাউনলোড ব্যানার: ব্রাউজার দুই কার্ডের মাঝে, PDF to OCR নিচের নেভিগেশন বারের উপরে */
+ /* দুই অ্যাপের ডাউনলোড ব্যানার: ব্রাউজার দুই কার্ডের মাঝে, Daily OCR নিচের নেভিগেশন বারের উপরে */
  var ban=function(cls,icon,name,sub,repo,file){return '<a class="drq-ban '+cls+'" href="https://github.com/alamgirabdullahgh/'+repo+'/releases/latest/download/'+file+'" rel="noopener" aria-label="'+name+' ডাউনলোড করুন"><img src="'+icon+'" alt="" width="40" height="40"><span class="drq-ban-t"><b>'+name+'</b><small>'+sub+'</small></span><span class="drq-ban-b">ডাউনলোড</span></a>'};
  var dx=g.querySelector('.drq-dx');
  if(dx)dx.insertAdjacentHTML('beforebegin',ban('drq-ban-br','icons/app-browser.svg','Daily Browser','স্মার্ট এজেন্ট ব্রাউজার','Daily-Browser','DailyBrowser.apk'));
- g.insertAdjacentHTML('afterend',ban('drq-ban-ocr','icons/app-pdfocr.png','PDF to OCR','PDF ও ছবি থেকে লেখা বের করুন','pdf-ocr-app','PDF-to-OCR.apk'));})();
+ g.insertAdjacentHTML('afterend',ban('drq-ban-ocr','icons/app-pdfocr.png','Daily OCR','PDF ও Image থেকে লেখা বের করুন','Daily-OCR','DailyOCR.apk'));})();
   window.__drLandingFit=function(){fitT()};
   /* স্ক্রল ছাড়া এক পর্দা: শেষ ব্যানার নিচের বারের তলায় গেলে হোমের অংশটুকু ঠিক ততটাই ছোট হয় (সর্বনিম্ন ৭৮%) */
   var fitH=function(){var nav=document.querySelector(".dr-bnav"),last=H.querySelector(".drq-ban-ocr");if(!nav||!last||!document.body.classList.contains("is-home"))return;
