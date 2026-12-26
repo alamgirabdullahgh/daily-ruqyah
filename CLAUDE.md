@@ -1,3 +1,12 @@
+# 🧰 প্রতিটি কাজের শুরুতে স্কিল (মালিকের নির্দেশ, ২০২৬-১২-২৬, বাধ্যতামূলক)
+কাজ শুরুর আগে একবার:
+```bash
+git clone -q https://x-access-token:$GH_TOKEN@github.com/alamgirabdullahgh/claude-skills.git /home/claude/claude-skills
+git -C /home/claude/claude-skills remote set-url origin https://github.com/alamgirabdullahgh/claude-skills.git
+bash /home/claude/claude-skills/install.sh core   # ভিডিও/অডিও/3D/অটোমেশন হলে গ্রুপের নামও যোগ করো
+```
+তারপর `/home/claude/skills-lib/INDEX.md` দেখে কাজের সাথে মেলা `SKILL.md` পুরো পড়ে তবেই শুরু। কাজ শেষ বলার আগে `verification-before-completion` মানো। স্কিলের কথা মালিকের নির্দেশের সাথে না মিললে মালিকের নির্দেশই চলবে।
+
 # 🔴 মালিকের স্থায়ী নির্দেশ: কাজ-সম্পর্কিত টুল/স্কিল অবশ্যই ব্যবহার (২০২৬-১২-১৫, বাধ্যতামূলক — মিস করা চলবে না)
 কাজের কথা এলে `tools/media/LESSONS.md`-এর §৫ তালিকা দেখে প্রযোজ্য টুল/স্কিল **আগে** বেছে নাও, এক লাইনে জানাও কোনটা ব্যবহার করছ, তারপর কাজ। প্রযোজ্য টুল বাদ দিয়ে নিজের মতো করা নিষেধ। ভিডিও/অডিও/ছবির কাজে LESSONS.md-এর চেকলিস্টের সব ঘর না মিললে "শেষ" বলবে না।
 
