@@ -1397,3 +1397,13 @@ body.is-home #drLanding .drq-grid>.drq-card>h3,body.is-home #drLanding .drq-grid
 /* অঙ্গ/রোগভিত্তিক পাতার হেডিং: আলাদা ব্যাকগ্রাউন্ড নেই (ইনলাইন স্টাইল চাপা দিতে !important); শারীরিক ও মানসিক অংশের মাঝে বড় ফাঁকা */
 .dr-combo-h:has(.dr-hb){background:none!important;border:0!important;box-shadow:none!important}
 .dr-physhost~.dr-physhost .dr-combo-h:has(.dr-hb){margin-top:40px!important}
+
+/* পারা/পৃষ্ঠা বাছাই */
+.qi-go .qi-pf{flex:1;min-width:0;height:48px;padding:0;border-radius:10px;border:1px solid var(--border-light);background:var(--bg,#f4f0e4);color:var(--text-main);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.qi-go .qi-pf+.qi-pf{margin-left:0}
+.qi-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.qi-bx{width:100%;max-width:360px;max-height:80vh;overflow:auto;background:var(--card-bg,#fffdf8);border-radius:16px;padding:14px}
+.qi-bh{text-align:center;font-weight:800;color:var(--primary);margin-bottom:10px}
+.qi-gr{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.qi-gr button{height:46px;border-radius:10px;border:1px solid var(--border-light);background:transparent;color:var(--text-main);font:inherit;font-size:17px;cursor:pointer}
+.qi-gr button.on{background:var(--primary);color:#fff}

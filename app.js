@@ -1572,11 +1572,18 @@ window.__drQIdx=function(kind,sub){
  else{const last=+lsGet("drLast","0");if(last>=1&&last<=114)W.appendChild(row("📖","পুনরায় শুরু করুন","সূরা "+SBN[last-1]+ago(lsGet("drLastT","0")),()=>goTo(last,0),0,"hi"))}
  W.appendChild(row("☰","পারা সূচি","৩০টি পারা থেকে বেছে নিন",()=>{location.hash=base+"para"},30));
  W.appendChild(row("☰","সূরা সূচি","১১৪টি সূরা থেকে বেছে নিন",()=>{location.hash=base+"sura"},114));
- /* পৃষ্ঠা নম্বরে যান (১৫ লাইন) */
- if(mush){const g=el("div","qi-r qi-go"),i=el("i",null,"📄"),t=el("span","qi-t");t.append(el("b",null,"পৃষ্ঠা নম্বরে যান"),el("small",null,"২ থেকে "+bn2(T.TOT+1)));
-  const inp=document.createElement("input");inp.type="text";inp.inputMode="numeric";inp.className="qi-pn";inp.setAttribute("aria-label","পৃষ্ঠা নম্বর");const b=el("button","qi-gb","যান");b.type="button";
-  const go=()=>{const v=parseInt(inp.value.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)),10);if(v>=2&&v<=T.TOT+1)goTo(0,v-1);else inp.focus()};b.onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};
-  g.append(i,t,inp,b);W.appendChild(g)}
+  /* পৃষ্ঠায় যান (১৫ লাইন): পারা ও পারার ভেতরের পৃষ্ঠা, দুটোই ৫ কলামের গ্রিড থেকে (মালিকের নির্দেশ, ২০২৬-১২-২৮) */
+  if(mush){const g=el("div","qi-r qi-go"),ic=el("i",null,"📄");
+   let pa=0,pg=0;const cnt=p=>(p<30?T.JST[p]:T.TOT+1)-T.JST[p-1];
+   const fP=el("button","qi-pf","পারা"),fG=el("button","qi-pf","পৃষ্ঠা"),b=el("button","qi-gb","যান");fP.type=fG.type=b.type="button";
+   const pick=(title,n,cur,done)=>{const ov=el("div","qi-ov"),bx=el("div","qi-bx"),gr=el("div","qi-gr"),shut=()=>{ov.remove();removeEventListener("hashchange",shut)};
+    bx.append(el("div","qi-bh",title),gr);for(let k=1;k<=n;k++){const c=el("button",k===cur?"on":null,bn2(k));c.type="button";c.onclick=()=>{shut();done(k)};gr.appendChild(c)}
+    ov.onclick=e=>{if(e.target===ov)shut()};addEventListener("hashchange",shut);ov.appendChild(bx);document.body.appendChild(ov)};
+   const pickG=()=>pick("পারা "+bn2(pa)+" — পৃষ্ঠা",cnt(pa),pg,k=>{pg=k;fG.textContent=bn2(k)});
+   const pickP=()=>pick("পারা বেছে নিন",30,pa,k=>{pa=k;pg=0;fP.textContent=bn2(k);fG.textContent="পৃষ্ঠা";pickG()});
+   fP.onclick=pickP;fG.onclick=()=>pa?pickG():pickP();
+   b.onclick=()=>pa?goTo(0,T.JST[pa-1]+(pg||1)-1):pickP();
+   g.append(ic,fP,fG,b);W.appendChild(g)}
  H.appendChild(W)}
 const RMODES=[["arbn","আরবি + বাংলা"]]; /* ভেতরে আর মোড-বোতাম নেই; আরবি আলাদা আছে ১৫ লাইনের কুরআনে (মালিকের নির্দেশ, ২০২৬-১২-১৩) */ /* "শুধু বাংলা" ও "শব্দে শব্দে" মোড বাদ (মালিকের নির্দেশ, ২০২৬-১২-১২); পুরনো #read/bn, #read/word লিংক আরবি + বাংলায় যায় */
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
