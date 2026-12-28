@@ -1573,7 +1573,7 @@ window.__drQIdx=function(kind,sub){
  W.appendChild(row("☰","পারা সূচি","৩০টি পারা থেকে বেছে নিন",()=>{location.hash=base+"para"},30));
  W.appendChild(row("☰","সূরা সূচি","১১৪টি সূরা থেকে বেছে নিন",()=>{location.hash=base+"sura"},114));
   /* পৃষ্ঠায় যান (১৫ লাইন): পারা ও পারার ভেতরের পৃষ্ঠা, দুটোই ৫ কলামের গ্রিড থেকে (মালিকের নির্দেশ, ২০২৬-১২-২৮) */
-  if(mush){const g=el("div","qi-r qi-go"),ic=el("i",null,"📄");
+  if(mush){const g=el("div","qi-r qi-go"),ic=el("i",null,"📄"),t=el("b","qi-gt","পৃষ্ঠায় যান");
    let pa=0,pg=0;const cnt=p=>(p<30?T.JST[p]:T.TOT+1)-T.JST[p-1];
    const fP=el("button","qi-pf","পারা"),fG=el("button","qi-pf","পৃষ্ঠা"),b=el("button","qi-gb","যান");fP.type=fG.type=b.type="button";
    const pick=(title,n,cur,done)=>{const ov=el("div","qi-ov"),bx=el("div","qi-bx"),gr=el("div","qi-gr"),shut=()=>{ov.remove();removeEventListener("hashchange",shut)};
@@ -1583,7 +1583,7 @@ window.__drQIdx=function(kind,sub){
    const pickP=()=>pick("পারা বেছে নিন",30,pa,k=>{pa=k;pg=0;fP.textContent=bn2(k);fG.textContent="পৃষ্ঠা";pickG()});
    fP.onclick=pickP;fG.onclick=()=>pa?pickG():pickP();
    b.onclick=()=>pa?goTo(0,T.JST[pa-1]+(pg||1)-1):pickP();
-   g.append(ic,fP,fG,b);W.appendChild(g)}
+   g.append(ic,t,fP,fG,b);W.appendChild(g)}
  H.appendChild(W)}
 const RMODES=[["arbn","আরবি + বাংলা"]]; /* ভেতরে আর মোড-বোতাম নেই; আরবি আলাদা আছে ১৫ লাইনের কুরআনে (মালিকের নির্দেশ, ২০২৬-১২-১৩) */ /* "শুধু বাংলা" ও "শব্দে শব্দে" মোড বাদ (মালিকের নির্দেশ, ২০২৬-১২-১২); পুরনো #read/bn, #read/word লিংক আরবি + বাংলায় যায় */
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
