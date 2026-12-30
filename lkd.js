@@ -99,6 +99,7 @@ var diagData = {
 
   bodnazar: {
     title: '&#128065;&#65039; বদনজর ডায়াগনোসিস',
+    parts: [[19,'সাধারণ লক্ষণ'],[23,'প্রশংসা বা সাফল্যের পরের লক্ষণ'],[25,'মানসিক ও আবেগীয় লক্ষণ']],
     color: '#5c3a1a',
     maxScore: 60,
     items: [
@@ -540,34 +541,33 @@ function openDiagnosis(type){
       });
     }
     groupsToShow.forEach(function(grp){
-      var lbl = document.createElement('div');
-      lbl.style.cssText = 'font-size:12px;font-weight:700;color:'+d.color+';background:#e8f5eb;padding:7px 10px;border-radius:6px;margin:10px 0 6px;';
-      lbl.innerHTML = grp.label;
-      list.appendChild(lbl);
+      var box = qGroup(grp.label, d.color);
       grp.items.forEach(function(item){
         var txt = (item && item.text) ? item.text : item;
         var wt  = (item && item.w) ? item.w : 1;
         idx++;
         if(!isAlreadyChecked(item)){
-          list.appendChild(makeChkItem(idx, txt, d.color, wt));
+          box.appendChild(makeChkItem(idx, txt, d.color, wt, box.children.length+1));
         } else if(diagAnsByText[txt] !== 'n'){
           diagSelected[idx] = true;
         }
       });
     });
   } else {
-    var visibleIdx = 0;
+    var part = null, box2 = null;
     d.items.forEach(function(item, i){
       var txt = (item && item.text) ? item.text : item;
       var wt  = (item && item.w) ? item.w : 1;
+      var name = partName(d, i+1);
+      if(name !== part){ part = name; box2 = qGroup(name, d.color); }
       if(!isAlreadyChecked(item)){
-        visibleIdx++;
-        list.appendChild(makeChkItem(i+1, txt, d.color, wt, visibleIdx));
-              } else if(diagAnsByText[txt] !== 'n'){
+        box2.appendChild(makeChkItem(i+1, txt, d.color, wt, box2.children.length+1));
+      } else if(diagAnsByText[txt] !== 'n'){
         diagSelected[i+1] = true;
       }
     });
   }
+  finishGroups();
 
   var stepInfo = document.getElementById('popupStepInfo');
   if(stepInfo && diagStepOrder && diagStepOrder.length > 1){
@@ -594,6 +594,47 @@ function openDiagnosis(type){
   popup.classList.add('open');
   popup.scrollTop = 0;
   document.body.style.overflow = 'hidden';
+}
+
+/* ── হেডিং = দুই কলামের বাটন; চাপলে শুধু ওই হেডিংয়ের প্রশ্ন ── */
+function partName(d, n){
+  var P = d.parts || [];
+  for(var i=0;i<P.length;i++) if(n <= P[i][0]) return P[i][1];
+  return P.length ? P[P.length-1][1] : 'লক্ষণ';
+}
+function qGroup(label, color){
+  var list = document.getElementById('chkList');
+  var grid = list.querySelector('.q-grid');
+  if(!grid){
+    grid = document.createElement('div'); grid.className = 'q-grid';
+    grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px;';
+    list.appendChild(grid);
+  }
+  var b = document.createElement('button'), box = document.createElement('div');
+  b.type = 'button'; b.className = 'q-head-btn';
+  b.style.cssText = 'border:1.5px solid '+color+';border-radius:12px;padding:10px 6px;font:inherit;font-size:13px;font-weight:700;line-height:1.5;cursor:pointer;';
+  b.innerHTML = '<span>'+label+'</span><small style="display:block;font-weight:600;opacity:.8"></small>';
+  box.className = 'q-group'; box.hidden = true; b._box = box; b._color = color;
+  b.onclick = function(){ showGroup(box.hidden ? b : null, true); };
+  grid.appendChild(b); list.appendChild(box);
+  return box;
+}
+function showGroup(btn, scroll){
+  Array.prototype.forEach.call(document.querySelectorAll('#chkList .q-head-btn'), function(b){
+    var on = b === btn;
+    b._box.hidden = !on;
+    b.style.background = on ? b._color : '#fff';
+    b.style.color = on ? '#fff' : b._color;
+    b.setAttribute('aria-expanded', on ? 'true' : 'false');
+  });
+  var cur = refreshQ(false);
+  if(btn && scroll) (cur || btn._box).scrollIntoView({behavior:'smooth', block:'center'});
+}
+/* প্রশ্ন নেই এমন হেডিং বাদ; হেডিং একটিই হলে খোলা থাকে */
+function finishGroups(){
+  var btns = Array.prototype.slice.call(document.querySelectorAll('#chkList .q-head-btn'));
+  btns = btns.filter(function(b){ if(b._box.children.length) return true; b._box.remove(); b.remove(); return false; });
+  showGroup(btns.length === 1 ? btns[0] : null, false);
 }
 
 function makeChkItem(n, txt, color, wt, shown){
@@ -637,15 +678,24 @@ function bn(x){ return String(x).replace(/\d/g, function(c){ return '০১২�
 /* উত্তর না দেওয়া প্রথম প্রশ্নটি খোলা, তার পরেরগুলো ঝাপসা */
 function refreshQ(scroll){
   var items = document.querySelectorAll('#chkList .q-item'), cur = null, done = 0;
-  Array.prototype.forEach.call(items, function(it){
-    var v = diagAns[it.getAttribute('data-n')], lock = false;
-    if(v) done++; else if(!cur) cur = it; else lock = true;
-    it.classList.toggle('locked', lock);
-    it.classList.toggle('current', it === cur);
-    Array.prototype.forEach.call(it.querySelectorAll('.q-btn'), function(b){
-      b.disabled = lock;
-      b.classList.toggle('on', b.getAttribute('data-v') === v);
+  Array.prototype.forEach.call(document.querySelectorAll('#chkList .q-group'), function(box){
+    var first = null;
+    Array.prototype.forEach.call(box.querySelectorAll('.q-item'), function(it){
+      var v = diagAns[it.getAttribute('data-n')], lock = false;
+      if(v) done++; else if(!first) first = it; else lock = true;
+      it.classList.toggle('locked', lock);
+      it.classList.toggle('current', it === first);
+      Array.prototype.forEach.call(it.querySelectorAll('.q-btn'), function(b){
+        b.disabled = lock;
+        b.classList.toggle('on', b.getAttribute('data-v') === v);
+      });
     });
+    if(!box.hidden) cur = first;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#chkList .q-head-btn'), function(b){
+    var q = b._box.querySelectorAll('.q-item'), n = 0;
+    Array.prototype.forEach.call(q, function(it){ if(diagAns[it.getAttribute('data-n')]) n++; });
+    b.querySelector('small').textContent = bn(n)+'/'+bn(q.length)+(n === q.length ? ' ✔' : '');
   });
   document.getElementById('diagCount').innerHTML = '&#x2714; '+bn(done)+'/'+bn(items.length)+'টি প্রশ্নের উত্তর দেওয়া হয়েছে';
   if(scroll && cur) cur.scrollIntoView({behavior:'smooth', block:'center'});
@@ -655,7 +705,10 @@ function answerQ(n, v){
   var first = !diagAns[n];
   diagAns[n] = v;
   if(v === 'n') delete diagSelected[n]; else diagSelected[n] = true;
-  refreshQ(first);
+  var cur = refreshQ(first);
+  /* হেডিংটি শেষ হলে বাটনগুলোর কাছে ফেরা */
+  var g = document.querySelector('#chkList .q-grid');
+  if(first && !cur && g) g.scrollIntoView({behavior:'smooth', block:'start'});
 }
 function decodeEnt(x){ var e = document.createElement('textarea'); e.innerHTML = x; return e.value; }
 function markSome(txt){ return diagAnsByText[txt] === 's' ? txt + ' (মাঝেমধ্যে)' : txt; }
@@ -889,7 +942,8 @@ function getDiagColor(key){
 
 function sendDiagnosis(){
   var keys = Object.keys(diagSelected).map(Number).sort(function(a,b){return a-b;});
-  if(refreshQ(true)){alert('সব প্রশ্নের উত্তর দিন।');return;}
+  var left = Array.prototype.filter.call(document.querySelectorAll('#chkList .q-head-btn'), function(b){ return Array.prototype.some.call(b._box.querySelectorAll('.q-item'), function(it){ return !diagAns[it.getAttribute('data-n')]; }); })[0];
+  if(left){ alert('সব হেডিংয়ের সব প্রশ্নের উত্তর দিন।'); showGroup(left, true); return; }
   var d    = diagData[currentDiagType];
   var name = diagPatientInfo.name || '';
   var phone= diagPatientInfo.phone || '';
