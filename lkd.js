@@ -491,26 +491,38 @@ function buildDiagHome(){
   form.insertBefore(grid, title.nextSibling);
   var menu = document.createElement('div');
   menu.id = 'diagTypes';
-  menu.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
-  ['bodnazar','jadu','jinn','waswasa','bachcha'].forEach(function(t){
-    var b = document.createElement('button'), c = diagData[t].color;
-    b.type = 'button'; b.setAttribute('data-type', t);
-    b.style.cssText = 'border:1.5px solid '+c+';border-radius:12px;padding:16px 8px;background:#fff;color:'+c+';font:inherit;font-size:15px;font-weight:700;cursor:pointer;';
+  var row = document.createElement('div'), more = document.createElement('div'), ob = document.createElement('button');
+  row.className = 'dg-3';
+  more.id = 'diagMore'; more.hidden = true;
+  more.style.cssText = 'grid-template-columns:1fr 1fr;gap:8px;';
+  ob.type = 'button'; ob.id = 'diagMoreBtn'; ob.className = 'drq-btn'; ob.textContent = 'অন্যান্য';
+  ob.style.margin = '8px 0';
+  ob.onclick = function(){ showMoreTypes(more.hidden); };
+  ['bodnazar','jadu','jinn','waswasa','bachcha'].forEach(function(t, i){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'drq-btn'; b.setAttribute('data-type', t);
     b.textContent = getDiagLabel(t);
     b.onclick = function(){ startDiagnosis(t); };
-    menu.appendChild(b);
+    (i < 3 ? row : more).appendChild(b);
   });
+  menu.appendChild(row); menu.appendChild(ob); menu.appendChild(more);
   form.appendChild(menu);
   ['diagFor','diagAgeSelect'].forEach(function(id){ document.getElementById(id).addEventListener('change', syncDiagTypes); });
   syncDiagTypes();
 }
+function showMoreTypes(on){
+  var m = document.getElementById('diagMore');
+  m.hidden = !on; m.style.display = on ? 'grid' : 'none';
+  document.getElementById('diagMoreBtn').setAttribute('aria-expanded', on ? 'true' : 'false');
+}
 /* বয়স শিশু হলে শুধু বাচ্চাদের বাটন, ১২+ হলে বাকি চারটি, না বাছলে সব */
 function syncDiagTypes(){
   var age = document.getElementById('diagAgeSelect').value;
-  Array.prototype.forEach.call(document.querySelectorAll('#diagTypes button'), function(b){
+  Array.prototype.forEach.call(document.querySelectorAll('#diagTypes button[data-type]'), function(b){
     var kid = b.getAttribute('data-type') === 'bachcha';
     b.hidden = age === 'adult' ? kid : (age ? !kid : false);
   });
+  showMoreTypes(!!age && age !== 'adult');
 }
 
 function startDiagnosis(only){
@@ -658,10 +670,10 @@ function qGroup(label, color){
     list.appendChild(grid);
   }
   var b = document.createElement('button'), box = document.createElement('div');
-  b.type = 'button'; b.className = 'q-head-btn';
-  b.style.cssText = 'border:1.5px solid '+color+';border-radius:12px;padding:10px 6px;font:inherit;font-size:13px;font-weight:700;line-height:1.5;cursor:pointer;';
+  b.type = 'button'; b.className = 'q-head-btn drq-btn';
+  b.setAttribute('aria-expanded', 'false');
   b.innerHTML = '<span>'+label+'</span><small style="display:block;font-weight:600;opacity:.8"></small>';
-  box.className = 'q-group'; box.hidden = true; b._box = box; b._color = color;
+  box.className = 'q-group'; box.hidden = true; b._box = box;
   b.onclick = function(){ showGroup(box.hidden ? b : null, true); };
   grid.appendChild(b); list.appendChild(box);
   return box;
@@ -670,8 +682,6 @@ function showGroup(btn, scroll){
   Array.prototype.forEach.call(document.querySelectorAll('#chkList .q-head-btn'), function(b){
     var on = b === btn;
     b._box.hidden = !on;
-    b.style.background = on ? b._color : '#fff';
-    b.style.color = on ? '#fff' : b._color;
     b.setAttribute('aria-expanded', on ? 'true' : 'false');
   });
   var cur = refreshQ(false);

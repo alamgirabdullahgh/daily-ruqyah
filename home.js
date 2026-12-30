@@ -85,8 +85,8 @@
   window.addEventListener('resize',function(){fitT()});
   /* অটোমেটিক এলার্ম ও কিবলা এখন সাইডবারে (#sys/0, #sys/1); হোমে কার্ড নেই */
   (function(){var g=H.querySelector('.drq-grid')||H;if(g.querySelector('.drq-dx'))return;
- var dxli=function(label,href,kind,cat,noAudio){var c=esc(cat),l=label.replace(' ','<br>'),al=esc(label);return '<li class="drq-ai"><div class="drq-air"><a href="'+href+'"><span>'+l+'</span></a><span class="drq-bt"><button type="button" class="drq-pd" data-au="'+kind+'" data-c="'+c+'" aria-label="'+al+' — PDF"><span class="drq-bi">📄</span><span class="drq-bl"> PDF</span></button>'+(noAudio?'':'<button type="button" class="drq-au" data-au="'+kind+'" data-c="'+c+'" aria-label="'+al+' — অডিও">🔊<span class="drq-bl"> অডিও</span></button>')+'</span></div><div class="drq-aup" data-k="pdf" hidden></div>'+(noAudio?'':'<div class="drq-aup" data-k="au" hidden></div>')+'</li>'};
- g.insertAdjacentHTML('beforeend','<section class="drq-card drq-tabcard drq-dx"><h3 class="drq-tabs"><span class="drq-tab on" style="pointer-events:none;grid-column:1/-1;justify-content:flex-start">বদনজর · জাদু · জিন</span></h3><ul class="drq-opts drq-two drq-three">'+dxli('সিমটম ডায়াগনোসিস','#lkd','sym','সব',true)+dxli('রেসপন্স ডায়াগনোসিস','#dgn','x','ডায়াগনোসিস · বদনজর জাদু জিন')+dxli('ট্রিটমেন্ট','#dtx','x','চিকিৎসা · বদনজর জাদু জিন')+'</ul></section>');
+ var dxli=function(label,href){return '<li class="drq-ai"><div class="drq-air"><a href="'+href+'"><span>'+label.replace(' ','<br>')+'</span></a></div></li>'};
+ g.insertAdjacentHTML('beforeend','<section class="drq-card drq-tabcard drq-dx"><h3 class="drq-tabs"><span class="drq-tab on" style="pointer-events:none;grid-column:1/-1;justify-content:flex-start">বদনজর · জাদু · জিন</span></h3><ul class="drq-opts drq-two drq-three">'+dxli('সিমটম ডায়াগনোসিস','#lkd')+dxli('রেসপন্স ডায়াগনোসিস','#dgn')+dxli('ট্রিটমেন্ট','#dtx')+'</ul></section>');
  /* দুই অ্যাপের ডাউনলোড ব্যানার: ব্রাউজার দুই কার্ডের মাঝে, Daily OCR নিচের নেভিগেশন বারের উপরে */
  var ban=function(cls,icon,name,sub,repo,file){return '<a class="drq-ban '+cls+'" href="https://github.com/alamgirabdullahgh/'+repo+'/releases/latest/download/'+file+'" rel="noopener" aria-label="'+name+' ডাউনলোড করুন"><img src="'+icon+'" alt="" width="40" height="40"><span class="drq-ban-t"><b>'+name+'</b><small>'+sub+'</small></span><span class="drq-ban-b">ডাউনলোড</span></a>'};
  var dx=g.querySelector('.drq-dx');
@@ -100,8 +100,8 @@
    var re=H.querySelector(".drq-ban-re");if(re)re.style.marginTop="";
    var room=function(){return nav.getBoundingClientRect().top-last.getBoundingClientRect().bottom-window.scrollY};
    H.style.zoom="";var z=1;for(var i=0;i<4;i++){var h=H.getBoundingClientRect().height,over=3-room();if(over<=0||!h)break;z=Math.max(.66,z*(1-over/h));H.style.zoom=z.toFixed(3)}
-   /* বারের ওপরে বাড়তি জায়গা থাকলে হাদিয়া ব্যানারের নিচের সবকিছু নামে; বারের ওপরে ৫px থাকে (খুব লম্বা পর্দায় সর্বোচ্চ ২৪px নামে) */
-   var free=room()-5;if(re&&free>0)re.style.marginTop=((parseFloat(getComputedStyle(re).marginTop)||0)+Math.min(24,free)/z).toFixed(1)+"px"};
+   /* বারের ওপরে বাড়তি জায়গা থাকলে হাদিয়া ব্যানারের নিচের সবকিছু নামে; বারের ওপরে ৫px থাকে */
+   var free=room()-5;if(re&&free>0)re.style.marginTop=((parseFloat(getComputedStyle(re).marginTop)||0)+free/z).toFixed(1)+"px"};
   [300,1200,3000].forEach(function(t){setTimeout(fitH,t)});window.addEventListener("resize",fitH);window.addEventListener("hashchange",function(){setTimeout(fitH,200)});
   fitT();setTimeout(fitT,400);
   setTimeout(function(){window.__drHomePrebuild&&window.__drHomePrebuild()},1500); /* PDF আগে থেকে ব্যাকগ্রাউন্ডে বানানো থাকে */
