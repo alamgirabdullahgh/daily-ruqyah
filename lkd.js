@@ -464,16 +464,61 @@ function _applyDiagAge(group){
 
 function selectDiagAge(group){ _diagAgeSelected = group; _applyDiagAge(group); }
 
-function startDiagnosis(){
+/* ── পাতার ওপরে রোগীর তথ্য (৩ কলাম × ২ সারি, ঐচ্ছিক), নিচে রোগের বাটন ── */
+function buildDiagHome(){
+  var form = document.getElementById('diagInfoForm');
+  if(!form) return;
+  var cell = function(id){ return document.getElementById(id).parentNode; };
+  var grid = document.createElement('div');
+  grid.id = 'diagInfoGrid';
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;align-items:end;';
+  var cells = [cell('diagFor'), cell('diagAgeSelect'), cell('diagName'), cell('diagPhone')];
+  var oldRow = cells[0].parentNode, title = form.firstElementChild;
+  var all = form.querySelector('[onclick^="startDiagnosis"]');
+  cells.forEach(function(c){
+    c.style.marginBottom = '0'; c.style.minWidth = '0';
+    var f = c.querySelector('input,select'); f.style.width = '100%'; f.style.minWidth = '0'; f.style.boxSizing = 'border-box'; f.style.height = '38px';
+    var l = c.querySelector('label'); l.textContent = l.textContent.replace(/\s*\*$/, '').replace(/\s*\(Name\)/, '');
+    grid.appendChild(c);
+  });
+  cells[3].style.gridColumn = 'span 2';
+  oldRow.remove();
+  title.innerHTML = '&#x1F464; রোগীর তথ্য (না দিলেও চলবে)';
+  all.innerHTML = 'সব পরপর';
+  all.style.cssText = 'width:100%;height:38px;padding:0 4px;background:#1a5c3a;color:#fff;border:none;border-radius:7px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;';
+  all.removeAttribute('onclick'); all.onclick = function(){ startDiagnosis(); };
+  grid.appendChild(all);
+  form.insertBefore(grid, title.nextSibling);
+  var menu = document.createElement('div');
+  menu.id = 'diagTypes';
+  menu.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
+  ['bodnazar','jadu','jinn','waswasa','bachcha'].forEach(function(t){
+    var b = document.createElement('button'), c = diagData[t].color;
+    b.type = 'button'; b.setAttribute('data-type', t);
+    b.style.cssText = 'border:1.5px solid '+c+';border-radius:12px;padding:16px 8px;background:#fff;color:'+c+';font:inherit;font-size:15px;font-weight:700;cursor:pointer;';
+    b.textContent = getDiagLabel(t);
+    b.onclick = function(){ startDiagnosis(t); };
+    menu.appendChild(b);
+  });
+  form.appendChild(menu);
+  ['diagFor','diagAgeSelect'].forEach(function(id){ document.getElementById(id).addEventListener('change', syncDiagTypes); });
+  syncDiagTypes();
+}
+/* বয়স শিশু হলে শুধু বাচ্চাদের বাটন, ১২+ হলে বাকি চারটি, না বাছলে সব */
+function syncDiagTypes(){
+  var age = document.getElementById('diagAgeSelect').value;
+  Array.prototype.forEach.call(document.querySelectorAll('#diagTypes button'), function(b){
+    var kid = b.getAttribute('data-type') === 'bachcha';
+    b.hidden = age === 'adult' ? kid : (age ? !kid : false);
+  });
+}
+
+function startDiagnosis(only){
   var name    = (document.getElementById('diagName')||{}).value.trim();
   var phone   = (document.getElementById('diagPhone')||{}).value.trim();
   var diagFor = (document.getElementById('diagFor')||{}).value;
-  if(!name){ alert('নাম লিখুন'); document.getElementById('diagName').focus(); return; }
-  if(!phone){ alert('WhatsApp নম্বর লিখুন'); document.getElementById('diagPhone').focus(); return; }
-  if(!diagFor){ alert('ডায়াগনোসিস কার জন্য সিলেক্ট করুন'); return; }
   var ageSelEl = document.getElementById('diagAgeSelect');
-  if(ageSelEl && ageSelEl.value) _diagAgeSelected = ageSelEl.value;
-  if(!_diagAgeSelected){ alert('বয়স গ্রুপ সিলেক্ট করুন'); return; }
+  _diagAgeSelected = ageSelEl ? ageSelEl.value : '';
 
   /* Hidden compat fields আপডেট করো */
   var cNameEl = document.getElementById('cName');
@@ -493,7 +538,9 @@ function startDiagnosis(){
   alreadyCheckedTexts = [];
   diagAnsByText = {};
 
-  if(personType === 'child'){
+  if(only){
+    diagStepOrder = [only];
+  } else if(personType === 'child'){
     diagStepOrder = ['bachcha'];
   } else {
     diagStepOrder = ['bodnazar','jadu','jinn','waswasa'];
@@ -968,6 +1015,20 @@ function sendDiagnosis(){
   openNextDiagStep();
 }
 
+/* রোগীর নম্বর wa.me-র মাপে; বাংলা অঙ্কও চলে; নম্বর না থাকলে ফাঁকা */
+function patientWA(x){
+  var n = String(x || '').replace(/[০-৯]/g, function(d){ return '০১২৩৪৫৬৭৮৯'.indexOf(d); }).replace(/\D/g, '');
+  if(n.length < 10) return '';
+  if(n.indexOf('00') === 0) n = n.slice(2);
+  else if(n.charAt(0) === '0') n = '88' + n;
+  else if(n.length === 10) n = '880' + n;
+  return n;
+}
+function sendPatientWA(btn){
+  var m = decodeURIComponent(btn.getAttribute('data-msg')) + '\n&#x1F932; اللهم اشفه وعافه — আল্লাহুম্মাশফিহি ওয়া আফিহি।';
+  window.open('https://api.whatsapp.com/send?phone='+patientWA(diagPatientInfo.phone)+'&text='+encodeURIComponent(decodeEnt(m)),'_blank');
+}
+
 function sendResultWA(btn){
   var encoded = btn.getAttribute('data-msg');
   var m = decodeURIComponent(encoded);
@@ -997,19 +1058,19 @@ function showFinalCombinedResult(){
   var body  = document.getElementById('resultBody');
   var header= document.getElementById('resultHeader');
   if(title) title.innerHTML = '&#x1F4CB; সম্পূর্ণ ডায়াগনোসিস রিপোর্ট';
-  if(sub)   sub.textContent   = info.name + ' | ' + dateStr;
+  if(sub)   sub.textContent   = (info.name ? info.name + ' | ' : '') + dateStr;
   if(header) header.style.background = '#1a5c3a';
   var html = '';
   html += '<div style="background:#f0faf2;border:1px solid #b2dbb9;border-radius:10px;padding:12px;margin-bottom:12px;">';
   html += '<div style="font-size:12px;font-weight:700;color:#1a5c3a;margin-bottom:8px;text-transform:uppercase;">&#x1F464; রোগীর তথ্য</div>';
   html += '<div style="font-size:13px;color:#333;line-height:1.8;">';
-  html += '&#x1F4CC; নাম: <strong>'+info.name+'</strong><br>';
-  html += '&#x1F4F1; নম্বর: <strong>'+info.phone+'</strong><br>';
+  if(info.name) html += '&#x1F4CC; নাম: <strong>'+info.name+'</strong><br>';
+  if(info.phone) html += '&#x1F4F1; নম্বর: <strong>'+info.phone+'</strong><br>';
   if(info.age) html += '&#x1F382; বয়স: <strong>'+(info.age==='infant'?'০–২ বছর':info.age==='child'?'২–১২ বছর':info.age+' বছর')+'</strong><br>';
   html += '&#x1F4DD; ডায়াগনোসিস: <strong>'+(info.diagFor==='self'?'নিজের জন্য':'অন্যের জন্য')+'</strong>';
   html += '</div></div>';
   var fullMsg = '&#x1F4CB; *সম্পূর্ণ ডায়াগনোসিস রিপোর্ট*\n';
-  fullMsg += '&#x1F464; নাম: *'+info.name+'* | &#x1F4F1; '+info.phone+'\n';
+  if(info.name || info.phone) fullMsg += (info.name ? '&#x1F464; নাম: *'+info.name+'* ' : '') + (info.phone ? '&#x1F4F1; '+info.phone : '') + '\n';
   if(info.age) fullMsg += '&#x1F382; বয়স: '+(info.age==='infant'?'০–২ বছর':info.age==='child'?'২–১২ বছর':info.age+' বছর')+'\n';
   fullMsg += '&#x1F4C5; তারিখ: '+dateStr+'\n';
   fullMsg += '━━━━━━━━━━━━━━━━━━━━\n\n';
@@ -1150,6 +1211,7 @@ function showFinalCombinedResult(){
     html += '<button onclick="closeResult();startEffectDiagnosis();" style="width:100%;padding:12px;background:#1a3a8c;color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:Arial,sans-serif;" type="button"><i class="fas fa-flask"></i> ইফেক্ট ডায়াগনোসিস শুরু করুন</button>';
     html += '</div>';
   }
+  if(patientWA(info.phone)) html += '<button class="result-wa-btn" style="margin-bottom:8px;" onclick="sendPatientWA(this)" data-msg="'+encodeURIComponent(fullMsg)+'"><i class="fab fa-whatsapp"></i> রোগীর নম্বরে রিপোর্ট পাঠাও</button>';
   html += '<button class="result-wa-btn" onclick="sendResultWA(this)" data-msg="'+encodeURIComponent(fullMsg)+'"><i class="fab fa-whatsapp"></i> সম্পূর্ণ রিপোর্ট WhatsApp-এ পাঠাও</button>';
   html += '<button class="result-next-btn" onclick="downloadFullDiagPDF()" style="background:#1a5c3a;margin-top:8px;"><i class="fas fa-file-pdf"></i> সম্পূর্ণ রিপোর্ট PDF ডাউনলোড করুন</button>';
   html += '<button class="result-close-btn" onclick="closeResult()">বন্ধ করুন</button>';
@@ -2253,7 +2315,8 @@ function closeEffResult(){
 
 
 
-window.answerQ=answerQ;window.getWAPhone=getWAPhone;window.loadHtml2Canvas=loadHtml2Canvas;window.htmlToImage=htmlToImage;window.openPDFTab=openPDFTab;window.onDiagForChange=onDiagForChange;window.onDiagAgeSelectChange=onDiagAgeSelectChange;window._applyDiagAge=_applyDiagAge;window.selectDiagAge=selectDiagAge;window.startDiagnosis=startDiagnosis;window.openNextDiagStep=openNextDiagStep;window.openDiagnosis=openDiagnosis;window.makeChkItem=makeChkItem;window.recordCheckedTexts=recordCheckedTexts;window.isAlreadyChecked=isAlreadyChecked;window.closeDiagnosis=closeDiagnosis;window.clearAll=clearAll;window.getItemText=getItemText;window.getAllItems=getAllItems;window.getWeightedScore=getWeightedScore;window.evaluateDiagnosis=evaluateDiagnosis;window.detectSubtypes=detectSubtypes;window.getDiagLabel=getDiagLabel;window.getDiagColor=getDiagColor;window.sendDiagnosis=sendDiagnosis;window.sendResultWA=sendResultWA;window.closeResult=closeResult;window.getItemTextByType=getItemTextByType;window.showFinalCombinedResult=showFinalCombinedResult;window.downloadFullDiagPDF=downloadFullDiagPDF;window.startEffectDiagnosis=startEffectDiagnosis;window.showEffectGuideline=showEffectGuideline;window.renderEffectStep=renderEffectStep;window.toggleEffOpt=toggleEffOpt;window.updateEffCount=updateEffCount;window.effectNext=effectNext;window.effectSkip=effectSkip;window.effNextType=effNextType;window.closeEffectDiag=closeEffectDiag;window.showEffectResult=showEffectResult;window.sendEffResultWA=sendEffResultWA;window.closeEffResult=closeEffResult;
+buildDiagHome();
+window.sendPatientWA=sendPatientWA;window.answerQ=answerQ;window.getWAPhone=getWAPhone;window.loadHtml2Canvas=loadHtml2Canvas;window.htmlToImage=htmlToImage;window.openPDFTab=openPDFTab;window.onDiagForChange=onDiagForChange;window.onDiagAgeSelectChange=onDiagAgeSelectChange;window._applyDiagAge=_applyDiagAge;window.selectDiagAge=selectDiagAge;window.startDiagnosis=startDiagnosis;window.openNextDiagStep=openNextDiagStep;window.openDiagnosis=openDiagnosis;window.makeChkItem=makeChkItem;window.recordCheckedTexts=recordCheckedTexts;window.isAlreadyChecked=isAlreadyChecked;window.closeDiagnosis=closeDiagnosis;window.clearAll=clearAll;window.getItemText=getItemText;window.getAllItems=getAllItems;window.getWeightedScore=getWeightedScore;window.evaluateDiagnosis=evaluateDiagnosis;window.detectSubtypes=detectSubtypes;window.getDiagLabel=getDiagLabel;window.getDiagColor=getDiagColor;window.sendDiagnosis=sendDiagnosis;window.sendResultWA=sendResultWA;window.closeResult=closeResult;window.getItemTextByType=getItemTextByType;window.showFinalCombinedResult=showFinalCombinedResult;window.downloadFullDiagPDF=downloadFullDiagPDF;window.startEffectDiagnosis=startEffectDiagnosis;window.showEffectGuideline=showEffectGuideline;window.renderEffectStep=renderEffectStep;window.toggleEffOpt=toggleEffOpt;window.updateEffCount=updateEffCount;window.effectNext=effectNext;window.effectSkip=effectSkip;window.effNextType=effNextType;window.closeEffectDiag=closeEffectDiag;window.showEffectResult=showEffectResult;window.sendEffResultWA=sendEffResultWA;window.closeEffResult=closeEffResult;
 window.__drLkdDoc=function(){var L={bodnazar:'বদনজর',jadu:'জাদু',jinn:'জিন',waswasa:'ওয়াসওয়াসা',bachcha:'বাচ্চাদের সমস্যা'};
  var T=function(x){var e=document.createElement('textarea');e.innerHTML=String(x||'').replace(/<[^>]*>/g,'');return e.value};
  return Object.keys(L).filter(function(k){return diagData[k]}).map(function(k){var d=diagData[k],gs=d.groups||[{items:d.items||[]}];
