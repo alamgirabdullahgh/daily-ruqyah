@@ -469,7 +469,15 @@ function buildDiagHome(){
   form.appendChild(row); form.appendChild(all); form.appendChild(menu);
 }
 
+/* ফোনের ব্যাক বাটনে প্রশ্ন/ফলাফল বন্ধ হয়ে তালিকায় ফেরে */
+function lkdBack(){
+  var open = document.querySelectorAll('#drLkd .open');
+  if(!open.length) return false;
+  Array.prototype.forEach.call(open, function(e){ e.classList.remove('open'); });
+  document.body.style.overflow = '';
+}
 function startDiagnosis(only){
+  if(window.__drPushSub && window.__drSubs.indexOf(lkdBack) < 0) window.__drPushSub(lkdBack);
   var name    = (document.getElementById('diagName')||{}).value.trim();
   var phone   = (document.getElementById('diagPhone')||{}).value.trim();
   var diagFor = '';
@@ -606,6 +614,9 @@ function partName(d, n){
 }
 function qGroup(label, color){
   var list = document.getElementById('chkList');
+  /* ভাগ ছাড়া সব প্রশ্ন সরাসরি; শুধু বাচ্চাদের বয়সের দুই ভাগ থাকে */
+  var one = currentDiagType !== 'bachcha' && list.querySelector('.q-group');
+  if(one) return one;
   var grid = list.querySelector('.q-grid');
   if(!grid){
     grid = document.createElement('div'); grid.className = 'q-grid';

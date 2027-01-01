@@ -596,7 +596,7 @@ async function symPdfBuild(cat,say){
  const f=(w,px)=>w+" "+px+"px "+BNF;
  say("⏳ প্রস্তুত হচ্ছে…");
  try{await Promise.all([document.fonts.load(f(400,26),"আয়াত"),document.fonts.load(f(700,26),"আয়াত")])}catch(e){}
- if(!window.__drLkd)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="lkd.js?v=12";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});window.__drLkd($("drLkd"));
+ if(!window.__drLkd)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="lkd.js?v=14";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});window.__drLkd($("drLkd"));
  const secs=window.__drLkdDoc(),title=homeTitle("sym",cat);
  const mc=document.createElement("canvas").getContext("2d");
  const wrap=(text,font,maxW)=>{mc.font=font;const ws=String(text||"").split(/\s+/).filter(Boolean),out=[];let cur="";
@@ -1178,25 +1178,35 @@ function dgDiseases(groups){const L=DGBTN.map(([name,cat])=>({name,cat,cats:[]})
     if(i<0){i=L.findIndex(d=>d.name===sec);if(i<0){L.push({name:sec,cat:"",cats:[]});i=L.length-1}}L[i].cats.push(c)}
   return L.filter(d=>d.cats.length)}
 const DGOPEN={},DGPAT={name:"",phone:""};
-{const s=document.createElement("style");s.textContent=".dg-pat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 26px}.dg-pat input{box-sizing:border-box;width:100%;min-width:0;height:44px;padding:0 10px;border:1.5px solid color-mix(in srgb,var(--primary) 38%,transparent);border-radius:10px;background:transparent;color:var(--text-main);font:inherit;font-size:14px}.dg-flat .drq-btn.drq-btn{background:transparent;box-shadow:none}.dg-flat .drq-btn.drq-btn[aria-expanded=\"true\"]{background:var(--primary)}.dg-flat :is(.rs-vi,.dg-t){background:transparent!important;box-shadow:none!important}";document.head.appendChild(s)}
+/* প্রতিটি অপশন আলাদা পেজ: ইতিহাসে একটি উপ-ধাপ; ফোনের/অ্যাপের ব্যাক বাটনে তালিকায় ফেরে */
+let DGCLOSE=null;const dgBack=()=>DGCLOSE?DGCLOSE():false;
+addEventListener("hashchange",()=>{for(const k in DGOPEN)delete DGOPEN[k];DGCLOSE=null});
+{const s=document.createElement("style");s.textContent=".dg-pat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 26px}.dg-pat input{box-sizing:border-box;width:100%;min-width:0;height:44px;padding:0 10px;border:1.5px solid color-mix(in srgb,var(--primary) 38%,transparent);border-radius:10px;background:transparent;color:var(--text-main);font:inherit;font-size:14px}.dg-pat[hidden]{display:none}.dg-flat .drq-btn.drq-btn{background:transparent;box-shadow:none}.dg-flat .drq-btn.drq-btn[aria-expanded=\"true\"]{background:var(--primary)}.dg-flat :is(.rs-vi,.dg-t){background:transparent!important;box-shadow:none!important}";document.head.appendChild(s)}
 /* বাটনে চাপলে শুধু সেই সমস্যা; "সবগুলো একসাথে" চাপলে সব পরপর। allExtra: সব-একসাথে দৃশ্যের ওপরে বসে */
 function dgMenu(host,key,groups,fill,allExtra){
   const list=dgDiseases(groups),wrap=el("div"),pat=el("div"),grid=el("div"),body=el("div"),head=el("div"),panes=[],ALL="*all";wrap.className="dg-flat";pat.className="dg-pat";grid.className="dg-grid";head.hidden=true;
   [["name","নাম","text"],["phone","WhatsApp নম্বর","tel"]].forEach(([k,ph,t])=>{const f=el("input");f.type=t;f.placeholder=ph;f.setAttribute("aria-label",ph);f.value=DGPAT[k];f.oninput=()=>DGPAT[k]=f.value;pat.appendChild(f)});
   const style=b=>{b.classList.add("drq-btn");b.style.height="100%";b.setAttribute("aria-expanded","false")},mark=(b,on)=>b.setAttribute("aria-expanded",on?"true":"false");
   const shutAll=()=>{panes.forEach(p=>p._shut());head.hidden=true;mark(allB,false)};
-  const showAll=()=>{shutAll();DGOPEN[key]=ALL;mark(allB,true);if(allExtra&&!head.firstChild)allExtra(head);head.hidden=false;panes.forEach(p=>p._show(true))};
-  const allB=mkBtn("সবগুলো একসাথে",()=>{if(DGOPEN[key]===ALL){DGOPEN[key]=null;shutAll()}else showAll()});style(allB);allB.style.width="100%";
+  let listY=0,hid=[];
+  const page=on=>{
+    if(on){if(!pat.hidden){listY=scrollY;hid=[...host.children,$("rsInfo")].filter(x=>x&&x!==wrap&&!x.hidden&&(x.parentNode===host||host.id==="rsOut"));hid.forEach(x=>x.hidden=true);pat.hidden=aw.hidden=grid.hidden=true}
+      DGCLOSE=()=>{if(!wrap.isConnected||!pat.hidden)return false;DGCLOSE=null;DGOPEN[key]=null;shutAll();page(false)};
+      if(window.__drPushSub&&!window.__drSubs.includes(dgBack))window.__drPushSub(dgBack)}
+    else{hid.forEach(x=>x.hidden=false);hid=[];pat.hidden=aw.hidden=grid.hidden=false;window.scrollTo(0,listY)}};
+  const toPage=()=>{const r=wrap.getBoundingClientRect();if(r.top<0||r.top>innerHeight/2)window.scrollTo(0,Math.max(0,r.top+scrollY-70))};
+  const showAll=()=>{shutAll();page(true);DGOPEN[key]=ALL;mark(allB,true);if(allExtra&&!head.firstChild)allExtra(head);head.hidden=false;panes.forEach(p=>p._show(true));toPage()};
+  const allB=mkBtn("সবগুলো একসাথে",showAll);style(allB);allB.style.width="100%";
   body.appendChild(head);
   for(const d of list){const pane=el("div"),inner=el("div");let done=false,auto=false;
-    const b=mkBtn(d.name,()=>{if(DGOPEN[key]===d.name&&!pane.hidden){DGOPEN[key]=null;shutAll()}else open(true)});style(b);
+    const b=mkBtn(d.name,()=>open());style(b);
     if(d.cat)b.dataset.cat=pane.dataset.cat=d.cat;
     const shut=()=>{pane.hidden=true;mark(b,false)};
     const show=all=>{if(!done||(!all&&auto)){inner.textContent="";fill(inner,d,all);done=true;auto=!!all}if(!pane.firstChild)pane.append(els("div","margin:18px 0 6px;font-weight:800;font-size:17px;color:var(--primary)",d.name),inner);pane.hidden=false};
-    const open=scroll=>{shutAll();DGOPEN[key]=d.name;show(false);mark(b,true);if(scroll)pane.scrollIntoView({behavior:"smooth",block:"start"})};
+    const open=()=>{shutAll();page(true);DGOPEN[key]=d.name;show(false);mark(b,true);toPage()};
     pane.dataset.dgp="1";pane.dataset.names=d.cats.map(c=>c.name).join("\n");pane._shut=shut;pane._show=show;pane._open=open;shut();grid.appendChild(b);body.appendChild(pane);panes.push(pane)}
   const aw=el("div");aw.style.margin="8px 0";aw.appendChild(allB);wrap.append(pat,aw,grid,body);host.appendChild(wrap);
-  if(DGOPEN[key]===ALL)showAll();else{const i=list.findIndex(d=>d.name===DGOPEN[key]);if(i>=0)panes[i]._open(false)}}
+  if(DGOPEN[key]===ALL)showAll();else{const i=list.findIndex(d=>d.name===DGOPEN[key]);if(i>=0)panes[i]._open()}}
 /* একটি প্রকারের চিকিৎসার বক্স (খুললে আয়াত আসে) */
 function dgTreatBox(c,openNow,label){const box=document.createElement("details");box.className="dg-t";box.style.cssText="border:1px solid var(--border-light);border-radius:12px;padding:10px;margin:8px 0";const nm=(label||"")+(c.show||c.name),sm=el("summary","dg-sum",nm),body=el("div");box.append(sm,body);
   const draw=async()=>{body.textContent="লোড হচ্ছে…";await loadRoots();let E=await dgAll();const keys=await dgTreatKeys(c,E);body.textContent="";sm.textContent=nm+" — "+bn2(keys.length)+"টি আয়াত";
@@ -1729,7 +1739,7 @@ function drShell(){
   else if(p[0]==="treat"&&ax){key="treat";box.hidden=true;rd.hidden=true;ax.hidden=false;window.__drAxes&&window.__drAxes(p[1]||"","চিকিৎসা","treat");window.scrollTo(0,0)}
   else if(p[0]==="amal"||p[0]==="amol"){location.replace("#home");return}
   else if((p[0]==="resp"||p[0]==="home")&&hm){key=p[0];box.hidden=true;rd.hidden=true;hm.hidden=false;window.__drHome&&window.__drHome();window.__drHomeF&&window.__drHomeF(p[0]==="resp"?p[1]:"");window.scrollTo(0,0)}
-  else if(p[0]==="lkd"&&lk){key="lkd";box.hidden=true;rd.hidden=true;lk.hidden=false;{const go=()=>window.__drLkd&&window.__drLkd(lk);if(window.__drLkd)go();else if(!window.__drLkdLoading){window.__drLkdLoading=1;const sc=document.createElement("script");sc.src="lkd.js?v=12";sc.onload=go;sc.onerror=()=>{window.__drLkdLoading=0;lk.textContent="এই পাতা লোড করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।"};document.head.appendChild(sc)}}window.scrollTo(0,0)}
+  else if(p[0]==="lkd"&&lk){key="lkd";box.hidden=true;rd.hidden=true;lk.hidden=false;{const go=()=>window.__drLkd&&window.__drLkd(lk);if(window.__drLkd)go();else if(!window.__drLkdLoading){window.__drLkdLoading=1;const sc=document.createElement("script");sc.src="lkd.js?v=14";sc.onload=go;sc.onerror=()=>{window.__drLkdLoading=0;lk.textContent="এই পাতা লোড করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।"};document.head.appendChild(sc)}}window.scrollTo(0,0)}
   else if(p[0]==="diag"&&sy){key="diag";box.hidden=true;rd.hidden=true;sy.hidden=false;if(window.__drSymInit&&!window.__drSymDone){window.__drSymDone=1;window.__drSymInit()}window.__drSymF&&window.__drSymF(p[1]||"");window.scrollTo(0,0)}
   else if(p[0]==="quran"&&qn){key="quran";box.hidden=true;rd.hidden=true;qn.hidden=false;if(!qn.firstChild)qn.innerHTML='<div class="drq-grid"><a class="dr-nav" href="#mushaf"><i class="ar">١٥</i><span class="nv"><b>১৫ লাইনের কুরআন</b><small>হাফেজি মুসহাফ, পাতা উল্টে পড়ুন</small></span><u aria-hidden="true">›</u></a><a class="dr-nav" href="#read/arbn"><i class="ar">عب</i><span class="nv"><b>সম্পূর্ণ কুরআন</b><small>আরবি ও বাংলা অনুবাদসহ</small></span><u aria-hidden="true">›</u></a></div>';window.scrollTo(0,0)}
   else if(p[0]==="sys"&&sx){key="sys/"+(+p[1]||0);box.hidden=true;rd.hidden=true;sx.hidden=false;window.__drSysPage&&window.__drSysPage(p[1]||0);window.scrollTo(0,0)}
