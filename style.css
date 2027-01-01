@@ -1460,3 +1460,8 @@ body.is-home #drLanding .drq-had .drq-had-t{flex:0 1 auto}
 body.is-home #drLanding .drq-two:not(.drq-three) .drq-bt>:is(.drq-au,.drq-pd){visibility:hidden}
 /* শারীরিক · মানসিক কার্ড: হেডিং নেই; অডিও/PDF বাটন নেই, দুই পাশের জায়গা খালি থাকে (২০২৭-০১-০২) */
 .drq-pm .drq-bt{visibility:hidden}
+
+.drq-opts.drq-two li.drq-books{order:2;flex:1 1 100%}
+.drq-opts.drq-two li.drq-books a{display:block;text-align:center}
+.drq-opts.drq-two li.drq-books{flex:0 1 auto;margin:0 auto}
+.drq-opts.drq-two li.drq-books a{padding:8px 34px;border:1px solid var(--primary);border-radius:12px;background:transparent}
