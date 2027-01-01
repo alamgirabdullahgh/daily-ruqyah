@@ -1456,3 +1456,7 @@ body.is-home #drLanding .drq-had .drq-had-b svg{width:20px;height:20px}
 /* স্লোগান ও হোয়াটসঅ্যাপ লোগো একসাথে মাঝখানে, ওপরের লোগো + হেডিংয়ের মতো */
 body.is-home #drLanding .drq-had{justify-content:center;gap:8px}
 body.is-home #drLanding .drq-had .drq-had-t{flex:0 1 auto}
+/* শারীরিক · মানসিক: অডিও ও PDF বাটন নেই, দুই পাশের জায়গা খালিই থাকে (২০২৭-০১-০২) */
+body.is-home #drLanding .drq-two:not(.drq-three) .drq-bt>:is(.drq-au,.drq-pd){visibility:hidden}
+/* শারীরিক · মানসিক কার্ড: হেডিং নেই; অডিও/PDF বাটন নেই, দুই পাশের জায়গা খালি থাকে (২০২৭-০১-০২) */
+.drq-pm .drq-bt{visibility:hidden}
