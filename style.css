@@ -1422,3 +1422,15 @@ body.is-home #drLanding .drq-grid>.drq-card>h3,body.is-home #drLanding .drq-grid
 .drq-btn.drq-btn[hidden],#drLkd .drq-btn[hidden]{display:none}
 .dg-grid.dg-3,#drLkd .dg-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #drHome[data-f] .dg-grid.dg-3{grid-template-columns:1fr}
+
+/* হোমের ব্যানার সচল (২০২৭-০১-০২): লোগো হালকা দোলে, লেখা একটু পর পর ছোট হয়ে আবার আগের মাপে আসে।
+   লেখা শুধু ছোট হয়, বড় হয়ে বোতামের ওপর যায় না। */
+body.is-home #drLanding :is(.drq-ban img,.drq-had-ic){animation:drqLogo 4s ease-in-out infinite}
+body.is-home #drLanding :is(.drq-ban-t,.drq-had-t)>*{align-self:flex-start;max-width:100%;transform-origin:left center;animation:drqText 4s ease-in-out infinite}
+@keyframes drqLogo{0%,55%,100%{transform:none}63%{transform:translateY(-2px) rotate(-9deg) scale(1.08)}73%{transform:translateY(1px) rotate(8deg) scale(1.08)}83%{transform:rotate(-4deg)}91%{transform:rotate(2deg)}}
+@keyframes drqText{0%,20%,55%,100%{transform:scale(1)}37%{transform:scale(.9)}}
+/* প্রতিটি ব্যানার আলাদা সময়ে নড়ে */
+body.is-home #drLanding .drq-ban-re :is(img,.drq-ban-t>*){animation-delay:1s}
+body.is-home #drLanding .drq-ban-br :is(img,.drq-ban-t>*){animation-delay:2s}
+body.is-home #drLanding .drq-ban-ocr :is(img,.drq-ban-t>*){animation-delay:3s}
+@media (prefers-reduced-motion:reduce){body.is-home #drLanding :is(.drq-ban img,.drq-had-ic,.drq-ban-t>*,.drq-had-t>*){animation:none}}
