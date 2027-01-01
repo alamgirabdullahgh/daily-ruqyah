@@ -29,18 +29,36 @@ table{border-collapse:collapse;width:100%}td{border:1px solid #bbb;padding:5px}t
 @media screen{section{margin-bottom:40px}}"""
 B=json.load(open(R/f'tools/books/content/{sys.argv[1]}.json',encoding='utf8'));slug=B['slug']
 def cover_svg():
-    star=lambda x,y,r,c:f'<g transform="translate({x} {y})" fill="none" stroke="{c}" stroke-width=".5"><rect x="{-r}" y="{-r}" width="{2*r}" height="{2*r}"/><rect x="{-r}" y="{-r}" width="{2*r}" height="{2*r}" transform="rotate(45)"/><circle r="{r*.55}"/></g>'
-    t=lambda y,sz,c,x,w=400,f='B':f'<text x="74" y="{y}" text-anchor="middle" font-family="{f}" font-size="{sz}" font-weight="{w}" fill="{c}">{e(x)}</text>'
-    G,L='#d4af37','#f3e3ad';name=B['title'];kind=B['sub'].split(':')[0]
-    return ('<svg class=cover viewBox="0 0 148 210" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g" cy=".42" r=".75"><stop offset="0" stop-color="#11654c"/><stop offset="1" stop-color="#052b20"/></radialGradient>'
-      f'<pattern id="p" width="18" height="18" patternUnits="userSpaceOnUse">{star(9,9,5,G)}</pattern></defs><rect width="148" height="210" fill="url(#g)"/><rect width="148" height="210" fill="url(#p)" opacity=".13"/>'
-      f'<g fill="none" stroke="{G}"><rect x="7" y="7" width="134" height="196" stroke-width="1.4"/><rect x="10" y="10" width="128" height="190" stroke-width=".4"/></g>'
-      +''.join(star(x,y,4,G) for x in (10,138) for y in (10,200))
-      +t(28,11,L,'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',f='A')+t(46,6,L,'রুকইয়াহ শারইয়্যাহ সিরিজ')
-      +star(74,72,15,G)+t(76,11,L,'رُقْيَة',f='A')
-      +t(116,17,'#fff',name,800)+f'<path d="M34 125H67M81 125H114" stroke="{G}" stroke-width=".6"/>'+star(74,125,3,G)
-      +t(138,8,L,kind,600)+t(150,6,'#fff','লক্ষণ • নির্ণয় • চিকিৎসা')
-      +f'<rect x="44" y="178" width="60" height="13" rx="6.5" fill="{G}"/>'+t(186.5,6.5,'#052b20','Daily Ruqyah',800)+'</svg>')
+    import random,math;rnd=random.Random(7)
+    G,L='#e7b955','#ffe9b0'
+    def t(y,sz,c,x,w=400,f='B',sh=False):
+        a=f'<text x="74" text-anchor="middle" font-family="{f}" font-size="{sz}" font-weight="{w}" '
+        return (a+f'y="{y+.9}" fill="#14020f" opacity=".7">{e(x)}</text>' if sh else '')+a+f'y="{y}" fill="{c}">{e(x)}</text>'
+    stars=''.join(f'<circle cx="{rnd.uniform(6,142):.1f}" cy="{rnd.uniform(6,165):.1f}" r="{rnd.choice([.25,.35,.6])}" fill="{L}" opacity="{rnd.uniform(.25,.8):.2f}"/>' for _ in range(110))
+    rays=''.join(f'<path d="M74 88L{74+x-5} 190L{74+x+5} 190Z" fill="{L}" opacity=".05"/>' for x in range(-64,65,22))
+    heart='M74 166C40 145 35 128 41 117C49 104 68 106 74 119C80 106 99 104 107 117C113 128 108 145 74 166Z'
+    def chain(x0,y0,x1,y1,n,skip=()):
+        a=math.degrees(math.atan2(y1-y0,x1-x0));o=''
+        for k in range(n):
+            if k in skip:continue
+            x,y=x0+(x1-x0)*k/(n-1),y0+(y1-y0)*k/(n-1)
+            o+=f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="4" ry="{2.4 if k%2==0 else .8}" transform="rotate({a:.1f} {x:.1f} {y:.1f})" fill="none" stroke="#b9b3c4" stroke-width="1.3"/>'
+        return o
+    sparks=''.join(f'<path d="M{74+9*math.cos(a):.1f} {133+9*math.sin(a):.1f}L{74+15*math.cos(a):.1f} {133+15*math.sin(a):.1f}" stroke="{L}" stroke-width=".8"/>' for a in [i*math.pi/5 for i in range(10)])
+    return ('<svg class=cover viewBox="0 0 148 210" xmlns="http://www.w3.org/2000/svg"><defs>'
+      '<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0b2e"/><stop offset=".55" stop-color="#4a0f3f"/><stop offset="1" stop-color="#16040f"/></linearGradient>'
+      '<radialGradient id="ht" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#e0456b"/><stop offset="1" stop-color="#5c0a28"/></radialGradient>'
+      f'<radialGradient id="gl"><stop offset="0" stop-color="#fff6d5"/><stop offset="1" stop-color="{G}" stop-opacity="0"/></radialGradient></defs>'
+      '<rect width="148" height="210" fill="url(#bg)"/>'+stars+rays
+      +f'<path d="M9 201V42Q9 30 26 27Q62 22 74 8Q86 22 122 27Q139 30 139 42V201Z" fill="none" stroke="{G}" stroke-width="1.1"/><path d="M12 198V43Q12 33 28 30Q63 25 74 13Q85 25 120 30Q136 33 136 43V198Z" fill="none" stroke="{G}" stroke-width=".35"/>'
+      +t(36,8,L,'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',f='A')
+      +t(60,23,'#fff','ভালোবাসার' if B['slug']=='valobasha' else B['title'],800,sh=True)+(t(87,30,G,'জাদু',900,sh=True) if B['slug']=='valobasha' else '')
+      +t(99,6.4,L,B['sub'].split(':')[0],600)
+      +f'<circle cx="74" cy="133" r="40" fill="url(#gl)" opacity=".35"/><path d="{heart}" fill="url(#ht)" stroke="{G}" stroke-width=".8"/>'
+      +chain(30,120,116,151,15,(7,))+chain(116,119,32,153,15,(7,))
+      +f'<circle cx="74" cy="133" r="11" fill="url(#gl)"/>'+sparks
+      +t(177,6,'#fff','লক্ষণ  •  রোগ নির্ণয়  •  চিকিৎসা',500)
+      +f'<rect x="26" y="183" width="96" height="13" rx="6.5" fill="#14020f" stroke="{G}" stroke-width=".6"/>'+t(191.8,7,L,'মুদাব্বির: আব্দুল কাহ্হার',700)+'</svg>')
 cover=cover_svg()
 ch=[f'<section id=c{i}><h2>{bn(i+1)}. {c["t"]}</h2>'+''.join(block(*x) for x in c['b'])+'</section>' for i,c in enumerate(B['chapters'])]
 toc=lambda pg:'<section class=toc><h2>সূচিপত্র</h2>'+''.join(f'<a href="#c{i}"><span>{bn(i+1)}. {c["t"]}</span><span>{bn(pg[i]) if pg else ""}</span></a>' for i,c in enumerate(B['chapters']))+'</section>'
