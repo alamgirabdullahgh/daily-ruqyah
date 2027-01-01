@@ -1461,3 +1461,13 @@ body.is-home #drLanding .drq-two:not(.drq-three) .drq-bt>:is(.drq-au,.drq-pd){vi
 /* শারীরিক · মানসিক কার্ড: হেডিং নেই; অডিও/PDF বাটন নেই, দুই পাশের জায়গা খালি থাকে (২০২৭-০১-০২) */
 .drq-pm .drq-bt{visibility:hidden}
 
+.drq-ban-bk{background:#3b0d38;margin:7px 0}.drq-ban-bk a{flex:1;min-width:0;display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
+.drq-ban.drq-ban-bk img{height:56px}.drq-ban-bk .drq-ban-b{background:#e7b955;color:#3b0d38;border:0;font-family:inherit;cursor:pointer}
+@font-face{font-family:DrAmiri;src:url(fonts/amiri-arabic-400-normal.woff2)}
+#drBooks{padding:8px 10px}.bk-read{line-height:1.8}.bk-read>svg{display:block;width:100%;height:auto;font-family:inherit}.bk-read>svg [font-family="A"]{font-family:DrAmiri}
+.bk-read h2,.bk-read h3{color:var(--primary)}.bk-read h2{border-bottom:2px solid #c9a227}
+.bk-read .v{border-bottom:1px solid #8884;margin:8px 0}.bk-read .v [lang=ar]{font:22px/2.1 DrAmiri,serif;margin:0}
+.bk-read .note{border-left:4px solid #c9a227;background:#c9a22722;padding:8px 10px}.bk-read ul{list-style:none;padding:0}
+.bk-read table{border-collapse:collapse;width:100%}.bk-read td{border:1px solid #8886;padding:5px}
+.bk-read .toc a{display:block;color:inherit;text-decoration:none;border-bottom:1px dotted #888;padding:8px 0}
+.bk-read>svg [font-family="B"]{font-family:inherit}

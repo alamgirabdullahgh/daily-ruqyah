@@ -80,5 +80,9 @@ for n,q in enumerate(w.pages[1:],2):
     b=io.BytesIO();c=canvas.Canvas(b,pagesize=(float(q.mediabox.width),float(q.mediabox.height)));c.setFont('Helvetica',9);c.drawCentredString(float(q.mediabox.width)/2,18,str(n));c.save();q.merge_page(PdfReader(b).pages[0])
 for i,n in enumerate(nums):w.add_outline_item(B['chapters'][i]['t'],n-1)
 w.write(R/f'books/{slug}.pdf')
-(R/f'books/{slug}.html').write_text(page(f'<p><a href="index.html">← বইসমূহ</a> · <a href="{slug}.pdf" download>PDF নামান</a></p>'+cover+toc(None)+''.join(ch)),encoding='utf8')
+(R/f'books/{slug}.html').write_text(page(cover+toc(None)+''.join(ch)),encoding='utf8')
+import subprocess
+subprocess.run(['pdftoppm','-jpeg','-r','30','-f','1','-singlefile',str(R/f'books/{slug}.pdf'),str(R/f'books/{slug}')],check=True)
+lf=R/'books/list.json';L=[x for x in (json.load(open(lf,encoding='utf8')) if lf.exists() else []) if x['slug']!=slug]+[dict(slug=slug,title=B['title'],sub=B['sub'])]
+lf.write_text(json.dumps(L,ensure_ascii=False),encoding='utf8')
 print(len(w.pages),'পাতা',nums)
