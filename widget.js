@@ -325,9 +325,9 @@
       var sx = a.left - R.left + g.x / 120 * a.width, sy = a.top - R.top + g.y / 38 * a.height;
       var tx = b.left - R.left + b.width / 2, ty = b.top - R.top + b.height / 2;
       var key = [Math.round(sx), Math.round(sy), Math.round(ty), Math.round(R.width), g.moon ? 1 : 0, dark ? 1 : 0].join();
-      // লেখার রং: নিচু সূর্যে পোড়া কমলা, দুপুরে গাঢ় সোনালি-জলপাই, রাতে চাঁদের নীল (ডার্কে হালকা আভা)
+      // লেখা অ্যাপের সবুজই থাকে, আলোর সামান্য ছোঁয়া পায় (ডার্কে রোদে ঘিয়ে, চাঁদে রুপালি)
       var mix = function (p, q) { return "rgb(" + p.map(function (v, k) { return Math.round(v + (q[k] - v) * up); }).join() + ")"; };
-      h.style.setProperty("--ink", g.moon ? (dark ? "#d3e0ff" : "#15306b") : (dark ? mix([255, 196, 140], [255, 238, 170]) : mix([138, 52, 6], [84, 66, 0])));
+      h.style.setProperty("--ink", g.moon ? (dark ? "#dde4ec" : "#173f48") : (dark ? mix([250, 222, 190], [250, 244, 226]) : mix([66, 58, 24], [10, 74, 57])));
       h.style.setProperty("--sx", (-lx * 2).toFixed(1) + "px");
       var c = hero.querySelector("canvas.drw-beam");
       if (!c) { c = document.createElement("canvas"); c.className = "drw-beam"; c.setAttribute("aria-hidden", "true"); hero.appendChild(c); beamKey = ""; }
@@ -336,8 +336,11 @@
       var H = b.bottom - R.top + 14, d = Math.min(2, window.devicePixelRatio || 1);
       c.width = R.width * d; c.height = H * d; c.style.height = H + "px";
       var x = c.getContext("2d"); x.scale(d, d);
-      var rgb = g.moon ? "120,160,255" : "255," + Math.round(150 + 60 * up) + "," + Math.round(45 + 55 * up);
-      var str = (g.moon ? .8 : 1) * (dark ? .8 : 1);
+      // প্রাকৃতিক রং: উদয়-অস্তে নরম পীচ-সোনালি, দুপুরে প্রায় সাদা রোদ, রাতে রুপালি চাঁদের আলো।
+      // হালকা থিমে সাদা আলো চোখে পড়ে না, তাই সেখানে একই রঙের এক ধাপ গাঢ় আভা
+      var lo = dark ? [255, 176, 112] : [255, 186, 118], hi = dark ? [255, 241, 214] : [250, 214, 138];
+      var rgb = g.moon ? (dark ? "200,214,232" : "158,174,196") : lo.map(function (v, k) { return Math.round(v + (hi[k] - v) * up); }).join();
+      var str = (g.moon ? .8 : 1) * (dark ? .75 : 1);
       var col = function (o) { return "rgba(" + rgb + "," + (o * str).toFixed(3) + ")"; };
       var dx = tx - sx, dy = Math.max(40, ty - sy), ex = sx + dx * 1.22, ey = sy + dy * 1.22, half = b.width * .36;
       var ray = function (off, wd, o, blur) {
@@ -346,9 +349,9 @@
         x.filter = "blur(" + blur + "px)"; x.fillStyle = gr; x.beginPath();
         x.moveTo(sx - 3, sy); x.lineTo(sx + 3, sy); x.lineTo(ex + off + wd, ey); x.lineTo(ex + off - wd, ey); x.closePath(); x.fill();
       };
-      ray(0, half, .2, 9);                       // চওড়া নরম আলো
-      [[-.82, .09, .22], [-.47, .05, .16], [-.12, .13, .2], [.3, .06, .24], [.66, .11, .17], [.95, .04, .2]].forEach(function (s) {
-        ray(s[0] * half, s[1] * half, s[2], 3);  // আলাদা আলাদা সরু রশ্মি
+      ray(0, half, .24, 16);                     // চওড়া নরম আলো
+      [[-.7, .16, .12], [-.2, .26, .14], [.38, .1, .1], [.72, .2, .11]].forEach(function (s) {
+        ray(s[0] * half, s[1] * half, s[2], 9);   // অসমান, ঝাপসা কিনারার রশ্মি
       });
       var blob = function (cx, cy, rx, ry, o) {
         x.save(); x.translate(cx, cy); x.scale(1, ry / rx);
@@ -362,8 +365,8 @@
       x.globalCompositeOperation = "destination-out"; x.fillStyle = fade; x.fillRect(0, H - 34, R.width, 34);
       x.globalCompositeOperation = "source-over";
       h.style.setProperty("--l", rgb);
-      blob(sx, sy, 30, 30, .75);                 // উৎসের দীপ্তি
-      blob(tx - lx * 12, ty + 6, b.width * .48, 34, .42); // হেডিংয়ে এসে পড়া আলো
+      blob(sx, sy, 38, 38, .6);                  // উৎসের দীপ্তি
+      blob(tx - lx * 12, ty + 6, b.width * .5, 38, .34); // হেডিংয়ে এসে পড়া আলো
     }
     // আজকের আসল চাঁদের কলা (০ = অমাবস্যা, ০.৫ = পূর্ণিমা); উত্তর গোলার্ধ: বাড়ার সময় ডান দিক আলোকিত, কমার সময় বাম
     function moonSvg(now) {
