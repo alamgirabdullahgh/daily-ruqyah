@@ -27,14 +27,9 @@ body.is-home #drWidget .drw{border-radius:24px}
 .dr-menu{flex:none;width:44px;height:44px;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
 .dr-menu:active{background:rgba(255,255,255,.2)}
 .dr-brand{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;min-height:var(--bar-h);padding:0 8px}
-.dr-brand img{width:30px;height:30px;border-radius:9px;box-shadow:var(--sx,0px) var(--sy,3px) 7px rgba(20,30,25,.42),calc(var(--sx,0px) * -.6) -2px 10px 1px rgba(var(--l,255,200,60),.75)}
-.dr-brand span{position:relative;z-index:2;font-family:var(--font-display);font-size:21px;line-height:1.5;letter-spacing:.07em;font-weight:700;white-space:nowrap;color:var(--ink,#0a4a39);text-shadow:var(--sx,0px) 1px 1px rgba(40,30,10,.25)}
-.dr-brand img{position:relative;z-index:2}
-/* সূর্য/চাঁদ থেকে আসা রশ্মি (widget.js-এর lightHead আঁকে) */
-#drHero canvas.drw-beam{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:1;mix-blend-mode:multiply;animation:drBeam 7s ease-in-out infinite}
-@keyframes drBeam{50%{opacity:.82}}
-@media (prefers-reduced-motion:reduce){#drHero canvas.drw-beam{animation:none}}
-@media (prefers-color-scheme:dark){.dr-brand span{color:var(--ink,#cfe3d6);text-shadow:var(--sx,0px) 1px 2px rgba(0,0,0,.8)}#drHero canvas.drw-beam{mix-blend-mode:screen}}
+.dr-brand img{width:30px;height:30px;border-radius:9px;box-shadow:0 0 0 1.5px rgba(216,178,90,.7)}
+.dr-brand span{font-family:var(--font-display);font-size:20px;letter-spacing:.07em;font-weight:700;color:#0a4a39;white-space:nowrap}
+@media (prefers-color-scheme:dark){.dr-brand span{color:#e9ddb0}}
 .dr-bar-sp{flex:none;width:44px}
 /* ---------- সাইডবার ---------- */
 .dr-scrim{position:fixed;inset:0;z-index:40;background:rgba(3,20,15,.55);opacity:0;pointer-events:none;transition:opacity .25s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
@@ -1448,3 +1443,9 @@ body.is-home #drLanding .drq-grid>.drq-card>h3,body.is-home #drLanding .drq-grid
 #drLkd#drLkd :is(.result-body,.effect-body) :is([style*="background:#e0e0e0;"],[style*="background:#e8f0ff;"],[style*="background:#e8f5eb;"],[style*="background:#e8fff4;"],[style*="background:#f0e8ff;"],[style*="background:#f0ebff;"],[style*="background:#f0f0f0;"],[style*="background:#f0f5ff;"],[style*="background:#f0faf2;"],[style*="background:#f0fff8;"],[style*="background:#f5f0ff;"],[style*="background:#f5f5f5;"],[style*="background:#f6fcf8;"],[style*="background:#f8f0ff;"],[style*="background:#f8f8f8;"],[style*="background:#f8fdf9;"],[style*="background:#f9f0e8;"],[style*="background:#f9f9f9;"],[style*="background:#fdecea;"],[style*="background:#fff;"],[style*="background:#fff3e0;"],[style*="background:#fff8e1;"],[style*="background:#fff8f0;"]){background:transparent!important;color:var(--text-main)}
 @media (prefers-color-scheme:dark){#drLkd#drLkd :is(.result-body,.effect-body) :is([style*="color:#"]:not([style*="background:#"],[style*="color:#fff"]),div:not([style*="color"]):not([style*="background:#"]),li,strong,p){color:var(--text-main)!important}}
 #drLkd#drLkd :is(.result-body,.effect-body) :is([style*="color:#333"],[style*="color:#444"],[style*="color:#555"],[style*="color:#666"],[style*="color:#1a5c3a"],[style*="color:#1a3a8c"]){color:var(--text-main)!important}
+
+/* হাদিয়ার স্লোগান এক লাইনে, ডানে শুধু হোয়াটসঅ্যাপ লোগো (২০২৭-০১-০২) */
+.drq-had .drq-had-t{display:block;white-space:nowrap;text-align:center;font-weight:800;font-size:clamp(11px,3.55vw,15.5px)}
+.drq-had .drq-had-b{width:34px;height:34px;padding:0;justify-content:center;border-radius:50%}
+.drq-had .drq-had-b svg{width:22px;height:22px}
+body.is-home #drLanding .drq-had{gap:6px;padding-left:4px;padding-right:4px}
