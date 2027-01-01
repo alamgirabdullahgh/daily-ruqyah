@@ -313,23 +313,57 @@
       var m = el.querySelector(".drw-mid"), w = (m && m.clientWidth) || 300, h = (m && m.clientHeight) || 38;
       return "translate(" + g.x + "," + g.y + ") scale(" + (120 / w).toFixed(4) + "," + (38 / h).toFixed(4) + ")";
     }
-    // হেডিং ও লোগোতে সূর্য/চাঁদের আলো: অক্ষরেখায় যেখানে আছে, আলো সেদিক থেকে পড়ে, ছায়া পড়ে উল্টো দিকে
+    // সূর্য/চাঁদ থেকে হেডিং পর্যন্ত আলোর রশ্মি; লেখা রশ্মির ওপরে থাকে, রং আলো অনুযায়ী বদলায়
+    var beamKey = "";
     function lightHead(g) {
-      var h = document.querySelector(".dr-brand");
-      if (!h || !g) return;
-      var lx = Math.max(-1, Math.min(1, (g.x - 60) / 57)), up = Math.max(0, Math.min(1, (24 - g.y) / 19));
-      // রং: উদয়-অস্তে কমলা, দুপুরে সোনালি; রাতে নীলাভ চাঁদের আলো
-      var rgb = g.moon ? "96,140,235" : "255," + Math.round(122 + 88 * up) + "," + Math.round(20 + 50 * up);
-      var m = el.querySelector(".drw-mid"), r = h.getBoundingClientRect(), hx = 50 + lx * 42;
-      if (m && r.width) { var a = m.getBoundingClientRect(); hx = (a.left + g.x / 120 * a.width - r.left) / r.width * 100; }
-      var set = function (k, v) { h.style.setProperty(k, v); };
-      set("--l", rgb);
-      set("--hx", hx.toFixed(1) + "%");
-      set("--tx", (50 + lx * 55).toFixed(1) + "%");
-      set("--sk", (-lx * 48).toFixed(1) + "deg");
-      set("--sx", (-lx * 3.5).toFixed(1) + "px");
-      set("--sy", (1.5 + 2 * up).toFixed(1) + "px");
-      set("--la", (g.moon ? .34 : .42 + .2 * up).toFixed(2));
+      var hero = document.getElementById("drHero"), h = document.querySelector(".dr-brand"), m = el.querySelector(".drw-mid");
+      if (!hero || !h || !m || !g) return;
+      var R = hero.getBoundingClientRect(), a = m.getBoundingClientRect(), b = h.getBoundingClientRect();
+      if (!R.width || !a.width) return;
+      var up = Math.max(0, Math.min(1, (24 - g.y) / 19)), lx = Math.max(-1, Math.min(1, (g.x - 60) / 57));
+      var dark = !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+      var sx = a.left - R.left + g.x / 120 * a.width, sy = a.top - R.top + g.y / 38 * a.height;
+      var tx = b.left - R.left + b.width / 2, ty = b.top - R.top + b.height / 2;
+      var key = [Math.round(sx), Math.round(sy), Math.round(ty), Math.round(R.width), g.moon ? 1 : 0, dark ? 1 : 0].join();
+      // লেখার রং: নিচু সূর্যে পোড়া কমলা, দুপুরে গাঢ় সোনালি-জলপাই, রাতে চাঁদের নীল (ডার্কে হালকা আভা)
+      var mix = function (p, q) { return "rgb(" + p.map(function (v, k) { return Math.round(v + (q[k] - v) * up); }).join() + ")"; };
+      h.style.setProperty("--ink", g.moon ? (dark ? "#d3e0ff" : "#15306b") : (dark ? mix([255, 196, 140], [255, 238, 170]) : mix([138, 52, 6], [84, 66, 0])));
+      h.style.setProperty("--sx", (-lx * 2).toFixed(1) + "px");
+      var c = hero.querySelector("canvas.drw-beam");
+      if (!c) { c = document.createElement("canvas"); c.className = "drw-beam"; c.setAttribute("aria-hidden", "true"); hero.appendChild(c); beamKey = ""; }
+      if (key === beamKey) return;
+      beamKey = key;
+      var H = b.bottom - R.top + 14, d = Math.min(2, window.devicePixelRatio || 1);
+      c.width = R.width * d; c.height = H * d; c.style.height = H + "px";
+      var x = c.getContext("2d"); x.scale(d, d);
+      var rgb = g.moon ? "120,160,255" : "255," + Math.round(150 + 60 * up) + "," + Math.round(45 + 55 * up);
+      var str = (g.moon ? .8 : 1) * (dark ? .8 : 1);
+      var col = function (o) { return "rgba(" + rgb + "," + (o * str).toFixed(3) + ")"; };
+      var dx = tx - sx, dy = Math.max(40, ty - sy), ex = sx + dx * 1.22, ey = sy + dy * 1.22, half = b.width * .36;
+      var ray = function (off, wd, o, blur) {
+        var gr = x.createLinearGradient(sx, sy, ex, ey);
+        gr.addColorStop(0, col(o)); gr.addColorStop(.35, col(o * .6)); gr.addColorStop(.75, col(o * .55)); gr.addColorStop(1, col(0));
+        x.filter = "blur(" + blur + "px)"; x.fillStyle = gr; x.beginPath();
+        x.moveTo(sx - 3, sy); x.lineTo(sx + 3, sy); x.lineTo(ex + off + wd, ey); x.lineTo(ex + off - wd, ey); x.closePath(); x.fill();
+      };
+      ray(0, half, .2, 9);                       // চওড়া নরম আলো
+      [[-.82, .09, .22], [-.47, .05, .16], [-.12, .13, .2], [.3, .06, .24], [.66, .11, .17], [.95, .04, .2]].forEach(function (s) {
+        ray(s[0] * half, s[1] * half, s[2], 3);  // আলাদা আলাদা সরু রশ্মি
+      });
+      var blob = function (cx, cy, rx, ry, o) {
+        x.save(); x.translate(cx, cy); x.scale(1, ry / rx);
+        var gr = x.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, col(o)); gr.addColorStop(1, col(0));
+        x.fillStyle = gr; x.fillRect(-rx, -rx, rx * 2, rx * 2); x.restore();
+      };
+      x.filter = "none";
+      // নিচের প্রান্ত মিলিয়ে যায়, কাটা দাগ দেখা যায় না
+      var fade = x.createLinearGradient(0, H - 34, 0, H);
+      fade.addColorStop(0, "rgba(0,0,0,0)"); fade.addColorStop(1, "#000");
+      x.globalCompositeOperation = "destination-out"; x.fillStyle = fade; x.fillRect(0, H - 34, R.width, 34);
+      x.globalCompositeOperation = "source-over";
+      h.style.setProperty("--l", rgb);
+      blob(sx, sy, 30, 30, .75);                 // উৎসের দীপ্তি
+      blob(tx - lx * 12, ty + 6, b.width * .48, 34, .42); // হেডিংয়ে এসে পড়া আলো
     }
     // আজকের আসল চাঁদের কলা (০ = অমাবস্যা, ০.৫ = পূর্ণিমা); উত্তর গোলার্ধ: বাড়ার সময় ডান দিক আলোকিত, কমার সময় বাম
     function moonSvg(now) {

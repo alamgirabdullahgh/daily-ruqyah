@@ -22,18 +22,19 @@ button,input,select{font-family:inherit}
 body.is-home .dr-top{position:relative}
 body.is-home #drWidget .drw{border-radius:24px}
 /* লোগো-নামের বার সব পাতায় হুবহু এক */
-.dr-brand{box-sizing:border-box;width:calc(100% - 24px);max-width:660px;margin:0 auto;background:none;position:relative;isolation:isolate}
+.dr-brand{box-sizing:border-box;width:calc(100% - 24px);max-width:660px;margin:0 auto;background:none;position:relative}
 #drWidget{padding:0 12px}
 .dr-menu{flex:none;width:44px;height:44px;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
 .dr-menu:active{background:rgba(255,255,255,.2)}
 .dr-brand{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;min-height:var(--bar-h);padding:0 8px}
 .dr-brand img{width:30px;height:30px;border-radius:9px;box-shadow:var(--sx,0px) var(--sy,3px) 7px rgba(20,30,25,.42),calc(var(--sx,0px) * -.6) -2px 10px 1px rgba(var(--l,255,200,60),.75)}
-.dr-brand span{--ink:#0a4a39;font-family:var(--font-display);font-size:21px;line-height:1.5;letter-spacing:.07em;font-weight:700;white-space:nowrap;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:radial-gradient(ellipse 65% 130% at var(--tx,50%) 0%,rgb(var(--l,255,200,60)) 0%,var(--ink) 78%);filter:drop-shadow(var(--sx,0px) var(--sy,2px) 2.5px rgba(20,30,25,.22))}
-/* আকাশ থেকে আসা আলোর আভা ও তির্যক রশ্মি (widget.js-এর lightHead মান বসায়) */
-.dr-brand::before,.dr-brand::after{content:"";position:absolute;top:0;pointer-events:none;z-index:-1}
-.dr-brand::before{left:0;right:0;bottom:-6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);background:radial-gradient(ellipse 42% 95% at var(--hx,50%) 0%,rgba(var(--l,255,200,60),var(--la,.4)),transparent 100%)}
-.dr-brand::after{left:var(--hx,50%);width:64px;margin-left:-32px;height:100%;transform-origin:50% 0;transform:skewX(var(--sk,0deg));background:linear-gradient(180deg,rgba(var(--l,255,200,60),var(--la,.4)),transparent);filter:blur(9px)}
-@media (prefers-color-scheme:dark){.dr-brand span{--ink:#cfe3d6;filter:drop-shadow(var(--sx,0px) var(--sy,2px) 2px rgba(0,0,0,.75))}}
+.dr-brand span{position:relative;z-index:2;font-family:var(--font-display);font-size:21px;line-height:1.5;letter-spacing:.07em;font-weight:700;white-space:nowrap;color:var(--ink,#0a4a39);text-shadow:var(--sx,0px) 1px 1px rgba(40,30,10,.25)}
+.dr-brand img{position:relative;z-index:2}
+/* সূর্য/চাঁদ থেকে আসা রশ্মি (widget.js-এর lightHead আঁকে) */
+#drHero canvas.drw-beam{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:1;mix-blend-mode:multiply;animation:drBeam 7s ease-in-out infinite}
+@keyframes drBeam{50%{opacity:.82}}
+@media (prefers-reduced-motion:reduce){#drHero canvas.drw-beam{animation:none}}
+@media (prefers-color-scheme:dark){.dr-brand span{color:var(--ink,#cfe3d6);text-shadow:var(--sx,0px) 1px 2px rgba(0,0,0,.8)}#drHero canvas.drw-beam{mix-blend-mode:screen}}
 .dr-bar-sp{flex:none;width:44px}
 /* ---------- সাইডবার ---------- */
 .dr-scrim{position:fixed;inset:0;z-index:40;background:rgba(3,20,15,.55);opacity:0;pointer-events:none;transition:opacity .25s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
