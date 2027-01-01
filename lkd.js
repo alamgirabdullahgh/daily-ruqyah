@@ -463,7 +463,10 @@ function buildDiagHome(){
   var hidden = Array.prototype.slice.call(form.querySelectorAll('input[type=hidden]'));
   form.innerHTML = ''; form.removeAttribute('style');
   hidden.forEach(function(h){ form.appendChild(h); });
-  form.appendChild(row); form.appendChild(menu);
+  var all = document.createElement('button');
+  all.type = 'button'; all.id = 'diagAllBtn'; all.className = 'drq-btn'; all.textContent = 'সবগুলো একসাথে';
+  all.onclick = function(){ startDiagnosis(); };
+  form.appendChild(row); form.appendChild(all); form.appendChild(menu);
 }
 
 function startDiagnosis(only){
@@ -493,6 +496,9 @@ function startDiagnosis(only){
 
   if(only){
     diagStepOrder = [only];
+  } else {
+    /* সবগুলো একসাথে: বাটনের ক্রমে পরপর; বাচ্চাদের প্রশ্ন আলাদা বাটনে */
+    diagStepOrder = diagMenu.filter(function(k){ return k !== 'bachcha'; });
   }
   openNextDiagStep();
 }
@@ -1021,7 +1027,7 @@ function showFinalCombinedResult(){
   if(info.name) html += '&#x1F4CC; নাম: <strong>'+info.name+'</strong><br>';
   if(info.phone) html += '&#x1F4F1; নম্বর: <strong>'+info.phone+'</strong><br>';
   if(info.age) html += '&#x1F382; বয়স: <strong>'+(info.age==='infant'?'০–২ বছর':info.age==='child'?'২–১২ বছর':info.age+' বছর')+'</strong><br>';
-  html += '&#x1F4DD; ডায়াগনোসিস: <strong>'+diagStepOrder.map(getDiagLabel).join(', ')+'</strong>';
+  html += '&#x1F4DD; ডায়াগনোসিস: <strong>'+(diagStepOrder.length>1?'সবগুলো একসাথে':getDiagLabel(diagStepOrder[0]))+'</strong>';
   html += '</div></div>';
   var fullMsg = '&#x1F4CB; *সম্পূর্ণ ডায়াগনোসিস রিপোর্ট*\n';
   if(info.name || info.phone) fullMsg += (info.name ? '&#x1F464; নাম: *'+info.name+'* ' : '') + (info.phone ? '&#x1F4F1; '+info.phone : '') + '\n';
@@ -1227,7 +1233,7 @@ function downloadFullDiagPDF(imageMode){
         +'নাম: '+(info.name||'—')+'<br>'
         +'ফোন: '+(info.phone||'—')+'<br>'
         +(ageDisplay?'বয়স: '+ageDisplay+'<br>':'')
-        +diagStepOrder.map(getDiagLabel).join(', ')
+        +(diagStepOrder.length>1?'সবগুলো একসাথে':getDiagLabel(diagStepOrder[0]))
       +'</div>'
       +'<div class="hc"></div>'
       +'<div class="hr"><strong>তারিখ: '+dateStr+'</strong><br>মোট লক্ষণ: <strong>'+totalCount+'টি</strong></div>'
