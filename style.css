@@ -1423,14 +1423,21 @@ body.is-home #drLanding .drq-grid>.drq-card>h3,body.is-home #drLanding .drq-grid
 .dg-grid.dg-3,#drLkd .dg-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #drHome[data-f] .dg-grid.dg-3{grid-template-columns:1fr}
 
-/* হোমের ব্যানার সচল (২০২৭-০১-০২): লোগো হালকা দোলে, লেখা একটু পর পর ছোট হয়ে আবার আগের মাপে আসে।
-   লেখা শুধু ছোট হয়, বড় হয়ে বোতামের ওপর যায় না। */
-body.is-home #drLanding :is(.drq-ban img,.drq-had-ic){animation:drqLogo 4s ease-in-out infinite}
-body.is-home #drLanding :is(.drq-ban-t,.drq-had-t)>*{align-self:flex-start;max-width:100%;transform-origin:left center;animation:drqText 4s ease-in-out infinite}
-@keyframes drqLogo{0%,55%,100%{transform:none}63%{transform:translateY(-2px) rotate(-9deg) scale(1.08)}73%{transform:translateY(1px) rotate(8deg) scale(1.08)}83%{transform:rotate(-4deg)}91%{transform:rotate(2deg)}}
-@keyframes drqText{0%,20%,55%,100%{transform:scale(1)}37%{transform:scale(.9)}}
-/* প্রতিটি ব্যানার আলাদা সময়ে নড়ে */
-body.is-home #drLanding .drq-ban-re :is(img,.drq-ban-t>*){animation-delay:1s}
-body.is-home #drLanding .drq-ban-br :is(img,.drq-ban-t>*){animation-delay:2s}
-body.is-home #drLanding .drq-ban-ocr :is(img,.drq-ban-t>*){animation-delay:3s}
-@media (prefers-reduced-motion:reduce){body.is-home #drLanding :is(.drq-ban img,.drq-had-ic,.drq-ban-t>*,.drq-had-t>*){animation:none}}
+/* সিমটম ডায়াগনোসিস: সাদা কার্ড নেই, অ্যাপের পটভূমিতেই সব (২০২৭-০১-০২) */
+#drLkd#drLkd :is(.diag-panel-card,.popup-card,.result-card,.effect-card,.eff-result-card){background:transparent;box-shadow:none;border-radius:0;color:var(--text-main)}
+#drLkd#drLkd :is(.popup-overlay,.result-overlay,.effect-overlay,.eff-result-overlay,.popup-top){background:var(--bg)}
+#drLkd#drLkd .diag-panel-header{background:transparent;color:var(--primary);padding:4px 0 10px;text-align:center}
+#drLkd#drLkd #diagInfoGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+#drLkd#drLkd #diagInfoGrid input{box-sizing:border-box;width:100%;min-width:0;height:44px;padding:0 10px;border:1.5px solid color-mix(in srgb,var(--primary) 38%,transparent);border-radius:10px;background:transparent;color:var(--text-main);font:inherit;font-size:14px}
+#drLkd#drLkd #diagTypes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#drLkd#drLkd .drq-btn{--primary:inherit;background:transparent;color:var(--primary);box-shadow:none}
+#drLkd#drLkd .drq-btn[aria-expanded="true"]{background:var(--primary);color:#fff}
+#drLkd#drLkd .drq-btn[hidden]{display:none}
+#drLkd#drLkd :is(.q-item,.q-item.current,.popup-count,.effect-opt,.effect-ayat-box,.effect-inst,.effect-count-box,.result-section,.result-prob-row,.result-appt-box){background:transparent}
+#drLkd#drLkd .q-item.current{border-color:var(--primary)}
+#drLkd#drLkd .q-btn{background:transparent;color:var(--primary);border-color:var(--primary)}
+#drLkd#drLkd .q-btn.on{background:var(--primary);color:#fff}
+#drLkd#drLkd :is(.chk-text,.chk-num,.popup-count,.effect-opt-label,.effect-q,.effect-inst,.effect-ayat-arabic,.effect-ayat-bangla,.effect-ayat-title,.effect-ayat-ref,.result-prob-name,.result-appt-title,.result-appt-text){color:var(--text-main)}
+#drLkd#drLkd :is(.result-body,.effect-body) :is([style*="background:#e0e0e0;"],[style*="background:#e8f0ff;"],[style*="background:#e8f5eb;"],[style*="background:#e8fff4;"],[style*="background:#f0e8ff;"],[style*="background:#f0ebff;"],[style*="background:#f0f0f0;"],[style*="background:#f0f5ff;"],[style*="background:#f0faf2;"],[style*="background:#f0fff8;"],[style*="background:#f5f0ff;"],[style*="background:#f5f5f5;"],[style*="background:#f6fcf8;"],[style*="background:#f8f0ff;"],[style*="background:#f8f8f8;"],[style*="background:#f8fdf9;"],[style*="background:#f9f0e8;"],[style*="background:#f9f9f9;"],[style*="background:#fdecea;"],[style*="background:#fff;"],[style*="background:#fff3e0;"],[style*="background:#fff8e1;"],[style*="background:#fff8f0;"]){background:transparent!important;color:var(--text-main)}
+@media (prefers-color-scheme:dark){#drLkd#drLkd :is(.result-body,.effect-body) :is([style*="color:#"]:not([style*="background:#"],[style*="color:#fff"]),div:not([style*="color"]):not([style*="background:#"]),li,strong,p){color:var(--text-main)!important}}
+#drLkd#drLkd :is(.result-body,.effect-body) :is([style*="color:#333"],[style*="color:#444"],[style*="color:#555"],[style*="color:#666"],[style*="color:#1a5c3a"],[style*="color:#1a3a8c"]){color:var(--text-main)!important}

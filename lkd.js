@@ -407,6 +407,30 @@ var diagData = {
 };
 
 /* ===== DIAGNOSIS STEP SYSTEM ===== */
+/* ── সমস্যা অনুযায়ী প্রকার (২০২৭-০১-০২): প্রতিটি আলাদা বাটন। আগের প্রশ্ন ও অ্যাপের বন্দিশ/চালান-লক্ষণ থেকে সাজানো ── */
+var diagMenu = ['bodnazar','bachcha','biye','bichched','valobasha','somporko','porasona','unnoti','rizik','bidesh','jadu','makul','rabt','junun','hawatif','marad','nazif','khumul','ashek','chalan','jinn','waswasa'];
+(function(){
+  var g = function(k){ return diagData.jadu.groups.filter(function(x){ return x.label.indexOf(k) > -1; })[0].items; };
+  var q = function(a){ return a.map(function(t){ return {text:t, w:2}; }); };
+  var add = function(key, name, base, items){
+    diagData[key] = {name:name, base:base, title:name+' ডায়াগনোসিস', color:diagData[base].color, groups:[{label:name, items:items}]};
+  };
+  var taf = g('সিহর তাফরিক'), mane = g('সিহর মানে');
+  add('biye','বিয়ে বন্ধের জাদু','jadu', q(['বিয়ের জন্য দেখতে এসে বারবার পছন্দ করে না।','বিয়ের কথা বারবার আটকে যায় বা ভেঙে যায়।','স্বপ্নে তালা বা শিকল দেখেন।']));
+  add('bichched','বিচ্ছেদের জাদু','jadu', taf.slice(0,3));
+  add('valobasha','ভালোবাসার জাদু','jadu', g('সিহর মাহাব্বাহ'));
+  add('somporko','সম্পর্ক নষ্টের জাদু','jadu', taf.slice(3));
+  add('porasona','পড়ালেখায় বাধার জাদু','jadu', q(['পড়া বারবার ভুলে যান।','চেষ্টা করেও পড়াশোনায় বারবার বাধা আসে।','ঘর থেকে বের হতে ভয় লাগে।']));
+  add('unnoti','উন্নতিতে বাধার জাদু','jadu', mane);
+  add('rizik','রিজিকে বাধার জাদু','jadu', q(['দোকান বা চাকরি চলছে না, চাকরি হচ্ছে না।','যত আয় তত খরচ, হাতে টাকা থাকে না।','দোকান বা কাজের জায়গায় গেলে মাথা ভারী হয়ে যায়।','স্বপ্নে দোকানে তালা দেখেন।']));
+  add('bidesh','বিদেশযাত্রায় বাধার জাদু','jadu', q(['বিদেশে বা শ্বশুরবাড়িতে যেতে পারছেন না, বারবার আটকে যায়।','ভিসা বারবার আটকে যায়।','পা ভারী লাগে।']));
+  add('jadu_s','সাধারণ জাদু','jadu', g('সাধারণ জাদুর লক্ষণ'));
+  [['makul','খাওয়ানো জাদু','সিহর মাকুল'],['rabt','দাম্পত্য বাধার জাদু','সিহর রাবত'],['junun','মানসিক জাদু','সিহর জুনুন'],['hawatif','কণ্ঠস্বর ও দুঃস্বপ্নের জাদু','সিহর হাওয়াতিফ'],['marad','রোগের জাদু','সিহর মারাদ'],['nazif','রক্তক্ষরণের জাদু','সিহর নাজিফ'],['khumul','অলসতার জাদু','সিহর খুমুল']].forEach(function(x){ add(x[0], x[1], 'jadu', g(x[2])); });
+  diagMenu[diagMenu.indexOf('jadu')] = 'jadu_s';
+  add('ashek','আশেক জিন','jinn', q(['স্বপ্নে সহবাস দেখেন।','ঘুমের মধ্যে কেউ জড়িয়ে ধরছে বলে অনুভব হয়।','মাসিক অনিয়ম বা সাদা স্রাব হয় (ডাক্তারও দেখান)।','বিয়ে বা দাম্পত্য সম্পর্কে বাধা আসে।']));
+  add('chalan','চালান জিন','jinn', q(['সমস্যা ধীরে ধীরে শুরু হয়েছে।','শরীরের ভেতরে চাপ বা কিছু নড়াচড়া অনুভব হয়।','ডাক্তারি রিপোর্ট স্বাভাবিক, তবু অবস্থার অবনতি হচ্ছে।','রুকইয়াহতে জিন হাজির হয় না, চুপ থাকে, শুধু শরীরের ভেতরে দৌড়ায়।']));
+})();
+
 var diagStepOrder = ['bodnazar','jadu','jinn','waswasa'];
 var diagStepIndex = 0;
 var diagAllResults = {};
@@ -415,120 +439,37 @@ var diagPatientInfo = {};
 /* ===== DIAGNOSIS FOR — SIMPLE DROPDOWN ===== */
 var _diagAgeSelected = '';
 
-function onDiagForChange(){
-  var forVal = document.getElementById('diagFor').value;
-  var ageSel = document.getElementById('diagAgeSelect');
-  if(!ageSel) return;
-  ageSel.innerHTML = '<option value="">-- সিলেক্ট --</option>';
-  if(forVal === 'self'){
-    ageSel.innerHTML += '<option value="adult">&#x1F9D1; ১২+ বছর</option>';
-    ageSel.value = 'adult';
-    _applyDiagAge('adult');
-  } else if(forVal === 'other'){
-    ageSel.innerHTML += '<option value="infant">&#x1F37C; ০ – ২ বছর</option>';
-    ageSel.innerHTML += '<option value="child">&#x1F9D2; ২ – ১২ বছর</option>';
-    ageSel.innerHTML += '<option value="adult">&#x1F9D1; ১২+ বছর</option>';
-  } else {
-    document.getElementById('diagPersonType').value = '';
-    document.getElementById('diagChildAge').value   = '';
-    document.getElementById('diagAge').value        = '';
-  }
-}
 
-function onDiagAgeSelectChange(){
-  var val = document.getElementById('diagAgeSelect').value;
-  _diagAgeSelected = val;
-  if(val) _applyDiagAge(val);
-  else {
-    document.getElementById('diagPersonType').value = '';
-    document.getElementById('diagChildAge').value   = '';
-    document.getElementById('diagAge').value        = '';
-  }
-}
 
-function _applyDiagAge(group){
-  if(group === 'infant'){
-    document.getElementById('diagPersonType').value = 'child';
-    document.getElementById('diagChildAge').value   = 'infant';
-    document.getElementById('diagAge').value        = 'infant';
-  } else if(group === 'child'){
-    document.getElementById('diagPersonType').value = 'child';
-    document.getElementById('diagChildAge').value   = 'child';
-    document.getElementById('diagAge').value        = 'child';
-  } else {
-    document.getElementById('diagPersonType').value = 'adult';
-    document.getElementById('diagChildAge').value   = '';
-    document.getElementById('diagAge').value        = '';
-  }
-}
-
-function selectDiagAge(group){ _diagAgeSelected = group; _applyDiagAge(group); }
-
-/* ── পাতার ওপরে রোগীর তথ্য (৩ কলাম × ২ সারি, ঐচ্ছিক), নিচে রোগের বাটন ── */
+/* ── প্রথম পাতা: এক লাইনে নাম ও নম্বর (ঐচ্ছিক), নিচে দুই কলামে সমস্যার বাটন ── */
 function buildDiagHome(){
   var form = document.getElementById('diagInfoForm');
   if(!form) return;
-  var cell = function(id){ return document.getElementById(id).parentNode; };
-  var grid = document.createElement('div');
-  grid.id = 'diagInfoGrid';
-  grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;align-items:end;';
-  var cells = [cell('diagFor'), cell('diagAgeSelect'), cell('diagName'), cell('diagPhone')];
-  var oldRow = cells[0].parentNode, title = form.firstElementChild;
-  var all = form.querySelector('[onclick^="startDiagnosis"]');
-  cells.forEach(function(c){
-    c.style.marginBottom = '0'; c.style.minWidth = '0';
-    var f = c.querySelector('input,select'); f.style.width = '100%'; f.style.minWidth = '0'; f.style.boxSizing = 'border-box'; f.style.height = '38px';
-    var l = c.querySelector('label'); l.textContent = l.textContent.replace(/\s*\*$/, '').replace(/\s*\(Name\)/, '');
-    grid.appendChild(c);
+  var row = document.createElement('div'), menu = document.createElement('div');
+  row.id = 'diagInfoGrid'; menu.id = 'diagTypes';
+  [['diagName','নাম'],['diagPhone','WhatsApp নম্বর']].forEach(function(x){
+    var f = document.getElementById(x[0]);
+    f.removeAttribute('style'); f.placeholder = x[1]; f.setAttribute('aria-label', x[1]);
+    row.appendChild(f);
   });
-  cells[3].style.gridColumn = 'span 2';
-  oldRow.remove();
-  title.innerHTML = '&#x1F464; রোগীর তথ্য (না দিলেও চলবে)';
-  all.innerHTML = 'সব পরপর';
-  all.style.cssText = 'width:100%;height:38px;padding:0 4px;background:#1a5c3a;color:#fff;border:none;border-radius:7px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;';
-  all.removeAttribute('onclick'); all.onclick = function(){ startDiagnosis(); };
-  grid.appendChild(all);
-  form.insertBefore(grid, title.nextSibling);
-  var menu = document.createElement('div');
-  menu.id = 'diagTypes';
-  var row = document.createElement('div'), more = document.createElement('div'), ob = document.createElement('button');
-  row.className = 'dg-3';
-  more.id = 'diagMore'; more.hidden = true;
-  more.style.cssText = 'grid-template-columns:1fr 1fr;gap:8px;';
-  ob.type = 'button'; ob.id = 'diagMoreBtn'; ob.className = 'drq-btn'; ob.textContent = 'অন্যান্য';
-  ob.style.margin = '8px 0';
-  ob.onclick = function(){ showMoreTypes(more.hidden); };
-  ['bodnazar','jadu','jinn','waswasa','bachcha'].forEach(function(t, i){
+  diagMenu.forEach(function(t){
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'drq-btn'; b.setAttribute('data-type', t);
     b.textContent = getDiagLabel(t);
     b.onclick = function(){ startDiagnosis(t); };
-    (i < 3 ? row : more).appendChild(b);
+    menu.appendChild(b);
   });
-  menu.appendChild(row); menu.appendChild(ob); menu.appendChild(more);
-  form.appendChild(menu);
-  ['diagFor','diagAgeSelect'].forEach(function(id){ document.getElementById(id).addEventListener('change', syncDiagTypes); });
-  syncDiagTypes();
-}
-function showMoreTypes(on){
-  var m = document.getElementById('diagMore');
-  m.hidden = !on; m.style.display = on ? 'grid' : 'none';
-  document.getElementById('diagMoreBtn').setAttribute('aria-expanded', on ? 'true' : 'false');
-}
-/* বয়স শিশু হলে শুধু বাচ্চাদের বাটন, ১২+ হলে বাকি চারটি, না বাছলে সব */
-function syncDiagTypes(){
-  var age = document.getElementById('diagAgeSelect').value;
-  Array.prototype.forEach.call(document.querySelectorAll('#diagTypes button[data-type]'), function(b){
-    var kid = b.getAttribute('data-type') === 'bachcha';
-    b.hidden = age === 'adult' ? kid : (age ? !kid : false);
-  });
-  showMoreTypes(!!age && age !== 'adult');
+  /* পুরনো ঘর, সিলেক্ট ও বাটন সরিয়ে শুধু লুকানো হিসাবের ঘর রাখা */
+  var hidden = Array.prototype.slice.call(form.querySelectorAll('input[type=hidden]'));
+  form.innerHTML = ''; form.removeAttribute('style');
+  hidden.forEach(function(h){ form.appendChild(h); });
+  form.appendChild(row); form.appendChild(menu);
 }
 
 function startDiagnosis(only){
   var name    = (document.getElementById('diagName')||{}).value.trim();
   var phone   = (document.getElementById('diagPhone')||{}).value.trim();
-  var diagFor = (document.getElementById('diagFor')||{}).value;
+  var diagFor = '';
   var ageSelEl = document.getElementById('diagAgeSelect');
   _diagAgeSelected = ageSelEl ? ageSelEl.value : '';
 
@@ -552,10 +493,6 @@ function startDiagnosis(only){
 
   if(only){
     diagStepOrder = [only];
-  } else if(personType === 'child'){
-    diagStepOrder = ['bachcha'];
-  } else {
-    diagStepOrder = ['bodnazar','jadu','jinn','waswasa'];
   }
   openNextDiagStep();
 }
@@ -692,6 +629,7 @@ function finishGroups(){
   var btns = Array.prototype.slice.call(document.querySelectorAll('#chkList .q-head-btn'));
   btns = btns.filter(function(b){ if(b._box.children.length) return true; b._box.remove(); b.remove(); return false; });
   showGroup(btns.length === 1 ? btns[0] : null, false);
+  if(btns.length === 1) btns[0].hidden = true;
 }
 
 function makeChkItem(n, txt, color, wt, shown){
@@ -936,7 +874,13 @@ var diagRules = {
 
 function evaluateDiagnosis(type, keys){
   var rules = diagRules[type];
-  if(!rules){ var w0 = getWeightedScore(type, keys); return {level:'none', label:'', clusters:[], anchorFound:false, score:w0.score, rawScore:w0.score, pct:w0.max ? Math.round((w0.score/w0.max)*100) : 0, subtypes:[]}; }
+  if(!rules){
+    var w0 = getWeightedScore(type, keys), p0 = w0.max ? Math.round((w0.score/w0.max)*100) : 0;
+    var lv = p0 >= 50 ? 'probable' : (keys.length ? 'weak' : 'none');
+    return {level:lv, label: lv==='probable' ? '&#x1F7E1; সম্ভাবনা আছে' : lv==='weak' ? '&#x1F535; দুর্বল সংকেত' : 'লক্ষণ পাওয়া যায়নি',
+      color: lv==='probable' ? '#e67e22' : '#2980b9', advice: lv==='probable' ? getDiagLabel(type)+'-এর সম্ভাবনা আছে। একজন রাকির সাথে পরামর্শ করুন।' : '',
+      clusters:[], anchorFound:false, score:w0.score, rawScore:w0.score, pct:p0, subtypes:[]};
+  }
   if(!keys.length) return {level:'none', label:'লক্ষণ পাওয়া যায়নি', color:'#7f8c8d', advice:'কোনো লক্ষণ চিহ্নিত হয়নি।', clusters:[], anchorFound:false, score:0, rawScore:0, pct:0, subtypes:[]};
   var ws = getWeightedScore(type, keys);
   var score = ws.score;
@@ -988,8 +932,8 @@ function detectSubtypes(type, keys){
 }
 
 function getDiagLabel(type){
-  var labels = {bodnazar:'বদনজর', jadu:'জাদু', jinn:'জিন', waswasa:'ওয়াসওয়াসা', bachcha:'বাচ্চাদের সমস্যা'};
-  return labels[type]||type;
+  var labels = {bodnazar:'বদনজর', jadu:'জাদু', jinn:'সাধারণ জিন', waswasa:'ওয়াসওয়াসা', bachcha:'বাচ্চাদের সমস্যা'};
+  return labels[type] || (diagData[type] && diagData[type].name) || type;
 }
 
 function getDiagColor(key){
@@ -1077,7 +1021,7 @@ function showFinalCombinedResult(){
   if(info.name) html += '&#x1F4CC; নাম: <strong>'+info.name+'</strong><br>';
   if(info.phone) html += '&#x1F4F1; নম্বর: <strong>'+info.phone+'</strong><br>';
   if(info.age) html += '&#x1F382; বয়স: <strong>'+(info.age==='infant'?'০–২ বছর':info.age==='child'?'২–১২ বছর':info.age+' বছর')+'</strong><br>';
-  html += '&#x1F4DD; ডায়াগনোসিস: <strong>'+(info.diagFor==='self'?'নিজের জন্য':'অন্যের জন্য')+'</strong>';
+  html += '&#x1F4DD; ডায়াগনোসিস: <strong>'+diagStepOrder.map(getDiagLabel).join(', ')+'</strong>';
   html += '</div></div>';
   var fullMsg = '&#x1F4CB; *সম্পূর্ণ ডায়াগনোসিস রিপোর্ট*\n';
   if(info.name || info.phone) fullMsg += (info.name ? '&#x1F464; নাম: *'+info.name+'* ' : '') + (info.phone ? '&#x1F4F1; '+info.phone : '') + '\n';
@@ -1102,7 +1046,7 @@ function showFinalCombinedResult(){
     var ev    = evalResults[type];
     var color = diagColors[type]||'#1a5c3a';
     var emoji = diagEmoji[type]||'&#x1F50D;';
-    var label = diagLabel[type]||type;
+    var label = diagData[type].name || getDiagLabel(type);
     var keys  = res ? res.keys : [];
     if(ev.level==='confirmed') hasConfirmed = true;
     if(ev.level==='probable')  hasProbable  = true;
@@ -1182,7 +1126,7 @@ function showFinalCombinedResult(){
     var ev    = evalResults[type];
     var color = diagColors[type]||'#1a5c3a';
     var emoji = diagEmoji[type]||'&#x1F50D;';
-    var label = diagLabel[type]||type;
+    var label = diagData[type].name || getDiagLabel(type);
     var keys  = res ? res.keys : [];
     if(keys.length === 0) return;
     var d = diagData[type];
@@ -1242,7 +1186,7 @@ function downloadFullDiagPDF(imageMode){
   diagStepOrder.forEach(function(type){
     var res = diagAllResults[type];
     var color = diagColors2[type]||'#1a5c3a';
-    var label = diagLabel2[type]||type;
+    var label = diagData[type].name || getDiagLabel(type);
     var count = res ? res.keys.length : 0;
     totalCount += count;
     allRows += '<tr><td colspan="2" style="background:'+color+';color:#fff;padding:7px 10px;font-size:12px;font-weight:700;">'+label+' ডায়াগনোসিস — '+count+'টি লক্ষণ</td></tr>';
@@ -1283,7 +1227,7 @@ function downloadFullDiagPDF(imageMode){
         +'নাম: '+(info.name||'—')+'<br>'
         +'ফোন: '+(info.phone||'—')+'<br>'
         +(ageDisplay?'বয়স: '+ageDisplay+'<br>':'')
-        +(info.diagFor==='self'?'নিজের জন্য':'অন্যের জন্য')
+        +diagStepOrder.map(getDiagLabel).join(', ')
       +'</div>'
       +'<div class="hc"></div>'
       +'<div class="hr"><strong>তারিখ: '+dateStr+'</strong><br>মোট লক্ষণ: <strong>'+totalCount+'টি</strong></div>'
@@ -1928,6 +1872,11 @@ var effectData = {
 };
 
 /* ===== EFFECT DIAGNOSIS STATE ===== */
+Object.keys(diagData).forEach(function(k){
+  var d = diagData[k];
+  if(d.base) effectData[k] = Object.assign({}, effectData[d.base], {label:d.name});
+});
+
 var effState = {
   types: [],
   typeIndex: 0,
@@ -2241,7 +2190,7 @@ function showEffectResult(){
   fullMsg += '━━━━━━━━━━━━━━━━━━━━\n\n';
   effState.types.forEach(function(type){
     var score   = effState.scores[type] || 0;
-    var maxS    = maxScores[type] || 20;
+    var maxS    = maxScores[(diagData[type]||{}).base || type] || 20;
     var pct     = Math.min(100, Math.round((score/maxS)*100));
     var color   = diagColors3[type]||'#1a5c3a';
     var eData   = effectData[type];
@@ -2326,7 +2275,7 @@ function closeEffResult(){
 
 
 buildDiagHome();
-window.sendPatientWA=sendPatientWA;window.answerQ=answerQ;window.getWAPhone=getWAPhone;window.loadHtml2Canvas=loadHtml2Canvas;window.htmlToImage=htmlToImage;window.openPDFTab=openPDFTab;window.onDiagForChange=onDiagForChange;window.onDiagAgeSelectChange=onDiagAgeSelectChange;window._applyDiagAge=_applyDiagAge;window.selectDiagAge=selectDiagAge;window.startDiagnosis=startDiagnosis;window.openNextDiagStep=openNextDiagStep;window.openDiagnosis=openDiagnosis;window.makeChkItem=makeChkItem;window.recordCheckedTexts=recordCheckedTexts;window.isAlreadyChecked=isAlreadyChecked;window.closeDiagnosis=closeDiagnosis;window.clearAll=clearAll;window.getItemText=getItemText;window.getAllItems=getAllItems;window.getWeightedScore=getWeightedScore;window.evaluateDiagnosis=evaluateDiagnosis;window.detectSubtypes=detectSubtypes;window.getDiagLabel=getDiagLabel;window.getDiagColor=getDiagColor;window.sendDiagnosis=sendDiagnosis;window.sendResultWA=sendResultWA;window.closeResult=closeResult;window.getItemTextByType=getItemTextByType;window.showFinalCombinedResult=showFinalCombinedResult;window.downloadFullDiagPDF=downloadFullDiagPDF;window.startEffectDiagnosis=startEffectDiagnosis;window.showEffectGuideline=showEffectGuideline;window.renderEffectStep=renderEffectStep;window.toggleEffOpt=toggleEffOpt;window.updateEffCount=updateEffCount;window.effectNext=effectNext;window.effectSkip=effectSkip;window.effNextType=effNextType;window.closeEffectDiag=closeEffectDiag;window.showEffectResult=showEffectResult;window.sendEffResultWA=sendEffResultWA;window.closeEffResult=closeEffResult;
+window.sendPatientWA=sendPatientWA;window.answerQ=answerQ;window.getWAPhone=getWAPhone;window.loadHtml2Canvas=loadHtml2Canvas;window.htmlToImage=htmlToImage;window.openPDFTab=openPDFTab;window.startDiagnosis=startDiagnosis;window.openNextDiagStep=openNextDiagStep;window.openDiagnosis=openDiagnosis;window.makeChkItem=makeChkItem;window.recordCheckedTexts=recordCheckedTexts;window.isAlreadyChecked=isAlreadyChecked;window.closeDiagnosis=closeDiagnosis;window.clearAll=clearAll;window.getItemText=getItemText;window.getAllItems=getAllItems;window.getWeightedScore=getWeightedScore;window.evaluateDiagnosis=evaluateDiagnosis;window.detectSubtypes=detectSubtypes;window.getDiagLabel=getDiagLabel;window.getDiagColor=getDiagColor;window.sendDiagnosis=sendDiagnosis;window.sendResultWA=sendResultWA;window.closeResult=closeResult;window.getItemTextByType=getItemTextByType;window.showFinalCombinedResult=showFinalCombinedResult;window.downloadFullDiagPDF=downloadFullDiagPDF;window.startEffectDiagnosis=startEffectDiagnosis;window.showEffectGuideline=showEffectGuideline;window.renderEffectStep=renderEffectStep;window.toggleEffOpt=toggleEffOpt;window.updateEffCount=updateEffCount;window.effectNext=effectNext;window.effectSkip=effectSkip;window.effNextType=effNextType;window.closeEffectDiag=closeEffectDiag;window.showEffectResult=showEffectResult;window.sendEffResultWA=sendEffResultWA;window.closeEffResult=closeEffResult;
 window.__drLkdDoc=function(){var L={bodnazar:'বদনজর',jadu:'জাদু',jinn:'জিন',waswasa:'ওয়াসওয়াসা',bachcha:'বাচ্চাদের সমস্যা'};
  var T=function(x){var e=document.createElement('textarea');e.innerHTML=String(x||'').replace(/<[^>]*>/g,'');return e.value};
  return Object.keys(L).filter(function(k){return diagData[k]}).map(function(k){var d=diagData[k],gs=d.groups||[{items:d.items||[]}];
