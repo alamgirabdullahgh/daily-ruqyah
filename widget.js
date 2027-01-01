@@ -313,6 +313,24 @@
       var m = el.querySelector(".drw-mid"), w = (m && m.clientWidth) || 300, h = (m && m.clientHeight) || 38;
       return "translate(" + g.x + "," + g.y + ") scale(" + (120 / w).toFixed(4) + "," + (38 / h).toFixed(4) + ")";
     }
+    // হেডিং ও লোগোতে সূর্য/চাঁদের আলো: অক্ষরেখায় যেখানে আছে, আলো সেদিক থেকে পড়ে, ছায়া পড়ে উল্টো দিকে
+    function lightHead(g) {
+      var h = document.querySelector(".dr-brand");
+      if (!h || !g) return;
+      var lx = Math.max(-1, Math.min(1, (g.x - 60) / 57)), up = Math.max(0, Math.min(1, (24 - g.y) / 19));
+      // রং: উদয়-অস্তে কমলা, দুপুরে সোনালি; রাতে নীলাভ চাঁদের আলো
+      var rgb = g.moon ? "96,140,235" : "255," + Math.round(122 + 88 * up) + "," + Math.round(20 + 50 * up);
+      var m = el.querySelector(".drw-mid"), r = h.getBoundingClientRect(), hx = 50 + lx * 42;
+      if (m && r.width) { var a = m.getBoundingClientRect(); hx = (a.left + g.x / 120 * a.width - r.left) / r.width * 100; }
+      var set = function (k, v) { h.style.setProperty(k, v); };
+      set("--l", rgb);
+      set("--hx", hx.toFixed(1) + "%");
+      set("--tx", (50 + lx * 55).toFixed(1) + "%");
+      set("--sk", (-lx * 48).toFixed(1) + "deg");
+      set("--sx", (-lx * 3.5).toFixed(1) + "px");
+      set("--sy", (1.5 + 2 * up).toFixed(1) + "px");
+      set("--la", (g.moon ? .34 : .42 + .2 * up).toFixed(2));
+    }
     // আজকের আসল চাঁদের কলা (০ = অমাবস্যা, ০.৫ = পূর্ণিমা); উত্তর গোলার্ধ: বাড়ার সময় ডান দিক আলোকিত, কমার সময় বাম
     function moonSvg(now) {
       var days = now.getTime() / 86400000 + 2440587.5 - 2451550.1, p = ((days / 29.530588853) % 1 + 1) % 1;
@@ -338,6 +356,7 @@
       if (u && u.style.width !== w) u.style.width = w;
       setT(q(".drw-bar em"), durBn(Math.ceil(Math.max(0, be - s.nowMin))) + " বাকি");
       var g = sunGeom(s);
+      lightHead(g);
       if (g && g.moon) {
         setA(q(".drw-pr"), "d", "M117,24A57,19 0 0 0 " + g.x + "," + g.y);
         setA(q(".drw-m"), "transform", moonTf(g));
@@ -394,6 +413,7 @@
       if (keepSn) { var ns = el.querySelector("[data-sn]"); if (ns && ns.parentNode) ns.parentNode.replaceChild(keepSn, ns); }
       snItems = sunnahItems(now, inBd(loc.lat, loc.lng));
       paintSn();
+      lightHead(sunGeom(s));
       lastSig = sigOf(s, now);
     }
     // স্মুথ টিকার: লেখা ডান দিক থেকে ঢুকে বাম দিকে বেরিয়ে যায় (বাংলার পড়ার দিক)। লেখা ছোট করা হয় না:
