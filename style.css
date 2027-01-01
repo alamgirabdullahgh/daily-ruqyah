@@ -1453,3 +1453,6 @@ body.is-home #drLanding .drq-had{gap:6px;padding-left:4px;padding-right:4px}
 body.is-home #drLanding .drq-had{margin:-11px 3px 0;padding-top:0;padding-bottom:0}
 body.is-home #drLanding .drq-had .drq-had-b{width:30px;height:30px}
 body.is-home #drLanding .drq-had .drq-had-b svg{width:20px;height:20px}
+/* স্লোগান ও হোয়াটসঅ্যাপ লোগো একসাথে মাঝখানে, ওপরের লোগো + হেডিংয়ের মতো */
+body.is-home #drLanding .drq-had{justify-content:center;gap:8px}
+body.is-home #drLanding .drq-had .drq-had-t{flex:0 1 auto}
