@@ -35,8 +35,8 @@
   var dli0=function(label,list,kind,cat,live,cls){var c=esc(cat),l=esc(label),al=esc(cat==="দৈনন্দিন"?label:cat);return '<li class="drq-ai'+(cls?' '+cls:'')+'"><div class="drq-air"><a href="#search" data-list="'+list+'">'+l+'</a><span class="drq-bt"><button type="button" class="drq-pd" data-au="'+kind+'" data-c="'+c+'" aria-label="'+al+' — PDF"><span class="drq-bi">📄</span><span class="drq-bl"> PDF</span></button><button type="button" class="drq-au'+(live?' drq-lv':'')+'" data-au="'+kind+'" data-c="'+c+'" aria-label="'+al+' — অডিও">🔊<span class="drq-bl"> অডিও</span></button></span></div><div class="drq-aup" data-k="pdf" hidden></div>'+(live?'':'<div class="drq-aup" data-k="au" hidden></div>')+'</li>'};
   var dli=function(label,list,kind,cat,live,cls){var h=dli0(label,list,kind,cat,live,cls);return h}; /* রোগভিত্তিক বাটনে অডিও আগে, PDF পরে */
   /* শুধু দুই বোতাম: শারীরিক ও মানসিক দুটোই একসাথে (উপরের ট্যাব নেই) */
-  var dailyCard=function(){var bt=function(n,l){return dli(n+' চিকিৎসা',l,'x','শারীরিক ও মানসিক '+n,true).replace('>'+n+' চিকিৎসা</a>','><span>'+n+'<br>চিকিৎসা</span></a>')};
-   return '<section class="drq-card drq-tabcard drq-daily drq-pm"><ul class="drq-opts drq-two">'+bt('অঙ্গভিত্তিক','both@organ')+bt('রোগভিত্তিক','both@disease')+'<li class="drq-books"><a href="books/index.html">📚 বইসমূহ</a></li></ul><div class="drq-live" hidden></div></section>'};
+  var dailyCard=function(){var bt=function(a,t){return '<li class="drq-ai"><div class="drq-air"><a '+a+'><span>'+t+'</span></a></div></li>'};
+   return '<section class="drq-card drq-tabcard drq-daily drq-pm"><ul class="drq-opts drq-two drq-three">'+bt('href="#search" data-list="both@organ"','অঙ্গভিত্তিক<br>চিকিৎসা')+bt('href="#search" data-list="both@disease"','রোগভিত্তিক<br>চিকিৎসা')+bt('href="books/index.html"','বইসমূহ')+'</ul><div class="drq-live" hidden></div></section>'};
   /* ===== লাইভ অডিও: অঙ্গভিত্তিক/রোগভিত্তিক বাটনে চাপলে এই কার্ডেই বাজে; নিচে নামের তালিকা, যে অঙ্গ/রোগের আয়াত চলছে সেটি জ্বলে ===== */
   var AUH='🔊<span class="drq-bl"> অডিও</span>',LV=null;
   var bn=function(n){return String(n).replace(/\d/g,function(d){return "০১২৩৪৫৬৭৮৯"[d]})};
