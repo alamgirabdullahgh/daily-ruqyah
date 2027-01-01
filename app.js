@@ -1167,12 +1167,14 @@ const DGBTN=[
  ["ভালোবাসার জাদু","জাদু",/বশীকরণ \(/],["সম্পর্ক নষ্টের জাদু","জাদু",/\|সম্পর্ক\/বন্ধন/],
  ["পড়ালেখায় বাধার জাদু","জাদু",/ঘর\/মাথা বন্দি/],["উন্নতিতে বাধার জাদু","জাদু",/\|বন্দি জাদু$|বাধা\/আটকানো$/],
  ["রিজিকে বাধার জাদু","জাদু",/রিজিক বন্দি/],["বিদেশযাত্রায় বাধার জাদু","জাদু",/রাস্তা\/পা বন্দি/],
- ["সাধারণ জাদু","জাদু",/^জাদু\|[^|]*জাদুর স্বরূপ/],["খাওয়ানো জাদু","জাদু",/\|খাওয়ানো/],["রোগের জাদু","জাদু",/সিহরুল মারাদ/],["বাচ্চা/জরায়ু বন্দি","জাদু",/বাচ্চা\/জরায়ু বন্দি/],
+ ["সাধারণ জাদু","জাদু",/^জাদু\|[^|]*জাদুর স্বরূপ/],["খাওয়ানো ও পান করানো জাদু","জাদু",/\|খাওয়ানো/],["রোগের জাদু","জাদু",/সিহরুল মারাদ/],["বাচ্চা/জরায়ু বন্দি","জাদু",/বাচ্চা\/জরায়ু বন্দি/],
  ["লুকানো জাদু","জাদু",/^জাদু\|[^|]*লুকানোর জায়গা/],["শরীরের ভেতরে জাদু","জাদু",/^জাদু\|[^|]*শরীরের ভেতরে/],["জাদু করার পদ্ধতি","জাদু",/^জাদু\|[^|]*(জাদুর পদ্ধতি|করার ধরন|পাহাড়ি)/],
  ["জাদুকরের ধরন","জাদু",/^জাদু\|[^|]*জাদুকরের ধরন/],["১১ গিটের ভাগ","জাদু",/^জাদু\|[^|]*১১ গিট/],["জাদু কত পুরনো","জাদু",/^জাদু\|[^|]*রোগীর ৪ ধরন/],
  ["আশেক জিন","জিন",/\|আশিক জিন/],["চালান জিন","জিন",/^জিন\|[^|]*(চালান|তারার জাদু)|\|চালান জিন/],["সাধারণ জিন","জিন",/\|সাধারণ জিন$/],
  ["ওয়াসওয়াসা","জিন",/\|কুমন্ত্রণা/],["খাদেম জিন","জিন",/খাদেম/],["জিন ও শয়তানের প্রভাব","জিন",/^জিন\|/],
  ["সমস্যা কখন বাড়ে","",/^সমস্যা কখন বাড়ে\|/],["সমস্যা কত দিনের","",/^সমস্যা কত সময়/]];
+/* রোগের নাম নয় এমন ভাগে বাটন নেই, "সবগুলো একসাথে"-তেও আসে না (মালিকের নির্দেশ, ২০২৭-০১-০২); ডেটা থাকে, সার্চ থেকে খোলে */
+const DGNOBTN=["লুকানো জাদু","শরীরের ভেতরে জাদু","জাদু করার পদ্ধতি","জাদুকরের ধরন","১১ গিটের ভাগ","জাদু কত পুরনো","জিন ও শয়তানের প্রভাব","সমস্যা কখন বাড়ে","সমস্যা কত দিনের"];
 function dgDiseases(groups){const L=DGBTN.map(([name,cat])=>({name,cat,cats:[]}));
   for(const g of groups)for(const c of g.cats){const sec=g.section||g.name,key=sec+"|"+g.name+"|"+c.name;let i=DGBTN.findIndex(r=>r[2].test(key));
     if(i<0){i=L.findIndex(d=>d.name===sec);if(i<0){L.push({name:sec,cat:"",cats:[]});i=L.length-1}}L[i].cats.push(c)}
@@ -1195,7 +1197,7 @@ function dgMenu(host,key,groups,fill,allExtra){
       if(window.__drPushSub&&!window.__drSubs.includes(dgBack))window.__drPushSub(dgBack)}
     else{hid.forEach(x=>x.hidden=false);hid=[];pat.hidden=aw.hidden=grid.hidden=false;window.scrollTo(0,listY)}};
   const toPage=()=>{const r=wrap.getBoundingClientRect();if(r.top<0||r.top>innerHeight/2)window.scrollTo(0,Math.max(0,r.top+scrollY-70))};
-  const showAll=()=>{shutAll();page(true);DGOPEN[key]=ALL;mark(allB,true);if(allExtra&&!head.firstChild)allExtra(head);head.hidden=false;panes.forEach(p=>p._show(true));toPage()};
+  const showAll=()=>{shutAll();page(true);DGOPEN[key]=ALL;mark(allB,true);if(allExtra&&!head.firstChild)allExtra(head);head.hidden=false;panes.forEach(p=>p._no||p._show(true));toPage()};
   const allB=mkBtn("সবগুলো একসাথে",showAll);style(allB);allB.style.width="100%";
   body.appendChild(head);
   for(const d of list){const pane=el("div"),inner=el("div");let done=false,auto=false;
@@ -1204,7 +1206,7 @@ function dgMenu(host,key,groups,fill,allExtra){
     const shut=()=>{pane.hidden=true;mark(b,false)};
     const show=all=>{if(!done||(!all&&auto)){inner.textContent="";fill(inner,d,all);done=true;auto=!!all}if(!pane.firstChild)pane.append(els("div","margin:18px 0 6px;font-weight:800;font-size:17px;color:var(--primary)",d.name),inner);pane.hidden=false};
     const open=()=>{shutAll();page(true);DGOPEN[key]=d.name;show(false);mark(b,true);toPage()};
-    pane.dataset.dgp="1";pane.dataset.names=d.cats.map(c=>c.name).join("\n");pane._shut=shut;pane._show=show;pane._open=open;shut();grid.appendChild(b);body.appendChild(pane);panes.push(pane)}
+    pane.dataset.dgp="1";pane.dataset.names=d.cats.map(c=>c.name).join("\n");pane._shut=shut;pane._show=show;pane._open=open;shut();pane._no=DGNOBTN.includes(d.name);if(!pane._no)grid.appendChild(b);body.appendChild(pane);panes.push(pane)}
   const aw=el("div");aw.style.margin="8px 0";aw.appendChild(allB);wrap.append(pat,aw,grid,body);host.appendChild(wrap);
   if(DGOPEN[key]===ALL)showAll();else{const i=list.findIndex(d=>d.name===DGOPEN[key]);if(i>=0)panes[i]._open()}}
 /* একটি প্রকারের চিকিৎসার বক্স (খুললে আয়াত আসে) */
@@ -1320,7 +1322,7 @@ window.scrollTo({top:0})}
   const resolve=sel=>{const terms=[];sel.forEach(x=>{const t=TOPICS.find(y=>y.name===x.topic);if(t)t.terms.forEach(y=>{if(x.all||(x.prefix?y[0].split(" — ")[0]===x.prefix:(x.titles||[]).includes(y[0])))terms.push(y)})});return terms};
   const keyList=cs=>{const list=[],seen=new Set();cs.forEach(c=>c.keys.forEach(k=>{const id=k.s+":"+k.a;if(!seen.has(id)){seen.add(id);const m=xmGet("dg|"+c._id,k.s,k.a),f=m&&m.f?m.f:((k.from>1||k.to<999)?k.from:0),t=m&&m.f?m.t:((k.from>1||k.to<999)?k.to:0);list.push(f>0&&t>=f?(m&&m.f?[k.s,k.a,0,f,t,1]:[k.s,k.a,0,f,t]):[k.s,k.a])}}));return{list}};
   const dz=/quran-(disease|mental)/.test(CF.file||""),secName=x=>dz?x:CF.sq+" "+x,audio=(cs,label,nm)=>{const w=els("div","margin-top:6px"),note=els("div","font-size:12px;color:var(--text-muted);margin-top:4px"),res=el("div"),b=mkBtn("🔊 "+label,()=>{window.__sq=nm||(CF.sq+" "+(cs.length===1?cs[0].name:label));const k=keyList(cs);if(k.list.length===1&&!k.list[0][3]&&setAll()<=1&&repOf(k.list[0][0],k.list[0][1])<=1){playOne(k.list[0][0],k.list[0][1],res,note);return}mergeAudio(k.list,res,t=>note.textContent=t)});b.style.margin="0";w.append(b,note,res);w.btn=b;return w};
-  let ALLROW=[];const allB=audio(D.groups.flatMap(g=>g.cats),"সব রোগের "+CF.nm+" অডিও একসাথে ("+bn2(new Set(D.groups.flatMap(g=>g.cats.flatMap(c=>c.keys.map(k=>k.s+":"+k.a)))).size)+"টি আয়াত)",CF.only!=null?secName(CF.only):CF.sq);if(CF.only!=null&&GUIDES[CF.only]&&/quran-disease/.test(CF.file||""))out.appendChild(guideNode(GUIDES[CF.only]));if(D.groups.length){const rc=repCtl(),row=el("div","rs-top"),nAy=new Set(D.groups.flatMap(g=>g.cats.flatMap(c=>c.keys.map(k=>k.s+":"+k.a)))).size;
+  const ACATS=/quran-diagnosis/.test(CF.file||"")?dgDiseases(D.groups).filter(d=>!DGNOBTN.includes(d.name)).flatMap(d=>d.cats):D.groups.flatMap(g=>g.cats);let ALLROW=[];const allB=audio(ACATS,"সব রোগের "+CF.nm+" অডিও একসাথে ("+bn2(new Set(ACATS.flatMap(c=>c.keys.map(k=>k.s+":"+k.a))).size)+"টি আয়াত)",CF.only!=null?secName(CF.only):CF.sq);if(CF.only!=null&&GUIDES[CF.only]&&/quran-disease/.test(CF.file||""))out.appendChild(guideNode(GUIDES[CF.only]));if(D.groups.length){const rc=repCtl(),row=el("div","rs-top"),nAy=new Set(D.groups.flatMap(g=>g.cats.flatMap(c=>c.keys.map(k=>k.s+":"+k.a)))).size;
   allB.btn.textContent="🔊 সব অডিও ("+bn2(nAy)+"টি)";allB.btn.classList.add("rs-mb");
   row.dataset.all="1";allB.dataset.all="1";row.append(...rc.children,allB.btn);allB.style.marginTop="0";allB.style.marginBottom="10px";if(/quran-diagnosis/.test(CF.file||""))ALLROW=[row,allB];else out.append(row,allB)}
   out.appendChild(dgBar());const redraw=()=>{const y=scrollY;showDiag(cfg).then(()=>setTimeout(()=>window.scrollTo(0,y),400))};
