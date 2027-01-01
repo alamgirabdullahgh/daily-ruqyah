@@ -27,4 +27,4 @@
 tools/books/content/valobasha.json নকল করে content/<slug>.json লেখো → python3 tools/books/build.py <slug> → books/index.html-এ লিংক যোগ। আরবি ফন্ট: fonts/amiri-arabic-400-normal.woff2
 
 ## কাভার (মালিকের মানদণ্ড)
-ব্লগের কাভার দেখে বোঝো (modabbir-books-images রিপো), নকল নয়: বড় নাম, বিষয়ের সাথে মেলানো নিজস্ব ছবি ও রং, নিচে "মুদাব্বির: আব্দুল কাহ্হার"। প্রতিটি নতুন বইয়ের আলাদা ছবি; build.py-এর cover_svg-এ এখন শুধু ভালোবাসার জাদুর ছবি আছে।
+ব্লগের কাভার দেখে বোঝো (modabbir-books-images রিপো), নকল নয়: বড় নাম, বিষয়ের সাথে মেলানো নিজস্ব ছবি ও রং। কাভারে কোনো ব্যক্তির নাম বসবে না (মালিক না বললে); নিচে "Daily Ruqyah"। প্রতিটি নতুন বইয়ের আলাদা ছবি; build.py-এর cover_svg-এ এখন শুধু ভালোবাসার জাদুর ছবি আছে।

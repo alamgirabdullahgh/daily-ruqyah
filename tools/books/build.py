@@ -58,7 +58,7 @@ def cover_svg():
       +chain(30,120,116,151,15,(7,))+chain(116,119,32,153,15,(7,))
       +f'<circle cx="74" cy="133" r="11" fill="url(#gl)"/>'+sparks
       +t(177,6,'#fff','লক্ষণ  •  রোগ নির্ণয়  •  চিকিৎসা',500)
-      +f'<rect x="26" y="183" width="96" height="13" rx="6.5" fill="#14020f" stroke="{G}" stroke-width=".6"/>'+t(191.8,7,L,'মুদাব্বির: আব্দুল কাহ্হার',700)+'</svg>')
+      +f'<rect x="26" y="183" width="96" height="13" rx="6.5" fill="#14020f" stroke="{G}" stroke-width=".6"/>'+t(191.8,7,L,'Daily Ruqyah',800)+'</svg>')
 cover=cover_svg()
 ch=[f'<section id=c{i}><h2>{bn(i+1)}. {c["t"]}</h2>'+''.join(block(*x) for x in c['b'])+'</section>' for i,c in enumerate(B['chapters'])]
 toc=lambda pg:'<section class=toc><h2>সূচিপত্র</h2>'+''.join(f'<a href="#c{i}"><span>{bn(i+1)}. {c["t"]}</span><span>{bn(pg[i]) if pg else ""}</span></a>' for i,c in enumerate(B['chapters']))+'</section>'
